@@ -47,3 +47,23 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Check published pages and sitemap
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          site_url="${SITE_URL%/}"
+          curl_flags=(--fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 4 --max-time 15)
+          for language in ru en; do
+            page="$site_url/$language/"
+            curl "${curl_flags[@]}" "$page" -o "$RUNNER_TEMP/custos-$language.html"
+            grep -Fq "<link rel=\"canonical\" href=\"$page\">" "$RUNNER_TEMP/custos-$language.html"
+            printf 'Verified %s\n' "$page"
+          done
+          curl "${curl_flags[@]}" "$site_url/robots.txt" -o "$RUNNER_TEMP/custos-robots.txt"
+          grep -Fxq 'Allow: /' "$RUNNER_TEMP/custos-robots.txt"
+          grep -Fxq "Sitemap: $site_url/sitemap.xml" "$RUNNER_TEMP/custos-robots.txt"
+          curl "${curl_flags[@]}" "$site_url/sitemap.xml" -o "$RUNNER_TEMP/custos-sitemap.xml"
+          for language in ru en; do
+            grep -Fq "<loc>$site_url/$language/</loc>" "$RUNNER_TEMP/custos-sitemap.xml"
+          done
+          printf 'Verified %s/robots.txt and %s/sitemap.xml\n' "$site_url" "$site_url"
