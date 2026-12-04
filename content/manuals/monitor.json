@@ -1,0 +1,434 @@
+[
+  {
+    "slug": "monitor-windows",
+    "group": "monitor",
+    "ru": {
+      "title": "Установить Monitor на Windows",
+      "intro": "Разверните Monitor на компьютере с Windows 10 или 11 x64. Один EXE устанавливает сайт, базу и фоновые службы даже в сети без интернета.",
+      "sections": [
+        {
+          "id": "installer",
+          "title": "Подготовьте установщик и выберите режим доступа",
+          "paragraphs": [
+            "В выпуске **CUSTOS Monitor 1.5.2** скачайте `CUSTOS-Monitor-Setup-1.5.2-x64.exe`. В комплекте Apache 2.4.71, PHP 8.5.13, MariaDB 11.8.10 и среда выполнения Visual C++."
+          ],
+          "bullets": [
+            "**Только этот компьютер.** Оставьте локальный режим, если панель и клиент будут работать на одном ПК. Адрес панели по умолчанию — `http://127.0.0.1:8088`.",
+            "**Несколько машин.** Включите доступ из локальной сети. Установщик использует имя компьютера и разрешает доступ из локальной подсети в профилях брандмауэра «Частная сеть» и «Домен»."
+          ]
+        },
+        {
+          "id": "install",
+          "title": "Установите и откройте панель",
+          "steps": [
+            "Запустите EXE от имени администратора. Задайте пароль первой учётной записи Monitor `admin` и выберите нужный режим сети.",
+            "После установки откройте **Пуск → CUSTOS Monitor**. Войдите под именем `admin`. На новой панели список машин пуст.",
+            "Если включили сетевой доступ, откройте адрес с именем сервера в браузере другого компьютера в той же подсети. Должна появиться страница входа."
+          ],
+          "note": "`127.0.0.1` всегда указывает на компьютер, где открыт браузер или запущен клиент. Для других машин используйте сетевой адрес Monitor. Сама база слушает только локальный порт `33317`."
+        },
+        {
+          "id": "services",
+          "title": "Проверьте службы и подключите первый клиент",
+          "paragraphs": [
+            "После перезагрузки Apache и MariaDB запускаются как службы Windows. Посмотреть их состояние можно в PowerShell. У обеих должно быть состояние `Running`."
+          ],
+          "bullets": [
+            "В Планировщике заданий найдите **CUSTOS Monitor maintenance**. Оно запускает обслуживание раз в минуту. Если установка не завершилась, откройте `monitor-setup.log` в папке программы.",
+            "Для резервного копирования установите клиент CUSTOS отдельным установщиком. Даже если он на самом сервере, скопируйте строку из **Подключение**, вставьте её в настройках клиента и подтвердите машину в Monitor."
+          ],
+          "code": "Get-Service CustosMonitorWeb, CustosMonitorDB"
+        },
+        {
+          "id": "preserve",
+          "title": "Сохраните данные перед обновлением",
+          "paragraphs": [
+            "База, ключи, настройки и сохранённые пакеты находятся в `%ProgramFiles%\\CUSTOS Monitor\\data`. Ключи нужны, чтобы уже подключённые клиенты узнавали сервер."
+          ],
+          "steps": [
+            "Если делаете файловую копию каталога `data`, на время копирования остановите обслуживание в Планировщике и обе службы Monitor. Возобновите службы и задание сразу после копирования.",
+            "Запустите EXE нового выпуска от имени администратора. Установщик сохраняет данные и регистрации. После обновления войдите прежним паролем и проверьте список машин."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/packaging/windows-monitor/README.md#установка"
+    },
+    "en": {
+      "title": "Install Monitor on Windows",
+      "intro": "Set up Monitor on a Windows 10 or 11 x64 computer. One installer supplies the website, database and background services, including on an offline network.",
+      "sections": [
+        {
+          "id": "installer",
+          "title": "Get the installer and choose who can connect",
+          "paragraphs": [
+            "Download `CUSTOS-Monitor-Setup-1.5.2-x64.exe` from the **CUSTOS Monitor 1.5.2** release. It includes Apache 2.4.71, PHP 8.5.13, MariaDB 11.8.10 and the Visual C++ runtime."
+          ],
+          "bullets": [
+            "**One computer.** Leave local access selected if both the browser and the backup client will run here. The default address is `http://127.0.0.1:8088`.",
+            "**Multiple machines.** Enable local-network access. Setup uses the computer name and creates a firewall rule for the local subnet on Private and Domain networks."
+          ]
+        },
+        {
+          "id": "install",
+          "title": "Install and open the dashboard",
+          "steps": [
+            "Run the EXE as an administrator. Choose a password for the first Monitor account, `admin`, and select the network access you need.",
+            "Open **CUSTOS Monitor** from the Start menu and sign in as `admin`. A fresh dashboard has an empty machine list.",
+            "If you enabled network access, open the URL with the server’s computer name in a browser on another machine in the same subnet. You should see the sign-in page."
+          ],
+          "note": "`127.0.0.1` refers to whichever machine runs the browser or client. Use the Monitor computer’s network address on other machines. The bundled database only listens on loopback port `33317`."
+        },
+        {
+          "id": "services",
+          "title": "Check the services and connect a client",
+          "paragraphs": [
+            "Apache and MariaDB start as Windows services when the machine boots. Check their status in PowerShell. Both should report `Running`."
+          ],
+          "bullets": [
+            "Find **CUSTOS Monitor maintenance** in Task Scheduler. It runs once a minute. If installation did not finish, open `monitor-setup.log` in the program folder.",
+            "Install the CUSTOS backup client separately if this computer should run backups. Even on the Monitor host, copy the string from **Connect** into the client and approve the machine in Monitor."
+          ],
+          "code": "Get-Service CustosMonitorWeb, CustosMonitorDB"
+        },
+        {
+          "id": "preserve",
+          "title": "Protect your installation before upgrading",
+          "paragraphs": [
+            "The database, keys, settings and saved packages live in `%ProgramFiles%\\CUSTOS Monitor\\data`. Registered clients use the keys to identify this server."
+          ],
+          "steps": [
+            "For a consistent file copy of `data`, stop the maintenance task and both Monitor services for the duration of the copy. Start the services and resume the task afterwards.",
+            "Run the new release’s EXE as an administrator. Setup keeps the data and registrations. Sign in with the existing password and check the machine list after the upgrade."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/packaging/windows-monitor/README.md"
+    }
+  },
+  {
+    "slug": "monitor-linux",
+    "group": "monitor",
+    "ru": {
+      "title": "Установить Monitor на Linux",
+      "intro": "На чистом сервере установщик настраивает веб-сервер, PHP, базу и обслуживание. Если у вас уже есть CloudPanel или собственный nginx, сайт можно разместить рядом с другими приложениями.",
+      "sections": [
+        {
+          "id": "platform",
+          "title": "Выберите способ установки",
+          "bullets": [
+            "**Чистая система.** Для скрипта `install.sh` подходят Debian 12 и 13, Ubuntu 24.04 и 26.04. Подготовьте имя сайта, по которому к нему смогут обращаться клиенты.",
+            "**Существующий веб-сервер.** Используйте выделенный сайт nginx, PHP-FPM и PHP CLI версии 8.3 или новее, MariaDB 10.11+ или MySQL 8.0+. Нужны расширения `pdo_mysql`, `curl`, `mbstring`, `openssl` и `zlib`. В Debian 12 штатный PHP 8.2 ниже требуемого минимума."
+          ]
+        },
+        {
+          "id": "automatic",
+          "title": "Запустите штатный установщик",
+          "steps": [
+            "Из одного выпуска **CUSTOS Monitor** скачайте `install.sh` и `SHA256SUMS.txt` в одну папку. В Ubuntu перейдите в неё и выполните команды ниже. В Debian войдите через `su -`, перейдите в папку загрузок и выполните те же команды без `sudo`.",
+            "Дождитесь успешной проверки контрольной суммы и ответьте на вопросы установщика об адресе сайта и первой учётной записи. Скрипт создаст пользователя `custos` и базу со случайным паролем, настроит nginx, PHP-FPM и cron.",
+            "В конце установщик выведет адрес Monitor. Откройте его и войдите под созданной учётной записью."
+          ],
+          "note": "Если сервер не видит GitHub, положите рядом ZIP из того же выпуска. Для 1.5.2 команда установки — `sudo bash install.sh --package=custos-server-1.5.2.zip`. Для установки отсутствующих системных пакетов всё равно нужен доступ к репозиториям дистрибутива.",
+          "code": "awk '$2 == \"install.sh\"' SHA256SUMS.txt | sha256sum --check - &&\n  sudo bash install.sh"
+        },
+        {
+          "id": "manual",
+          "title": "Разместите сайт вручную в CloudPanel или nginx",
+          "steps": [
+            "Создайте отдельный PHP-сайт и пользователя, например `custos`. Создайте пустую базу `custos` с кодировкой `utf8mb4` и отдельного пользователя базы с правами на эту базу.",
+            "Распакуйте `custos-server-1.5.2.zip` от имени пользователя сайта. Укажите `server/public` как корневую папку сайта. Настройте пересылку запросов к `index.php`, сохраняя исходные пути, включая `/api/v1/`.",
+            "В каталоге `server` при первой установке скопируйте `config/config.example.php` в `config/config.php`. Укажите данные базы, адрес сайта, доступный клиентам, и часовой пояс.",
+            "Из той же папки под пользователем сайта запустите `php8.4 bin/install.php`. Подставьте свою версию PHP CLI, соответствующую PHP сайта. Установщик создаст таблицы, ключи и первую учётную запись администратора. Сохраните отпечаток ключа сервера."
+          ]
+        },
+        {
+          "id": "cron",
+          "title": "Проверьте обслуживание и состояние базы",
+          "paragraphs": [
+            "`install.sh` сам добавляет ежеминутное обслуживание. При ручной установке добавьте одно задание в crontab пользователя сайта. Ниже пример для PHP 8.4 и сайта `custos.lan` в CloudPanel. Замените путь к PHP и к каталогу сайта своими."
+          ],
+          "bullets": [
+            "Откройте **Главную**, подождите минуту и обновите страницу. Предупреждение о фоновых задачах должно исчезнуть.",
+            "Откройте `/api/health` на своём сайте. У исправной установки `status` и `db` равны `ok`. Если `cron_lag_s` пусто или больше 300, проверьте команду и пользователя в cron. Для диагностики выполните `php8.4 bin/cron.php --verbose` из папки `server` под пользователем сайта."
+          ],
+          "code": "* * * * * /usr/bin/php8.4 /home/custos/htdocs/custos.lan/server/bin/cron.php"
+        },
+        {
+          "id": "recovery",
+          "title": "Подготовьте копию для восстановления",
+          "bullets": [
+            "Сохраните согласованный дамп базы, `server/config/config.php` и `server/config/keys`. Если в конфигурации задан другой `keys_dir`, сохраните его. Проверьте, что резервная копия включает закрытые ключи, и ограничьте к ней доступ.",
+            "Для восстановления без скачивания клиентских пакетов сохраните также `server/var/packages`. Запишите версию Monitor, адрес сайта, конфигурацию nginx и задание cron.",
+            "При восстановлении разверните ту же версию сайта, импортируйте дамп в пустую базу и верните прежние настройки и ключи. До включения обслуживания проверьте адрес и отпечаток сервера."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/server/INSTALL.md"
+    },
+    "en": {
+      "title": "Install Monitor on Linux",
+      "intro": "On a clean server, the installer provisions the web server, PHP, database and maintenance jobs. On an existing CloudPanel or nginx host, you can deploy Monitor alongside other sites.",
+      "sections": [
+        {
+          "id": "platform",
+          "title": "Choose an installation method",
+          "bullets": [
+            "**Clean system.** The `install.sh` script supports Debian 12 and 13, and Ubuntu 24.04 and 26.04. Choose a site name that the client machines can resolve.",
+            "**Existing web server.** Use a dedicated nginx site, PHP-FPM and CLI 8.3 or later, and MariaDB 10.11+ or MySQL 8.0+. Enable `pdo_mysql`, `curl`, `mbstring`, `openssl` and `zlib`. The stock PHP 8.2 in Debian 12 is below the required version."
+          ]
+        },
+        {
+          "id": "automatic",
+          "title": "Run the installer on a clean server",
+          "steps": [
+            "Download `install.sh` and `SHA256SUMS.txt` from the same **CUSTOS Monitor** release into one directory. On Ubuntu, open that directory and run the commands below. On Debian, log in with `su -`, return to the download directory and omit `sudo`.",
+            "After the checksum passes, enter the site address and the first administrator’s details. The script creates the `custos` site account and a database with a generated password, then configures nginx, PHP-FPM and cron.",
+            "When setup finishes, open the Monitor URL it prints and sign in with the account you created."
+          ],
+          "note": "If the server cannot reach GitHub, place the ZIP from the same release alongside the script. For 1.5.2 run `sudo bash install.sh --package=custos-server-1.5.2.zip`. Missing system packages still require access to your distribution’s package repositories.",
+          "code": "awk '$2 == \"install.sh\"' SHA256SUMS.txt | sha256sum --check - &&\n  sudo bash install.sh"
+        },
+        {
+          "id": "manual",
+          "title": "Deploy manually in CloudPanel or nginx",
+          "steps": [
+            "Create a dedicated PHP site and site account, for example `custos`. Create an empty `custos` database using `utf8mb4` and a separate database user with privileges on that database.",
+            "Extract `custos-server-1.5.2.zip` as the site user. Point the web root at `server/public`. Route requests through `index.php` with their original paths, including `/api/v1/`.",
+            "On a first installation, copy `config/config.example.php` to `config/config.php` inside `server`. Enter the database details, a site URL reachable by clients and the time zone.",
+            "From that directory, run `php8.4 bin/install.php` as the site user. Substitute the PHP CLI version that matches the website. Setup creates the tables, signing keys and the first administrator account. Keep the server key fingerprint."
+          ]
+        },
+        {
+          "id": "cron",
+          "title": "Verify maintenance and database health",
+          "paragraphs": [
+            "`install.sh` sets up maintenance automatically. For a manual installation, add one entry to the site user’s crontab. This example uses PHP 8.4 and a CloudPanel site named `custos.lan`. Adjust both the PHP executable and the site path."
+          ],
+          "bullets": [
+            "Open **Home**, wait a minute and reload. The background-task warning should clear.",
+            "Open `/api/health` on the site. A healthy installation reports `ok` for both `status` and `db`. If `cron_lag_s` is null or greater than 300, check the cron command and user. Run `php8.4 bin/cron.php --verbose` from `server` as the site user for details."
+          ],
+          "code": "* * * * * /usr/bin/php8.4 /home/custos/htdocs/custos.lan/server/bin/cron.php"
+        },
+        {
+          "id": "recovery",
+          "title": "Prepare a recovery copy",
+          "bullets": [
+            "Save a consistent database dump, `server/config/config.php` and `server/config/keys`. If you set a custom `keys_dir`, back up that directory. Check that the copy includes the private keys and restrict access to it.",
+            "Include `server/var/packages` if you want to restore the saved client packages without another download. Record the Monitor version, site URL, nginx configuration and cron entry.",
+            "To restore, deploy the same Monitor version, import the dump into an empty database and restore the original settings and keys. Check the URL and server fingerprint before enabling maintenance."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/server/INSTALL.en.md"
+    }
+  },
+  {
+    "slug": "connect-machines",
+    "group": "monitor",
+    "ru": {
+      "title": "Подключить машину и получить первый отчёт",
+      "intro": "Клиент сам выходит на связь с Monitor и забирает предназначенные ему команды. Для первого подключения понадобятся доступ с машины к адресу сайта и подтверждение администратора в панели.",
+      "sections": [
+        {
+          "id": "desktop",
+          "title": "Подключите Windows, macOS или Linux Desktop",
+          "steps": [
+            "Войдите в Monitor, откройте **Подключение → Клиент с интерфейсом** и скопируйте строку подключения. Её также можно найти через **Машины → Добавить машину**.",
+            "В установленном клиенте откройте **Настройки → Все настройки… → Сервер мониторинга** и вставьте строку. В Windows её также можно указать при установке клиента. Для подключения требуются права администратора.",
+            "Нажмите **Подключить**. В строке уже есть адрес сайта, код регистрации и отпечаток ключа сервера. По этому отпечатку клиент проверяет Monitor при первом соединении."
+          ]
+        },
+        {
+          "id": "headless",
+          "title": "Подключите Linux-сервер без интерфейса",
+          "steps": [
+            "В **Обновления → Пакеты обновлений** проверьте, что на сервере сохранён пакет Linux-агента `custos-linux-<версия>.zip`. Если пакета ещё нет, скачайте или загрузите ZIP из выпуска. Назначьте нужную версию в столбце **Для раздачи**.",
+            "Откройте **Подключение → Linux-сервер без интерфейса**. Скопируйте команду, которую показывает ваш Monitor, и выполните на целевой машине с правами администратора.",
+            "Проверьте службу командой `systemctl status custos`. Откройте в Monitor список машин, ожидающих подтверждения."
+          ]
+        },
+        {
+          "id": "approve",
+          "title": "Подтвердите машину и проверьте отчёт",
+          "steps": [
+            "В **Машины → Ждут подтверждения** найдите имя компьютера. Сравните показанный Monitor отпечаток ключа машины с отпечатком клиента. Для клиента с интерфейсом он виден в настройках подключения.",
+            "Нажмите **Подтвердить**. До подтверждения клиент передаёт только сигнал о доступности. После следующего обмена в карточке машины появятся сведения о заданиях, если они уже созданы.",
+            "Запустите небольшое задание на клиенте. После завершения откройте **Запуски** в Monitor, найдите машину и задание, затем откройте запуск и сверьте итог с журналом клиента."
+          ],
+          "note": "Если связь прервётся, отчёты останутся в очереди на машине и уйдут по порядку после восстановления соединения. В настройках клиента можно проверить время последнего ответа сервера."
+        },
+        {
+          "id": "editing",
+          "title": "Выберите, разрешать ли изменение заданий",
+          "paragraphs": [
+            "В настройках **Сервер мониторинга** на самой машине есть переключатель **Разрешить серверу менять задания**. По умолчанию он включён. Он управляет также удалёнными изменениями учётных записей и настроек клиента."
+          ],
+          "bullets": [
+            "Для **Оптимизация → Подбор времени → Применить изменения** включите разрешение на каждой изменяемой машине. Нужен стандартный клиент версии 1.6.2 или новее либо Legacy 1.1.1 или новее. Если задание тем временем изменили локально, клиент сохранит более свежую правку.",
+            "При выключенном разрешении отчёты продолжают поступать. Запуск и остановка заданий, запрос журналов и обновление программы по команде Monitor остаются доступны."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/client/README.ru.md"
+    },
+    "en": {
+      "title": "Connect a machine and see its first report",
+      "intro": "The client contacts Monitor and picks up commands for its machine. To register the first time, it needs to reach the site and an administrator needs to approve the machine in Monitor.",
+      "sections": [
+        {
+          "id": "desktop",
+          "title": "Connect Windows, macOS or Linux Desktop",
+          "steps": [
+            "In Monitor, open **Connect → Desktop client** and copy the connection string. You can also find it under **Machines → Add machine**.",
+            "In the installed client, open **Settings → All settings… → Monitoring server** and paste the string. On Windows, you can also enter it during installation. Connecting requires administrator privileges.",
+            "Select **Connect**. The string contains the site URL, registration code and server key fingerprint. The client uses that fingerprint to identify Monitor on first contact."
+          ]
+        },
+        {
+          "id": "headless",
+          "title": "Connect a headless Linux server",
+          "steps": [
+            "Under **Updates → Update packages**, check that Monitor has saved a Linux agent package, `custos-linux-<version>.zip`. Use **Download to server** or upload the release ZIP if needed. Assign the desired version under **For deployment**.",
+            "Open **Connect → Headless Linux server**. Copy the command generated by your Monitor and run it with administrator privileges on the target machine.",
+            "Check the service with `systemctl status custos`. Open the list of machines awaiting approval in Monitor."
+          ]
+        },
+        {
+          "id": "approve",
+          "title": "Approve the machine and verify reporting",
+          "steps": [
+            "In **Machines → Awaiting approval**, find the computer name. Compare the machine key fingerprint shown by Monitor with the one reported by the client. A desktop client shows it in the connection settings.",
+            "Select **Approve**. Before approval the agent only sends a heartbeat. At the next exchange the machine page should list any tasks already configured on the client.",
+            "Run a small backup on the client. When it finishes, open **Runs** in Monitor, find the machine and task, and open the run. Its result should match the client’s run log."
+          ],
+          "note": "During a connection outage, reports stay in a local queue and are sent in order when contact resumes. The client connection settings show when the server last responded."
+        },
+        {
+          "id": "editing",
+          "title": "Choose whether Monitor may edit tasks",
+          "paragraphs": [
+            "The machine’s **Monitoring server** settings include **Allow the server to change tasks**, enabled by default. It also governs remote changes to client accounts and settings."
+          ],
+          "bullets": [
+            "To use **Optimization → Schedule planner → Apply changes**, enable the permission on each affected machine. Use standard client 1.6.2 or later, or Legacy 1.1.1 or later. If someone has edited the task locally in the meantime, the client keeps the newer edit.",
+            "When this permission is off, the machine continues reporting. Monitor can still start or stop tasks, request logs and send software updates."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/client/README.md"
+    }
+  },
+  {
+    "slug": "monitor-updates",
+    "group": "monitor",
+    "ru": {
+      "title": "Обновить Monitor и раздать пакеты клиентам",
+      "intro": "В разделе «Обновления» есть две отдельные операции. Сначала можно обновить саму панель. Для обновления машин нужно сохранить пакет нужной платформы, выбрать версию для раздачи и отправить команду клиентам.",
+      "sections": [
+        {
+          "id": "channel",
+          "title": "Проверьте выпуск и канал",
+          "steps": [
+            "Откройте **Управление → Обновления → Сайт мониторинга**. Сверьте строки **Установлена**, **Последний выпуск** и время последней проверки. Нажмите **Проверить сейчас**, чтобы запросить список вручную.",
+            "Для обычного обновления оставьте канал **Стабильный**. Канал **Предварительный** показывает новейшую опубликованную версию каждого издания, включая предварительные выпуски. Оба канала пропускают черновики GitHub.",
+            "Перед обновлением откройте **Что нового** и сохраните резервную копию базы, конфигурации и ключей Monitor. Наличие нового выпуска само по себе ещё не отправляет обновление на машины."
+          ]
+        },
+        {
+          "id": "site",
+          "title": "Обновите саму панель",
+          "bullets": [
+            "**Windows.** Скачайте новый `CUSTOS-Monitor-Setup-<версия>-x64.exe` и запустите от имени администратора. Установщик сохраняет базу, ключи, настройки и регистрации. После установки проверьте версию и войдите в прежнюю учётную запись.",
+            "**Linux с доступом к GitHub.** В блоке **Сайт мониторинга** нажмите **Обновить сайт до …** и подтвердите версию. В течение минуты cron возьмёт запрос. Во время обслуживания клиенты дождутся следующей попытки отправки.",
+            "**Linux без доступа к GitHub.** Перенесите оригинальный `custos-server-<версия>.zip` из выпуска Monitor на компьютер с браузером. Раскройте **Обновить из файла**, выберите ZIP целиком и нажмите **Загрузить и обновить**."
+          ],
+          "note": "Штатное обновление проверяет окружение, сохраняет предыдущие файлы, применяет миграции и проверяет работоспособность. У скачанного с GitHub пакета проверяется контрольная сумма. На странице появятся новая установленная версия и результат по шагам."
+        },
+        {
+          "id": "deploy",
+          "title": "Доставьте обновление выбранным машинам",
+          "steps": [
+            "В блоке **Пакеты обновлений** найдите платформу. Нажмите **Скачать на сервер** либо **Загрузить файл** и выберите клиентский ZIP с `manifest.json` для нужного издания.",
+            "Сверьте **На сервере** и **Для раздачи**. Если для раздачи нужна другая сохранённая версия, нажмите **Назначить** у этой версии.",
+            "В блоке **Машины** выберите компьютеры и нажмите **Обновить CUSTOS**. Агент получает команду при очередном соединении и проверяет подпись и контрольную сумму пакета. В Monitor проверьте результат команды и версию, которую сообщила машина."
+          ],
+          "note": "Linux Desktop из DEB/RPM использует версию общего ZIP Linux-агента. Назначьте ZIP из выпуска, где есть DEB и RPM. Клиенту нужен доступ к GitHub для скачивания подходящего пакета. В изолированной сети установите DEB или RPM на самой машине."
+        },
+        {
+          "id": "installers",
+          "title": "Сохраните установщики для новых машин",
+          "paragraphs": [
+            "Чтобы люди могли установить клиент из вашей сети, при скачивании выпуска отметьте **Также сохранить установщики**. Для изолированного Monitor загрузите файлы EXE, PKG, DEB или RPM через **Загрузить файл**, сохранив исходные имена.",
+            "Откройте **Подключение → Клиент с интерфейсом**. Для каждой архитектуры и формата там доступна новейшая сохранённая версия. Версия ZIP в столбце **Для раздачи** определяет обновление уже подключённых машин."
+          ]
+        },
+        {
+          "id": "rollback",
+          "title": "Если обновление Linux-сайта прервалось",
+          "steps": [
+            "Откройте **Шаги** в блоке обновления. Если сайт остаётся в режиме обслуживания, подождите две минуты. Cron может автоматически вернуть предыдущую версию после прерванного обновления.",
+            "Для диагностики перейдите в каталог `server` под пользователем сайта. Запустите `php8.4 bin/update.php --check`, подставив версию PHP сайта. Проверьте права на названные файлы и работу cron.",
+            "Если нужен откат последнего обновления, сначала сохраните текущую базу. Выполните `php8.4 bin/update.php --rollback`. Перед подтверждением прочтите список таблиц. Записи, изменённые в этих таблицах после обновления, вернутся к прежнему состоянию, а новые записи будут потеряны."
+          ],
+          "note": "Если вы уже заменили файлы вручную и в журнале появились ошибки об отсутствующих таблицах, проверьте резервную копию базы. Выполните под пользователем сайта из каталога `server` команду `php8.4 bin/migrate.php` для установленной версии. После успешной миграции вновь откройте главную страницу."
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/server/INSTALL.md"
+    },
+    "en": {
+      "title": "Update Monitor and deploy client packages",
+      "intro": "The Updates page handles two independent jobs. You can upgrade the dashboard itself. To update machines, save a package for their platform, choose the deployment version and send the command to the clients.",
+      "sections": [
+        {
+          "id": "channel",
+          "title": "Check the release and channel",
+          "steps": [
+            "Open **Management → Updates → Monitoring site**. Compare **Installed**, **Latest release** and the last check time. Choose **Check now** to request a fresh check.",
+            "For regular upgrades, use **Stable**. **Preview** shows the newest published version for each edition, including prereleases. Both channels skip GitHub drafts.",
+            "Open **What’s new** and back up the Monitor database, configuration and keys. Discovering a release does not send an update command to the machines."
+          ]
+        },
+        {
+          "id": "site",
+          "title": "Upgrade the dashboard",
+          "bullets": [
+            "**Windows.** Download the new `CUSTOS-Monitor-Setup-<version>-x64.exe` and run it as an administrator. Setup keeps the database, keys, settings and registrations. Check the version and sign in using the existing account afterwards.",
+            "**Linux with GitHub access.** Under **Monitoring site**, choose **Update the site to …** and confirm the version. Cron picks up the request within a minute. Clients retry while the site is under maintenance.",
+            "**Linux without GitHub access.** Transfer the original `custos-server-<version>.zip` from the Monitor release to the computer with your browser. Expand **Update from a file**, select the unopened ZIP and choose **Upload and update**."
+          ],
+          "note": "The updater checks the environment, backs up the old files, applies migrations and tests the result. It verifies the checksum of packages downloaded from GitHub. The page shows the new installed version and the outcome of each step."
+        },
+        {
+          "id": "deploy",
+          "title": "Deploy an update to selected machines",
+          "steps": [
+            "In **Update packages**, find the platform. Choose **Download to server**, or **Upload a file** and select the client ZIP containing `manifest.json` for that edition.",
+            "Compare **On server** and **For deployment**. If you want another saved version, select the action to assign that version.",
+            "Under **Machines**, select the computers and choose **Update CUSTOS**. Each agent collects its command at the next contact and checks the package signature and checksum. Check the command result and the version reported by each machine."
+          ],
+          "note": "A DEB/RPM installation of Linux Desktop uses the deployment version of the shared Linux agent ZIP. Assign a ZIP from a release that includes the desktop packages. The client needs GitHub access to fetch its native package. On an isolated machine, install the DEB or RPM locally."
+        },
+        {
+          "id": "installers",
+          "title": "Keep installers for new machines",
+          "paragraphs": [
+            "Select **Include installers** when downloading a release to make first-time client installation available on your network. For an offline Monitor, use **Upload a file** with the original EXE, PKG, DEB or RPM filenames.",
+            "Open **Connect → Desktop client**. It offers the newest saved installer for each format and architecture. The ZIP version under **For deployment** controls updates for already connected machines."
+          ]
+        },
+        {
+          "id": "rollback",
+          "title": "If a Linux site update stops",
+          "steps": [
+            "Open **Steps** in the update panel. If the site remains in maintenance mode, wait two minutes. Cron can automatically return it to the previous version after an interruption.",
+            "As the site user, open the `server` directory. Run `php8.4 bin/update.php --check` with the PHP version used by the site. Check the reported file permissions and that cron is running.",
+            "If you need to undo the last site upgrade, back up the current database first. Run `php8.4 bin/update.php --rollback`. Read the list of affected tables before confirming. Restoring those tables discards any changes made to them after the upgrade."
+          ],
+          "note": "If you already replaced the files manually and the log reports missing tables, verify your database backup. From `server`, run `php8.4 bin/migrate.php` as the site user for the installed version. Open Home again once migrations have succeeded."
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/server/INSTALL.en.md"
+    }
+  }
+]

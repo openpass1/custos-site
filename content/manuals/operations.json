@@ -1,0 +1,490 @@
+[
+  {
+    "slug": "monitor-optimization",
+    "group": "monitor",
+    "ru": {
+      "title": "Разнести задания на общем хранилище",
+      "intro": "Два задания с разных машин могут писать на один NAS одновременно. В «Оптимизации» можно найти такие даты, проверить новый график на ближайшие 90 дней и отправить выбранные изменения клиентам.",
+      "sections": [
+        {
+          "id": "storage-window",
+          "title": "Выбрать NAS и окно копирования",
+          "steps": [
+            "Откройте **Оптимизация → Календарь нагрузки**. Поле **Хранилище** изначально показывает все хранилища. Выберите нужный NAS. Этот выбор сохраняется при переходе в **Подбор времени** и **Длительность**.",
+            "Если один клиент указывает имя NAS, а другой — его IP или точку монтирования, откройте вкладку **Настройки** внутри «Оптимизации». В блоке **Объединение назначений** задайте этим адресам одно название группы. Папки одного сетевого узла Monitor уже объединяет.",
+            "В блоке **Окно копирования** задайте начало и конец, например `23:00` и `07:00`, и нажмите **Сохранить**. Такое окно заканчивается на следующий день. Одинаковые границы задают окно на целые сутки."
+          ]
+        },
+        {
+          "id": "read-calendar",
+          "title": "Прочитать день с пересечением",
+          "paragraphs": [
+            "Выберите отмеченную дату. На шкале в часовом поясе Monitor видны прошлые запуски за 30 дней и прогноз на 90 дней, включая сегодня. Индикаторы различают обычную нагрузку, пересечение или промежуток до 10 минут включительно и выход за настроенное окно.",
+            "Полоса охватывает подготовку, запись и проверку. Для прогноза Monitor берёт медиану до семи последних успешных запусков того же типа за 90 дней. Если истории для оценки нет, виден только старт. Ежемесячное задание попадёт на те даты прогноза, когда сработает его расписание."
+          ]
+        },
+        {
+          "id": "arrange",
+          "title": "Подобрать время и применить черновик",
+          "steps": [
+            "Откройте **Подбор времени**. Отметьте машины и нажмите **Расставить выбранные**. Стрелка у одной машины подбирает время для её заданий. Для ручной правки перетащите метку запуска по шкале или введите часы и минуты. Здесь используется местное время машины.",
+            "Просмотрите изменения и причины, по которым отдельные запуски не удалось разместить. Monitor проверяет все 90 дней, занятость машины, общее хранилище и границы окна. При неизвестной длительности сначала соберите историю успешных копий.",
+            "Выберите **Применить изменения**, сверьте пары «было — станет» и подтвердите отправку. Меняются часы запуска, а выбранные дни и периодичность сохраняются. Дождитесь статуса **Применено на клиенте**. Более свежую правку на машине клиент сохранит."
+          ],
+          "note": "Подбор доступен для включённых ежедневных, еженедельных и ежемесячных заданий с фиксированным временем. Для применения нужны подтверждённая машина, разрешение «Разрешить серверу менять задания» и стандартный клиент от 1.6.2 или Windows Legacy от 1.1.1."
+        },
+        {
+          "id": "verify-restore",
+          "title": "Проверить эффект и вернуть прежние часы",
+          "bullets": [
+            "На вкладке **Длительность** проверьте, какие задания выполнялись одновременно и вырос ли объём источников. Monitor отмечает замедление, когда успешный запуск занял хотя бы на 25% и на пять минут больше обычного. Нужны три предыдущих успешных запуска того же типа.",
+            "На вкладке **Проверка копий** сравните дату последней записи, дату **создания** самой свежей проверенной копии и дату её проверки. Здесь учитываются и локальные назначения заданий с включённой проверкой. **Нет сведений** означает, что показатель ещё не получен.",
+            "Сразу после отправки доступно **Отменить изменения**. Для более раннего изменения откройте **Оптимизация → Настройки → История изменений расписаний**, раскройте запись и нажмите **Восстановить**. Хранятся три последних изменения на машину и три массовых пакета. Восстановление массового изменения относится ко всему пакету."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/server/INSTALL.md#нагрузка-на-общее-хранилище"
+    },
+    "en": {
+      "title": "Plan backups that share a storage device",
+      "intro": "Two machines can write to the same NAS at the same time. Use Optimization to find the affected dates, try a different schedule over the next 90 days and send the changes to the clients.",
+      "sections": [
+        {
+          "id": "storage-window",
+          "title": "Choose the NAS and the backup window",
+          "steps": [
+            "Open **Optimization → Load calendar**. **Storage** initially shows all storage devices. Select your NAS. The selection carries over to **Schedule planner** and **Duration**.",
+            "If clients reach the same NAS through a hostname, an IP address or a mount, open **Settings** inside Optimization and give those entries the same storage group name. Monitor already groups network folders on the same host.",
+            "Set the start and end of the **Backup window**, for example `23:00` and `07:00`, and choose **Save**. This window ends the following morning. Equal start and end times cover the full day."
+          ]
+        },
+        {
+          "id": "read-calendar",
+          "title": "Read a day with an overlap",
+          "paragraphs": [
+            "Select a marked date. The timeline uses Monitor’s time zone. The calendar includes 30 days of actual runs and a 90-day forecast starting today. Its markers distinguish ordinary activity, overlaps or gaps of 10 minutes or less, and runs past the end of the window.",
+            "Each bar covers preparation, writing and verification. Monitor estimates duration from the median of up to seven successful runs of the same backup type in the last 90 days. If there is no duration estimate, the timeline shows only the start. Monthly tasks appear on their scheduled dates within the forecast."
+          ]
+        },
+        {
+          "id": "arrange",
+          "title": "Arrange start times and apply the draft",
+          "steps": [
+            "Open **Schedule planner**. Select the machines and choose **Arrange selected**. The arrow beside one machine arranges just its tasks. Drag a start marker or type a time to adjust a single start. The ruler uses the machine’s local time.",
+            "Review the draft and the reason given for any start that could not be placed. Monitor checks all 90 days against machine availability, shared storage and the window boundaries. If a duration is unknown, collect a history of successful backups first.",
+            "Choose **Apply changes**, compare the old and proposed times, then confirm. The days and frequency stay the same. Wait for **Applied on the client**. The client preserves a more recent edit made on the machine."
+          ],
+          "note": "The planner can move enabled daily, weekly and monthly tasks with fixed starts. Applying changes requires an approved machine, permission for the server to change tasks and a standard client from 1.6.2 or Windows Legacy from 1.1.1."
+        },
+        {
+          "id": "verify-restore",
+          "title": "Review the results and restore earlier times",
+          "bullets": [
+            "Under **Duration**, check what ran concurrently and whether the source size grew. Monitor flags a successful run that took at least 25% and five minutes longer than usual. It needs three previous successful runs of the same type.",
+            "Under **Backup verification**, compare the last write, the **creation** date of the newest verified copy and the verification date. This includes local destinations for tasks with verification enabled. **No report** means the metric has not been reported yet.",
+            "Use **Undo changes** directly after sending. Later, open **Optimization → Settings → Schedule change history**, expand the entry and choose **Restore**. Monitor keeps the last three changes per machine and three bulk batches. Restoring a bulk change covers the whole batch."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/server/INSTALL.en.md#shared-storage-load"
+    }
+  },
+  {
+    "slug": "monitor-operations",
+    "group": "monitor",
+    "ru": {
+      "title": "Разобрать сбой и проверить, что копирование возобновилось",
+      "intro": "Начните с машины и задания из сообщения Monitor. По отчёту запуска можно найти проблемное назначение, прочитать сообщение агента и проверить, что следующая копия записалась.",
+      "sections": [
+        {
+          "id": "read-problem",
+          "title": "Найти машину, задание и запуск",
+          "steps": [
+            "Откройте **Проблемы** и найдите запись в **Открытых**. Сверьте машину, задание, время и состояние отправки уведомления. Просмотр снимает отметку о новом случае для вашей учётной записи. Сама открытая проблема остаётся видна.",
+            "Перейдите по ссылке на задание. В разделе **Запуски** найдите нужный запуск по машине, времени и результату. Если у задания несколько назначений, посмотрите результат каждого.",
+            "Выберите **Открыть полный журнал** и найдите первое сообщение об ошибке. По нему можно отличить недоступный сетевой путь от ошибки архива или базы данных. Если полного журнала ещё нет и доступна кнопка **Запросить журнал у агента**, нажмите её и дождитесь связи с машиной."
+          ]
+        },
+        {
+          "id": "check-recovery",
+          "title": "Проверить исправление",
+          "paragraphs": [
+            "Например, при ошибке записи на NAS проверьте доступ из окна назначения под учётной записью задания. Затем запустите задание на клиенте или дождитесь запуска по расписанию. В свежем отчёте сверьте результат именно этого назначения.",
+            "После ошибки задания успешный запуск или запуск с предупреждениями переводит проблему в **Закрытые**. Если результат содержит предупреждения, прочитайте журнал, прежде чем считать копию пригодной для восстановления."
+          ],
+          "note": "Команда «Удалить» убирает запись для всех пользователей после подтверждения. Повторный сбой создаст новую запись. Достаточно открыть страницу, если нужно лишь отметить текущий случай просмотренным."
+        },
+        {
+          "id": "notifications",
+          "title": "Проверить доставку уведомлений",
+          "paragraphs": [
+            "Monitor отправляет одно сообщение при открытии проблемы. Причинами могут быть ошибка задания, пропущенный запуск на включённой машине, риск заполнения хранилища или нехватка места для снимка на Linux-сервере."
+          ],
+          "steps": [
+            "Откройте **Настройки → Telegram и почта**. Для почты укажите SMTP-сервер, порт, шифрование, учётную запись, отправителя и получателей. Сохраните настройки с отправкой тестового письма и проверьте входящие.",
+            "В Telegram создайте бота через `/newbot` у `@BotFather` и сохраните выданный токен. Добавьте бота в нужный чат и отправьте туда сообщение. Для личного чата отправьте боту `/start`. В ответе метода Telegram `getUpdates` найдите `chat.id` и скопируйте число вместе со знаком. Введите токен и Chat ID в Monitor и отправьте тестовое сообщение."
+          ]
+        },
+        {
+          "id": "templates",
+          "title": "Внести одинаковую правку на нескольких машинах",
+          "steps": [
+            "В **Шаблонах** создайте шаблон или откройте существующий. Для нового задания заполните источник, назначение и расписание. Проверьте, что пути существуют на целевых машинах.",
+            "Выберите одну машину с разрешением на изменение заданий и нажмите **Применить шаблон**. Проверьте статус доставки, откройте созданное задание на странице машины и проверьте первый запуск.",
+            "Когда результат устраивает, примените тот же шаблон к остальным машинам или группе. Повторное применение обновляет ранее созданное этим шаблоном задание на каждой машине. В **Журнале действий** можно проверить, кто и когда применил шаблон."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/server/INSTALL.md#часть-9-уведомления-в-telegram-и-на-почту-по-желанию"
+    },
+    "en": {
+      "title": "Investigate a failed backup and confirm recovery",
+      "intro": "Start with the machine and task named in the alert. The run report lets you identify the affected destination, read the agent’s error and check that the next backup completed.",
+      "sections": [
+        {
+          "id": "read-problem",
+          "title": "Identify the machine, task and run",
+          "steps": [
+            "Open **Problems** and locate the entry under **Open**. Check the machine, task, time and notification delivery status. Viewing the page clears the new occurrence indicator for your account. The open problem remains visible.",
+            "Follow the task link. Under **Runs**, locate the run by machine, time and result. If it has several destinations, inspect the result for each one.",
+            "Choose **Open the full log** and look for the first error. This helps distinguish an unavailable network path from an archive or database failure. If the full log is missing and **Request the log from the agent** is available, choose it and wait for the machine to connect."
+          ]
+        },
+        {
+          "id": "check-recovery",
+          "title": "Check that the issue is resolved",
+          "paragraphs": [
+            "For a NAS write error, use the access check in the destination dialog with the task’s account. Run the task on the client or wait for its scheduled start. In the new report, check the result for that specific destination.",
+            "After a task error, a successful run or a run with warnings moves the problem to **Closed**. Read any warnings before relying on the backup for recovery."
+          ],
+          "note": "Delete removes the record for all users after confirmation. Another failure creates a new entry. Visiting the page is enough to mark the current occurrence as seen."
+        },
+        {
+          "id": "notifications",
+          "title": "Test alert delivery",
+          "paragraphs": [
+            "Monitor sends one notification when a problem opens. Causes include a failed task, a missed start while the machine was on, storage at risk of filling up, or insufficient space for a Linux volume snapshot."
+          ],
+          "steps": [
+            "Open **Settings → Telegram and email**. For email, supply the SMTP server, port, encryption, account, sender and recipients. Save the settings and send a test message. Check the receiving mailbox.",
+            "In Telegram, send `/newbot` to `@BotFather`, create the bot and save its token. Add the bot to the intended chat and post a message there. In a private chat, send the bot `/start`. Read `chat.id` in Telegram’s `getUpdates` response and copy the number with its sign. Enter the token and Chat ID in Monitor and send a test message."
+          ]
+        },
+        {
+          "id": "templates",
+          "title": "Roll out a common configuration to several machines",
+          "steps": [
+            "Under **Templates**, create a template or open an existing one. For a new task, fill in the source, destination and schedule. Check that the paths exist on the target machines.",
+            "Choose one machine that allows remote task changes and choose **Apply template**. Check delivery status, open the new task on that machine’s page and inspect its first run.",
+            "Once the result is satisfactory, apply the same template to the other machines or to a group. Applying it again updates the task previously created from that template on each machine. Use the **Audit log** to see who applied it and when."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/server/INSTALL.en.md#part-9-telegram-and-email-notifications-optional"
+    }
+  },
+  {
+    "slug": "storage-destinations",
+    "group": "storage",
+    "ru": {
+      "title": "Выбрать и проверить хранилище для копий",
+      "intro": "У архива на USB-диске, сетевой папки и облачного бакета разные требования к формату и доступу. Выберите назначение, которое подходит вашему заданию, и проверьте его из клиента перед первой копией.",
+      "sections": [
+        {
+          "id": "choose",
+          "title": "Сопоставить тип хранилища и формат",
+          "table": {
+            "headers": [
+              "Назначение",
+              "Форматы",
+              "Что понадобится"
+            ],
+            "rows": [
+              [
+                "Локальная папка или USB",
+                "7z, ZIP, без сжатия",
+                "Папка с правом записи. USB-диск в Windows выбирается по метке тома."
+              ],
+              [
+                "Сетевая папка SMB",
+                "7z, ZIP, без сжатия",
+                "Путь к общей папке и учётная запись с доступом."
+              ],
+              [
+                "SFTP",
+                "7z, ZIP, без сжатия",
+                "Пользователь, пароль или закрытый ключ и подтверждение ключа сервера."
+              ],
+              [
+                "FTP, FTPS, WebDAV, S3",
+                "ZIP, без сжатия",
+                "Учётная запись сервера. Для S3 нужны бакет, ключ доступа и секретный ключ."
+              ],
+              [
+                "Google Диск, Яндекс Диск, Dropbox",
+                "ZIP, без сжатия",
+                "Аккаунт сервиса, подключённый на машине. Зеркало для облачных дисков недоступно."
+              ]
+            ]
+          },
+          "note": "При записи 7z упаковщику нужен доступ к началу уже записанного файла. Если задание пишет и на NAS, и в S3, используйте ZIP или копирование без сжатия."
+        },
+        {
+          "id": "test",
+          "title": "Проверить сеть от имени службы",
+          "steps": [
+            "На Windows для общей папки выберите сетевое назначение и укажите полный путь, например `\\\\nas\\backups\\office`. В окне назначения выберите учётную запись, которой служба будет обращаться к NAS. Подключённая в Проводнике буква диска относится к вашему сеансу.",
+            "Для SFTP укажите сервер, порт и папку. Добавьте пароль либо закрытый ключ OpenSSH или PEM без пароля на ключе. При первом подключении сверьте показанный отпечаток с открытым ключом на сервере и подтвердите совпадение в клиенте.",
+            "Нажмите **Проверить доступ**. Клиент проверит операции с пробным файлом. Если проверка не прошла, сверьте путь, учётную запись и права на папку. Затем запишите небольшую копию и попробуйте восстановить из неё файл."
+          ],
+          "code": "ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub"
+        },
+        {
+          "id": "webdav-s3",
+          "title": "Заполнить параметры WebDAV и S3",
+          "bullets": [
+            "**WebDAV и Nextcloud.** Скопируйте адрес WebDAV для своей учётной записи, включая путь вроде `/remote.php/dav/files/office`. В поле папки укажите `backup/pc01`, если копии этой машины должны лежать ниже основного адреса. Выберите учётную запись WebDAV. Некоторые сервисы выдают для неё отдельный пароль приложения.",
+            "**Совместимое с S3 хранилище.** Укажите адрес сервиса, имя существующего бакета и регион, если он требуется провайдеру. Для Amazon S3 поле адреса хранилища можно оставить пустым. Папка `office/pc01` задаёт начало имён объектов. Для другой машины в том же бакете выберите свою папку.",
+            "В обоих случаях выберите ZIP или запись без сжатия и нажмите **Проверить доступ**. Если хранилище использует собственный сертификат, перед подтверждением сверьте показанный отпечаток с данными администратора."
+          ]
+        },
+        {
+          "id": "protection",
+          "title": "Настроить срок защиты на NAS или в S3",
+          "bullets": [
+            "Для **NAS с WORM** посмотрите срок защиты и задержку блокировки в настройках общей папки на NAS. Укажите эти значения в назначении. Блокировка сразу после записи мешает завершению копии. Совместимость проверяет **Проверить доступ**.",
+            "Для **S3 Object Lock** заранее создайте бакет с включённой защитой у провайдера. Укажите его в CUSTOS и проверьте доступ. В режиме **Governance** владелец со специальным правом может снять защиту. Исключите `s3:BypassGovernanceRetention` из прав ключа клиента. В режиме **Compliance** защита действует до конца срока даже для владельца.",
+            "Выбирайте архив или отдельную папку для каждой копии. Зеркало перезаписывает файлы. Согласуйте срок защиты со сроком хранения и местом на диске. Даже данные, успевшие записаться при неудачном запуске в защищённый бакет, занимают место до окончания защиты."
+          ]
+        },
+        {
+          "id": "cloud",
+          "title": "Подключить облачный диск",
+          "paragraphs": [
+            "В основном клиенте Windows администратор открывает **Настройки → Все настройки → Учётные записи сетевых папок, серверов и облачных дисков** и выбирает сервис. Завершите вход на странице провайдера. Если браузер не вернулся в клиент, вставьте выданный код или адрес в окно подключения.",
+            "Google Диск хранит копии в папке `CUSTOS`, Яндекс Диск и Dropbox используют папку приложения. Аккаунт подключается на каждой машине отдельно. В Monitor при редактировании задания можно выбрать уже подключённый на ней аккаунт. Для восстановления на другой машине подключите там тот же аккаунт и укажите папку с копиями."
+          ],
+          "note": "В Windows Legacy нет назначений Google Диск, Яндекс Диск и Dropbox. Серверное назначение S3 и Object Lock в этой редакции доступны."
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.0/client/README.ru.md#копии-на-серверах-sftp-ftp-webdav-s3"
+    },
+    "en": {
+      "title": "Choose and test a backup destination",
+      "intro": "A USB disk, a network share and an object storage bucket support different archive formats and ways to sign in. Choose a destination that fits the task and test it from the client before the first backup.",
+      "sections": [
+        {
+          "id": "choose",
+          "title": "Match storage to the backup format",
+          "table": {
+            "headers": [
+              "Destination",
+              "Formats",
+              "What you need"
+            ],
+            "rows": [
+              [
+                "Local folder or USB",
+                "7z, ZIP, uncompressed",
+                "A writable folder. On Windows, USB drives are selected by volume label."
+              ],
+              [
+                "SMB share",
+                "7z, ZIP, uncompressed",
+                "The share path and an account with access."
+              ],
+              [
+                "SFTP",
+                "7z, ZIP, uncompressed",
+                "A username, password or private key, and a verified server host key."
+              ],
+              [
+                "FTP, FTPS, WebDAV, S3",
+                "ZIP, uncompressed",
+                "Server credentials. S3 requires a bucket, access key and secret key."
+              ],
+              [
+                "Google Drive, Yandex Disk, Dropbox",
+                "ZIP, uncompressed",
+                "A provider account connected on the machine. Cloud drives do not support mirroring."
+              ]
+            ]
+          },
+          "note": "A 7z writer needs to seek back to the beginning of the file. If one task writes to both a NAS and S3, select ZIP or an uncompressed backup."
+        },
+        {
+          "id": "test",
+          "title": "Test access from the service",
+          "steps": [
+            "On Windows, choose a network folder and enter its full path, for example `\\\\nas\\backups\\office`. Select the account the service will use to access the NAS. A drive mapped in Explorer belongs to your sign-in session.",
+            "For SFTP, enter the host, port and folder. Add a password or an unencrypted OpenSSH or PEM private key. On the first connection compare the displayed fingerprint with the public host key on the server and confirm the match in the client.",
+            "Choose **Check access**. The client tests operations on a small file. If the check fails, verify the path, account and folder permissions. Then write a small backup and try restoring a file from it."
+          ],
+          "code": "ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub"
+        },
+        {
+          "id": "webdav-s3",
+          "title": "Fill in the WebDAV or S3 settings",
+          "bullets": [
+            "**WebDAV and Nextcloud.** Copy the WebDAV address for your account, including the path, such as `/remote.php/dav/files/office`. Enter `backup/pc01` in the folder field to keep this machine’s copies below that address. Select the WebDAV account. Some providers issue a separate app password for this purpose.",
+            "**S3-compatible storage.** Enter the service endpoint, an existing bucket and the region if required by the provider. For Amazon S3 you can leave the endpoint empty. The folder `office/pc01` sets the object key prefix. Give other machines using the same bucket their own folders.",
+            "For either destination, choose ZIP or an uncompressed backup and run **Check access**. If the storage uses its own certificate, compare the displayed fingerprint with the administrator’s copy before accepting it."
+          ]
+        },
+        {
+          "id": "protection",
+          "title": "Set a protection period on a NAS or S3",
+          "bullets": [
+            "For a **WORM NAS**, look up the protection period and lock delay in the NAS share settings and enter both values for the destination. An immediate lock prevents the backup from finishing. Use **Check access** to test compatibility.",
+            "For **S3 Object Lock**, provision a protected bucket at your provider first. Select it in CUSTOS and test access. In **Governance** mode an owner with special rights can remove protection. Exclude `s3:BypassGovernanceRetention` from the client’s permissions. **Compliance** mode enforces the full period even for the owner.",
+            "Choose an archive or a separate folder for each backup. A mirror overwrites files. Match the lock period to retention and available space. Data uploaded to a protected bucket during a failed run can still occupy space until its lock expires."
+          ]
+        },
+        {
+          "id": "cloud",
+          "title": "Connect a cloud drive",
+          "paragraphs": [
+            "In the standard Windows client, an administrator opens **Settings → All settings** and selects the provider under accounts for network folders, servers and cloud drives. Finish sign-in on the provider’s page. If the browser does not return to the client, paste the supplied code or address into the connection dialog.",
+            "Google Drive stores backups under `CUSTOS`. Yandex Disk and Dropbox use their application folders. Connect the account separately on each machine. When editing a task in Monitor, select an account already connected on that machine. To restore elsewhere, connect that same account on the recovery machine and select the backup folder."
+          ],
+          "note": "Windows Legacy omits Google Drive, Yandex Disk and Dropbox destinations. It supports S3 server destinations and Object Lock."
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.0/client/README.md#backups-on-servers-sftp-ftp-webdav-s3"
+    }
+  },
+  {
+    "slug": "database-backups",
+    "group": "storage",
+    "ru": {
+      "title": "Сохранить базу и проверить её восстановление",
+      "intro": "В задании Windows-клиента можно сохранить файлы приложения вместе с логическими дампами MySQL, MariaDB или PostgreSQL. Чтобы проверить комплект, восстановите SQL-файлы в отдельную папку и загрузите их в тестовую СУБД.",
+      "sections": [
+        {
+          "id": "connect",
+          "title": "Добавить локальный сервер баз",
+          "steps": [
+            "В редакторе задания откройте **Базы данных → Добавить → Найти**. Выберите работающий сервер и проверьте его адрес и порт. У модулей OSPanel 6 встречаются адреса вида `127.127.126.x`.",
+            "Проверьте папку программ СУБД. В ней должны находиться утилиты выгрузки и подключения для выбранного движка. Укажите пользователя базы и его пароль.",
+            "Нажмите **Проверить подключение**. Служба подключится с указанными данными и выведет список баз. Если список пуст, проверьте, запущен ли нужный экземпляр сервера и может ли этот пользователь читать базы."
+          ],
+          "table": {
+            "headers": [
+              "Движок",
+              "Клиентские утилиты в Windows",
+              "Обычный порт"
+            ],
+            "rows": [
+              [
+                "MySQL",
+                "`mysqldump.exe`, `mysql.exe`",
+                "3306"
+              ],
+              [
+                "MariaDB",
+                "`mariadb-dump.exe`, `mariadb.exe` или соответствующие утилиты `mysql` для старых версий",
+                "3306"
+              ],
+              [
+                "PostgreSQL",
+                "`pg_dump.exe`, `pg_dumpall.exe`, `psql.exe`",
+                "5432"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "selection",
+          "title": "Выбрать базы и проверить первый запуск",
+          "paragraphs": [
+            "Выберите **Все базы**, если в задание должны автоматически попадать новые пользовательские базы. Если нужна только `billing`, оставьте её отмеченной в режиме **Выбранные базы**. Добавьте исходные папки с файлами приложения отдельно. Рабочий каталог данных СУБД в источниках не нужен.",
+            "Запустите задание и проверьте наличие файлов в наборе. Например, для MySQL появятся `db/mysql/billing.sql` с содержимым базы и `db/mysql/_users.sql` с пользователями и правами. При каждом запуске CUSTOS делает полный дамп выбранных баз, в том числе в инкрементных и дифференциальных заданиях."
+          ]
+        },
+        {
+          "id": "failure",
+          "title": "Разобрать неполный дамп",
+          "paragraphs": [
+            "Если сервер недоступен или утилита дампа завершилась ошибкой, CUSTOS отмечает запуск как ошибочный. Остальные базы и файлы продолжают копироваться. Старые наборы сохраняются, а следующий запуск опирается на последнюю успешную копию.",
+            "Откройте журнал запуска, найдите имя базы и сообщение программы выгрузки. Верните доступ к серверу и повторите задание. При восстановлении незавершённый дамп помечается суффиксом `.incomplete.sql` и в инструкции к набору. Для проверки восстановления возьмите завершённый дамп из успешного запуска."
+          ]
+        },
+        {
+          "id": "restore",
+          "title": "Проверить восстановление в тестовом экземпляре",
+          "steps": [
+            "Выберите нужный набор и восстановите его в пустую папку. Если для обычных файлов выбраны исходные места, отдельно укажите **Дампы баз в папку**. CUSTOS извлечёт SQL-файлы и инструкцию `db/README.txt`.",
+            "Подготовьте отдельный тестовый сервер того же движка. В `db/README.txt` возьмите команды именно для этого набора и сверьте адрес тестового сервера. Для команд из инструкции Windows используйте `cmd`. Восстановите нужных пользователей и права, затем создайте тестовую базу и загрузите её дамп.",
+            "Подключитесь к восстановленной базе. Проверьте известную запись или число строк в знакомой таблице и выполните обычный запрос приложения под тестовой учётной записью. Такой тест проверяет и содержимое дампа, и нужные приложению права доступа."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.0/client/README.ru.md#базы-данных-mysql-mariadb-postgresql-ospanel"
+    },
+    "en": {
+      "title": "Back up a database and test its recovery",
+      "intro": "A Windows client task can back up application files alongside logical dumps of MySQL, MariaDB or PostgreSQL. Test the set by restoring its SQL files into a separate folder and loading them into a test database server.",
+      "sections": [
+        {
+          "id": "connect",
+          "title": "Add a local database server",
+          "steps": [
+            "In the task editor, open **Databases → Add → Find**. Select the running server and check its address and port. OSPanel 6 modules can listen on addresses such as `127.127.126.x`.",
+            "Check the database program folder. It must contain the dump and connection tools for the chosen engine. Enter the database username and password.",
+            "Choose **Test connection**. The service uses these credentials to list the databases. If the list is empty, check that the intended server instance is running and that the account can read the databases."
+          ],
+          "table": {
+            "headers": [
+              "Engine",
+              "Client programs on Windows",
+              "Usual port"
+            ],
+            "rows": [
+              [
+                "MySQL",
+                "`mysqldump.exe`, `mysql.exe`",
+                "3306"
+              ],
+              [
+                "MariaDB",
+                "`mariadb-dump.exe`, `mariadb.exe` or the corresponding `mysql` tools on older versions",
+                "3306"
+              ],
+              [
+                "PostgreSQL",
+                "`pg_dump.exe`, `pg_dumpall.exe`, `psql.exe`",
+                "5432"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "selection",
+          "title": "Choose databases and inspect the first run",
+          "paragraphs": [
+            "Choose **All databases** to pick up new user databases automatically. If the task only needs `billing`, leave it checked in **Selected databases**. Add the application’s file sources separately. Leave the live database data directory out of the sources.",
+            "Run the task and inspect the set. For MySQL, for example, `db/mysql/billing.sql` contains the database and `db/mysql/_users.sql` contains users and grants. Every run takes complete dumps of the selected databases, including incremental and differential file backups."
+          ]
+        },
+        {
+          "id": "failure",
+          "title": "Recognize an incomplete dump",
+          "paragraphs": [
+            "If the server is unreachable or a dump tool fails, CUSTOS marks the run as an error. The remaining files and databases continue to be copied. Older sets are retained, and the next run uses the last successful backup as its baseline.",
+            "Open the run log and find the database name and dump tool’s message. Restore access to the server and run the task again. When restored, an interrupted dump has the suffix `.incomplete.sql` and is flagged in the set’s instructions. Use a completed dump from a successful run for the recovery test."
+          ]
+        },
+        {
+          "id": "restore",
+          "title": "Test recovery in a separate instance",
+          "steps": [
+            "Select the set and restore into an empty folder. If you send ordinary files back to their original locations, specify a separate **Database dumps to** folder. CUSTOS extracts the SQL files and `db/README.txt`.",
+            "Prepare a separate test server of the same engine. Use the commands in that set’s `db/README.txt` and verify the test server’s address. Run the Windows instructions in `cmd`. Restore the required users and grants, then create the test database and load its dump.",
+            "Connect to the restored database. Check a known record or the row count in a familiar table and run an ordinary application query using a test account. This exercises the contents of the dump and the permissions the application needs."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.0/client/README.md#databases-mysql-mariadb-postgresql-ospanel"
+    }
+  }
+]

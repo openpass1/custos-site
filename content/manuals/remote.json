@@ -1,0 +1,78 @@
+[
+  {
+    "slug": "linux-ssh-source",
+    "group": "storage",
+    "ru": {
+      "title": "Скопировать Linux-сервер по SSH",
+      "intro": "Клиент CUSTOS для Windows может сам забирать файлы и дампы баз с Linux-сервера. Этот вариант подходит, если вы управляете копиями с Windows и можете один раз настроить на сервере утилиту custos-helper.",
+      "sections": [
+        {
+          "id": "source",
+          "title": "Выберите данные на сервере",
+          "steps": [
+            "Создайте отдельное задание. На странице «Источники» выберите «Linux-сервер…». Такой сервер занимает единственное место источника в задании.",
+            "Укажите адрес и порт SSH. В поле IP офиса введите внешний адрес, с которого будет подключаться служба. Можно указать несколько адресов или сетей через запятую. При пустом поле ключ принимается с любого адреса.",
+            "Выберите «Обычный Linux» или один из двух вариантов ispmanager. Проверьте предлагаемые папки, исключения и серверы баз данных в этом окне."
+          ]
+        },
+        {
+          "id": "connection",
+          "title": "Настройте и проверьте подключение",
+          "steps": [
+            "Нажмите «Создать ключ». Служба Windows создаст ключ Ed25519 и сохранит закрытую часть у себя.",
+            "Скопируйте сгенерированный блок целиком и выполните в сессии root на Linux-сервере. Он создаст пользователя custos, установит и проверит custos-helper, настроит права на запуск утилиты и установит открытый ключ.",
+            "Нажмите «Проверить подключение». Сверьте показанный отпечаток ключа SSH с отпечатком в консоли сервера и подтвердите совпадение. Результат проверки покажет версию утилиты, обнаруженные базы, число файлов и объём.",
+            "Оставьте «Все базы», чтобы в копию автоматически попадали новые базы, или отметьте только нужные. Выбор баз сохраняется в задании."
+          ],
+          "note": "Если ключ сервера изменится, запуск завершится ошибкой. Сверьте новый отпечаток через доверенную консоль сервера, прежде чем подтверждать замену."
+        },
+        {
+          "id": "recover",
+          "title": "Проверьте, как выглядит восстановление",
+          "paragraphs": [
+            "Укажите назначение, сохраните задание и запустите пробную копию. В набор входят архив файлов `files.tar`, дампы выбранных баз и описание набора `custos-set.json`.",
+            "Откройте восстановление и выберите отдельную папку. CUSTOS подготовит tar-архив для каждого исходного каталога, SQL-дампы и `README.txt` с командами для Linux-сервера. Например, файлы сайта из `/var/www` будут лежать в `var-www.tar`."
+          ],
+          "note": "При восстановлении конфигурации команды из `README.txt` распаковывают старые настройки в `/root/old-etc`. Оттуда можно сравнить нужные файлы с действующей конфигурацией."
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.0/client/README.ru.md#linux-серверы-custos-helper-по-ssh"
+    },
+    "en": {
+      "title": "Back up a Linux server over SSH",
+      "intro": "The CUSTOS Windows client can pull files and database dumps from a Linux server. Use this method when you manage backups from Windows and can set up custos-helper on the server.",
+      "sections": [
+        {
+          "id": "source",
+          "title": "Choose what to back up",
+          "steps": [
+            "Create a separate task. On the Sources page, choose Linux server. This server is the sole source for the task.",
+            "Enter the SSH host and port. In the office IP field, enter the public address the service will connect from. Separate multiple addresses or networks with commas. A blank field allows the key to be used from any address.",
+            "Choose Plain Linux or one of the two ispmanager presets. Review the folders, exclusions and database servers in this window."
+          ]
+        },
+        {
+          "id": "connection",
+          "title": "Configure and test the connection",
+          "steps": [
+            "Select Create key. The Windows service creates an Ed25519 key pair and keeps the private key.",
+            "Copy the entire generated block and run it in a root session on the Linux server. It creates the custos user, installs and verifies custos-helper, grants permission to run the helper and installs the public key.",
+            "Select Test connection. Compare the SSH host key fingerprint with the one in the server console before confirming it. The result shows the helper version, detected databases, file count and size.",
+            "Keep All databases selected to include databases created in future, or select individual databases. CUSTOS saves your choice with the task."
+          ],
+          "note": "A changed SSH host key stops the run. Verify the new fingerprint through a trusted server console before accepting the change."
+        },
+        {
+          "id": "recover",
+          "title": "Try a restore to a separate folder",
+          "paragraphs": [
+            "Choose a destination, save the task and run a test backup. The set includes `files.tar`, dumps of your selected databases and a manifest named `custos-set.json`.",
+            "Open Restore and choose a separate folder. CUSTOS prepares a tar archive for each source directory, the SQL dumps and a `README.txt` with commands for the Linux server. For example, files from `/var/www` are in `var-www.tar`."
+          ],
+          "note": "When restoring configuration, the commands in `README.txt` extract old settings to `/root/old-etc`. Compare individual files there with the live configuration."
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.0/client/README.md#linux-servers-custos-helper-over-ssh"
+    }
+  }
+]

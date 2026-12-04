@@ -1,0 +1,25 @@
+/* The Monitor release stylesheet supplies the application surfaces. These rules
+   only apply to the browser tutorial and its local input adapters. */
+.cm-app .monitor-lab { min-width: 0; }
+.cm-app .monitor-lab .mon-feedback { margin-block-end: 1rem; }
+.cm-app .monitor-lab .mon-tour {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .75rem; padding: 12px 16px; margin-block-end: 16px; border-radius: 12px;
+  color: var(--md-on-secondary-container); background: var(--md-secondary-container);
+}
+.cm-app .mon-tour p { margin: 4px 0 0; }
+.cm-app .mon-tour .mon-actions { display: flex; align-items: center; gap: .5rem; }
+.cm-app .mon-tour .mon-text { color: inherit; background: transparent; }
+.cm-app .calendar-nav button.secondary { min-height: 32px; min-width: 32px; padding: 0; }
+.cm-app .monitor-lab input:disabled, .cm-app .monitor-lab fieldset:disabled { cursor: default; }
+.cm-app .monitor-lab .plan-tooltip { font-weight: normal; }
+.cm-app .monitor-lab .table-wrap th { white-space: normal; }
+.cm-app .mon-dialog { max-width: min(32rem, calc(100vw - 32px)); }
+.cm-app .mon-tour .mon-tour-copy { flex: 1 1 26rem; min-width: 0; }
+.cm-app .mon-tour .mon-tour-copy h2 { margin: .25rem 0; font-size: 1.1rem; }
+.cm-app .mon-tour .mon-tour-task { display: block; overflow-wrap: anywhere; }
+.cm-app .mon-tour .mon-actions { flex-wrap: wrap; }
+.cm-app .monitor-lab .mon-plan-issue {
+  color: var(--md-on-error-container); background: var(--md-error-container);
+  padding: .6rem .8rem; border-radius: .5rem; margin-block: .5rem;
+}

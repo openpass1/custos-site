@@ -1,0 +1,394 @@
+[
+  {
+    "slug": "macos-install",
+    "group": "platforms",
+    "ru": {
+      "title": "Установить CUSTOS на Mac",
+      "intro": "Установите службу, дайте ей доступ к папкам и восстановите пробную копию. После настройки Mac продолжит выполнять расписание с закрытым окном CUSTOS и после выхода пользователя.",
+      "sections": [
+        {
+          "id": "installer",
+          "title": "Открыть установщик",
+          "paragraphs": [
+            "Для macOS 15 Sequoia и новее используется один пакет для Mac с чипом Apple (M1 и новее) и Mac с процессором Intel. На странице загрузок выберите **macOS**. Имя пакета для этой версии — `Custos-1.7.0.pkg`."
+          ],
+          "steps": [
+            "Откройте скачанный пакет. Если macOS сообщает, что не удалось проверить разработчика, нажмите **Готово**.",
+            "В **Системных настройках → Конфиденциальность и безопасность** прокрутите страницу до раздела **Безопасность**. Нажмите **Всё равно открыть** рядом с именем пакета и подтвердите действие как администратор. Кнопка обычно доступна около часа после первой попытки.",
+            "Снова откройте пакет и пройдите установку. В папке **Программы** появится `Custos.app`, в строке меню — значок CUSTOS. Установщик запускает службу и открывает окно."
+          ]
+        },
+        {
+          "id": "access",
+          "title": "Разрешить чтение защищённых папок",
+          "steps": [
+            "В **Системных настройках → Конфиденциальность и безопасность → Полный доступ к диску** нажмите **+**.",
+            "Выберите **Custos** в папке **Программы** и включите переключатель. Это разрешение нужно службе для чтения Рабочего стола, Документов, Почты и снимков APFS."
+          ],
+          "note": "Если после обновления из копии исчезли защищённые папки, проверьте переключатель снова. macOS может сбросить разрешение при замене приложения."
+        },
+        {
+          "id": "backup",
+          "title": "Сделать копию и открыть восстановленный файл",
+          "steps": [
+            "В CUSTOS нажмите **Создать**. Выберите полную копию, добавьте небольшую папку с известным файлом в **Источники** и оставьте для первого запуска ручное расписание.",
+            "В **Назначениях** выберите отдельную папку, например на внешнем диске. Для общей папки NAS укажите путь вида `//nas/backup` и учётную запись с доступом на запись. Служба подключает ресурс на время задания.",
+            "Сохраните задание, выделите его и нажмите **Запустить**. В **Истории запусков** откройте результат. При предупреждении о чтении проверьте, какой путь указан в журнале.",
+            "Нажмите **Восстановить**, выберите задание, найдите копии и укажите нужную дату. Восстановите набор в пустую папку вне источника и назначения. Откройте оттуда знакомый файл и сравните с оригиналом."
+          ]
+        },
+        {
+          "id": "service",
+          "title": "Управлять службой и обновлениями",
+          "paragraphs": [
+            "Службой управляет `launchd`. Администратор Mac может запустить или перезапустить её из меню значка CUSTOS. Вывод службы доступен в `/Library/Application Support/CUSTOS/logs/launchd.log`."
+          ],
+          "bullets": [
+            "Для подключения к Monitor скопируйте строку из **Подключение → Клиент с интерфейсом**, вставьте её в **Настройки → Все настройки… → Сервер мониторинга** и нажмите **Подключить**. Сравните отпечаток ключа и одобрите Mac в разделе **Машины**.",
+            "На самостоятельном Mac канал задаётся в **Все настройки… → Обновления**. Для подключённой машины пакет macOS выбирает администратор Monitor в **Обновлениях**. Установка перезапускает службу и приложение, поэтому сначала сохраните изменения в редакторе."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.0/client/README.ru.md#macos"
+    },
+    "en": {
+      "title": "Install CUSTOS on a Mac",
+      "intro": "Install the service, grant access to your folders and restore a test backup. Once configured, the Mac runs scheduled backups with the CUSTOS window closed and even after you sign out.",
+      "sections": [
+        {
+          "id": "installer",
+          "title": "Open the installer",
+          "paragraphs": [
+            "CUSTOS runs on macOS 15 Sequoia or later. One package serves Apple silicon (M1 and later) and Intel Macs. Choose **macOS** on the downloads page. The package for this release is `Custos-1.7.0.pkg`."
+          ],
+          "steps": [
+            "Open the downloaded package. If macOS says it cannot verify the developer, select **Done**.",
+            "In **System Settings → Privacy & Security**, scroll to **Security**. Choose **Open Anyway** beside the package name and approve the action as an administrator. The button usually appears for about an hour after the first attempt.",
+            "Open the package again and finish the installer. Look for `Custos.app` in **Applications** and the CUSTOS icon in the menu bar. The installer starts the service and opens the window."
+          ]
+        },
+        {
+          "id": "access",
+          "title": "Grant access to protected folders",
+          "steps": [
+            "Go to **System Settings → Privacy & Security → Full Disk Access** and select **+**.",
+            "Choose **Custos** in **Applications** and turn on the switch. The service uses this permission to read Desktop, Documents, Mail and APFS snapshots."
+          ],
+          "note": "If protected folders are missing from a backup after an update, check the switch again. macOS can clear the permission when the app is replaced."
+        },
+        {
+          "id": "backup",
+          "title": "Make a backup and open a restored file",
+          "steps": [
+            "In CUSTOS, select **Create**. Choose a full backup, add a small folder with a familiar file under **Sources** and use a manual schedule for the first run.",
+            "Under **Destinations**, select a separate folder, for example on an external disk. For a NAS share, enter a path such as `//nas/backup` and an account with write access. The service mounts the share for the run.",
+            "Save the task, select it and choose **Run**. Open the result in **Run history**. If the run reports a read warning, check which path the log identifies.",
+            "Choose **Restore**, select the task, find its backups and pick the date. Restore the set to an empty folder outside the source and destination. Open the familiar file from that folder and compare it with the original."
+          ]
+        },
+        {
+          "id": "service",
+          "title": "Manage the service and updates",
+          "paragraphs": [
+            "The service runs under `launchd`. A Mac administrator can start or restart it from the CUSTOS menu bar icon. Service output is recorded in `/Library/Application Support/CUSTOS/logs/launchd.log`."
+          ],
+          "bullets": [
+            "To connect to Monitor, copy the connection string under **Connect → Desktop client**. Paste it into **Settings → All settings… → Monitoring server** and choose **Connect**. Compare the key fingerprint and approve the Mac under **Machines**.",
+            "On a standalone Mac, select a release channel under **All settings… → Updates**. On a connected Mac, the Monitor administrator selects the macOS package under **Updates**. Installation restarts the service and app, so save your open edits first."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.0/client/README.md#macos"
+    }
+  },
+  {
+    "slug": "linux-desktop",
+    "group": "platforms",
+    "ru": {
+      "title": "Установить клиент на рабочий стол Linux",
+      "intro": "Пакет для рабочего стола устанавливает окно и службу резервного копирования. Подберите пакет по дистрибутиву и процессору, затем проверьте копирование и восстановление под своей учётной записью.",
+      "sections": [
+        {
+          "id": "package",
+          "title": "Выбрать DEB или RPM",
+          "paragraphs": [
+            "Выпуск 1.7.0 включает среду .NET. Для службы нужен systemd, для окна — X11 или XWayland в сеансе Wayland. Узнать архитектуру можно командой `uname -m`. Для x64 требуется процессор уровня x86-64-v2, включая SSE4.1, SSE4.2 и POPCNT."
+          ],
+          "table": {
+            "headers": [
+              "Дистрибутив",
+              "Intel или AMD, x86_64",
+              "ARM, aarch64"
+            ],
+            "rows": [
+              [
+                "Ubuntu 22.04+, Debian 12+",
+                "DEB · amd64",
+                "DEB · arm64"
+              ],
+              [
+                "Linux Mint 22",
+                "DEB · amd64",
+                "—"
+              ],
+              [
+                "Fedora 44 и 45",
+                "RPM · x86_64",
+                "RPM · aarch64"
+              ],
+              [
+                "Rocky Linux 9",
+                "RPM · x86_64",
+                "—"
+              ]
+            ]
+          },
+          "note": "Пакет можно взять на странице загрузок CUSTOS. Если администратор сохранил установщик в Monitor, он доступен там в разделе **Подключение → Клиент с интерфейсом → Linux Desktop**."
+        },
+        {
+          "id": "install",
+          "title": "Установить пакет и открыть CUSTOS",
+          "paragraphs": [
+            "Откройте скачанный файл в графическом установщике пакетов или запустите подходящую команду из каталога загрузки. Ниже приведены имена файлов для x64. На ARM64 используйте имя скачанного пакета."
+          ],
+          "table": {
+            "headers": [
+              "Система",
+              "Команда для x64"
+            ],
+            "rows": [
+              [
+                "Debian, Ubuntu, Mint",
+                "`sudo apt install ./custos-desktop_1.7.0_amd64.deb`"
+              ],
+              [
+                "Fedora, Rocky",
+                "`sudo dnf install ./custos-desktop-1.7.0-1.x86_64.rpm`"
+              ]
+            ]
+          },
+          "note": "При первой установке пакет запускает службу. В терминале выполните `systemctl is-active custos.service`. Ответ `active` подтверждает её работу. Закрытое окно не мешает службе выполнять расписание."
+        },
+        {
+          "id": "first-run",
+          "title": "Проверить копию на своих файлах",
+          "steps": [
+            "Откройте **CUSTOS** из меню приложений от своего пользователя. Для создания задания и восстановления используйте учётную запись из группы `sudo` или `wheel`.",
+            "Нажмите **Создать**, дайте заданию имя и оставьте тип **Полная**. В **Источники** добавьте небольшую папку. В **Назначениях** выберите отдельный каталог за пределами источника.",
+            "Нажмите **Сохранить**, выделите задание и нажмите **Запустить**. Откройте результат в **Истории запусков**. Для нового задания Linux запрашивает снимок файловой системы. Если том его не поддерживает, с настройками по умолчанию запуск продолжается с предупреждением.",
+            "Нажмите **Восстановить**, выберите задание и нажмите **Найти копии**. Выберите дату, укажите пустой каталог для восстановления и подтвердите. Откройте восстановленные файлы и сравните их с исходными."
+          ]
+        },
+        {
+          "id": "control",
+          "title": "Проверить связь и обслуживание",
+          "bullets": [
+            "Локальные задания работают без Monitor. Чтобы отправлять отчёты, скопируйте строку из **Подключение → Клиент с интерфейсом** в Monitor. В клиенте откройте **Настройки → Все настройки… → Сервер мониторинга**, вставьте строку и нажмите **Подключить**. Сравните отпечаток ключа и одобрите машину в Monitor.",
+            "В строке состояния зелёный индикатор сервера означает связь с Monitor. Если окно потеряло связь с местной службой, её можно запустить через меню значка CUSTOS в трее. Linux может запросить авторизацию PolicyKit. Без трея проверьте `systemctl status custos.service`.",
+            "У самостоятельного пакетного клиента обновление выбирают в **Все настройки… → Обновления**, затем устанавливают скачанный DEB или RPM менеджером пакетов. Пакетный клиент, управляемый через Monitor, получает обновление окна и службы из общего пакета Linux."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/linux/desktop/README.ru.md"
+    },
+    "en": {
+      "title": "Install the Linux desktop client",
+      "intro": "The desktop package installs the graphical client and the backup service. Choose a package for your distribution and processor, then test a backup and restore from your own account.",
+      "sections": [
+        {
+          "id": "package",
+          "title": "Choose a DEB or RPM",
+          "paragraphs": [
+            "Release 1.7.0 includes the .NET runtime. The service uses systemd. The window uses X11, or XWayland in a Wayland session. Run `uname -m` to check your architecture. The x64 build requires an x86-64-v2 processor, including SSE4.1, SSE4.2 and POPCNT."
+          ],
+          "table": {
+            "headers": [
+              "Distribution",
+              "Intel or AMD, x86_64",
+              "ARM, aarch64"
+            ],
+            "rows": [
+              [
+                "Ubuntu 22.04+, Debian 12+",
+                "DEB · amd64",
+                "DEB · arm64"
+              ],
+              [
+                "Linux Mint 22",
+                "DEB · amd64",
+                "—"
+              ],
+              [
+                "Fedora 44 and 45",
+                "RPM · x86_64",
+                "RPM · aarch64"
+              ],
+              [
+                "Rocky Linux 9",
+                "RPM · x86_64",
+                "—"
+              ]
+            ]
+          },
+          "note": "Get the package from the CUSTOS downloads page. If an administrator has saved the installer on Monitor, it is also available under **Connect → Desktop client → Linux Desktop**."
+        },
+        {
+          "id": "install",
+          "title": "Install the package and open CUSTOS",
+          "paragraphs": [
+            "Open the downloaded file in your graphical package installer or run the appropriate command from the download directory. The examples use the x64 filenames. On ARM64, use the name of the package you downloaded."
+          ],
+          "table": {
+            "headers": [
+              "Distribution",
+              "Command for x64"
+            ],
+            "rows": [
+              [
+                "Debian, Ubuntu, Mint",
+                "`sudo apt install ./custos-desktop_1.7.0_amd64.deb`"
+              ],
+              [
+                "Fedora, Rocky",
+                "`sudo dnf install ./custos-desktop-1.7.0-1.x86_64.rpm`"
+              ]
+            ]
+          },
+          "note": "A fresh package installation starts the service. In a terminal, run `systemctl is-active custos.service`. The output `active` confirms it is running. Scheduled backups continue when the window is closed."
+        },
+        {
+          "id": "first-run",
+          "title": "Test a backup with your files",
+          "steps": [
+            "Open **CUSTOS** from the applications menu as your own user. To create a task or restore files, use an account in the `sudo` or `wheel` group.",
+            "Select **Create**, name the task and keep the **Full** backup type. Add a small folder under **Sources**. Under **Destinations**, choose a separate directory outside the source.",
+            "Select **Save**, select the task and choose **Run**. Open its result in **Run history**. A new Linux task requests a filesystem snapshot. If the volume cannot be snapshotted, the default settings let the backup continue with a warning.",
+            "Choose **Restore**, select the task and choose **Find backups**. Pick a date and an empty restore directory, then confirm. Open the recovered files and compare them with the originals."
+          ]
+        },
+        {
+          "id": "control",
+          "title": "Check the connection and maintain the client",
+          "bullets": [
+            "Local tasks work independently of Monitor. To send reports, copy the connection string under **Connect → Desktop client** in Monitor. In the client, open **Settings → All settings… → Monitoring server**, paste the string and choose **Connect**. Compare the key fingerprint and approve the machine in Monitor.",
+            "The green server indicator in the status bar means that Monitor is online. If the window loses contact with the local service, use the CUSTOS tray menu to start the service. Linux may show a PolicyKit authorization prompt. On desktops without a tray, check `systemctl status custos.service`.",
+            "For a standalone package installation, check **All settings… → Updates** and install the downloaded DEB or RPM with the package manager. A packaged desktop managed by Monitor receives updates to both its window and its service from the shared Linux package."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/linux/desktop/README.md"
+    }
+  },
+  {
+    "slug": "linux-server",
+    "group": "platforms",
+    "ru": {
+      "title": "Настроить агент на Linux-сервере",
+      "intro": "На сервере без графического интерфейса systemd запускает службу CUSTOS. Задания можно создавать в Monitor, а с самого сервера — проверить состояние, запустить копию и восстановить файлы на выбранную дату.",
+      "sections": [
+        {
+          "id": "prepare",
+          "title": "Подготовить сервер и пакет",
+          "paragraphs": [
+            "Для службы подходят Ubuntu 22.04+, Debian 12+, RHEL, AlmaLinux, Rocky Linux или Oracle Linux 8+, а также openSUSE Leap 15.6 или 16. Нужны systemd и glibc. Сборки выпускаются для x86-64-v2 и ARM64.",
+            "Проверьте, что сервер может открыть адрес вашего Monitor и что его IP входит в сети, разрешённые для агентов. В Monitor откройте **Обновления** и сохраните пакет агента Linux, например `custos-linux-1.7.0.zip`. Из этого пакета установщик возьмёт сборку для процессора сервера."
+          ]
+        },
+        {
+          "id": "connect",
+          "title": "Зарегистрировать машину",
+          "steps": [
+            "В своём Monitor откройте **Подключение** и скопируйте команду для Linux-сервера. Её также можно найти через **Машины → Добавить машину**.",
+            "Выполните скопированную команду в терминале Linux-сервера с правами администратора. Установщик проверяет SHA-256, устанавливает программу в `/opt/custos`, запускает службу и обращается к Monitor.",
+            "В **Машинах** найдите заявку от этого сервера, сверьте машину и одобрите регистрацию. До одобрения агент отправляет сигналы связи. После него Monitor начнёт получать отчёты."
+          ],
+          "code": "systemctl is-active custos.service\ncustos status",
+          "note": "Первая команда должна вывести `active`. Вторая запрашивает у службы список заданий и состояние связи. Если машина остаётся в ожидании подтверждения, завершите одобрение в Monitor."
+        },
+        {
+          "id": "run",
+          "title": "Запустить пробное задание",
+          "paragraphs": [
+            "На странице одобренной машины в Monitor создайте задание с именем `Документы`. Выберите полную копию, добавьте тестовый каталог сервера и отдельный каталог назначения. Сначала задайте ручной запуск. Агент получает изменения при обращении к Monitor."
+          ],
+          "code": "custos status\nsudo custos run 'Документы'\ncustos log -f",
+          "note": "Когда имя задания появилось в выводе `custos status`, его можно запускать. Дождитесь сообщения о завершении в журнале. Выйдите из просмотра журнала сочетанием Ctrl+C. Подробности работы службы доступны через `journalctl -u custos.service`."
+        },
+        {
+          "id": "restore",
+          "title": "Восстановить набор в другую папку",
+          "steps": [
+            "Получите список наборов командой `sudo custos restore list --task 'Документы'`. Выберите дату и скопируйте ID набора из первого столбца. Если у набора несколько назначений, возьмите из списка также нужный ID назначения.",
+            "В примере ниже замените `RUN_ID` выбранным ID и укажите отдельный пустой каталог для результата. Если нужен конкретный экземпляр копии, добавьте `--destination DEST_ID`."
+          ],
+          "code": "sudo custos restore start --task 'Документы' --set RUN_ID --to /srv/custos-test-restore",
+          "note": "Команда показывает ход до завершения. В другом терминале состояние можно посмотреть через `sudo custos restore status`. По умолчанию существующие файлы пропускаются. Откройте восстановленный файл и сравните его с оригиналом, прежде чем включать рабочее расписание."
+        },
+        {
+          "id": "snapshots",
+          "title": "Проверить снимки и связь с Monitor",
+          "bullets": [
+            "Опция чтения из снимка поддерживает LVM, btrfs и ZFS. Если в журнале есть предупреждение о снимке, выполните `custos snapshots` и откройте блок **Снимки** на странице машины. Для LVM проверьте свободное место именно в группе томов.",
+            "Уже сохранённые задания выполняются по расписанию самой службой. Пока Monitor недоступен, отчёты ждут в локальной очереди. После восстановления связи агент отправляет их по порядку.",
+            "Для диагностики используйте `/var/log/custos`. Настройки и база агента находятся в `/var/lib/custos`. Пакет для обновления управляемой машины выбирается в Monitor в разделе **Обновления**."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.ru.md#custos-для-linux"
+    },
+    "en": {
+      "title": "Set up the agent on a headless Linux server",
+      "intro": "On a server without a desktop, systemd runs the CUSTOS service. Create tasks in Monitor and use the server terminal to check the service, start a backup and restore files from a particular date.",
+      "sections": [
+        {
+          "id": "prepare",
+          "title": "Prepare the server and its package",
+          "paragraphs": [
+            "The agent runs on Ubuntu 22.04+, Debian 12+, RHEL, AlmaLinux, Rocky Linux or Oracle Linux 8+, and openSUSE Leap 15.6 or 16. It requires systemd and glibc. Builds are available for x86-64-v2 and ARM64.",
+            "Make sure the server can reach your Monitor address and its IP is in the networks permitted for agents. In Monitor, open **Updates** and save the Linux agent package, for example `custos-linux-1.7.0.zip`. The installer takes the build for the server’s processor from this package."
+          ]
+        },
+        {
+          "id": "connect",
+          "title": "Register the machine",
+          "steps": [
+            "In your Monitor, open **Connect** and copy the command for Linux servers. You can also reach this page through **Machines → Add a machine**.",
+            "Run the copied command in the Linux server’s terminal with administrator privileges. The installer checks the SHA-256, installs the program in `/opt/custos`, starts the service and contacts Monitor.",
+            "Under **Machines**, find the request from this server, check its identity and approve it. The agent sends heartbeats while waiting for approval. Monitor starts receiving reports after approval."
+          ],
+          "code": "systemctl is-active custos.service\ncustos status",
+          "note": "The first command should print `active`. The second asks the service for its tasks and connection status. If the machine is still awaiting approval, complete approval in Monitor."
+        },
+        {
+          "id": "run",
+          "title": "Start a test backup",
+          "paragraphs": [
+            "Open the approved machine in Monitor and create a task named `Documents`. Choose a full backup, add a sample directory on the server and a separate destination directory. Set the first run to manual. The agent collects changes when it contacts Monitor."
+          ],
+          "code": "custos status\nsudo custos run 'Documents'\ncustos log -f",
+          "note": "Once `custos status` lists the task, you can start it. Wait for the completion message in the log. Press Ctrl+C to leave the log viewer. For service diagnostics, use `journalctl -u custos.service`."
+        },
+        {
+          "id": "restore",
+          "title": "Restore a backup set to another directory",
+          "steps": [
+            "List the sets with `sudo custos restore list --task 'Documents'`. Choose a date and copy the set ID from the first column. If the set is available in multiple destinations, also note the destination ID for the copy you intend to use.",
+            "Replace `RUN_ID` in the example with the set ID and choose a separate, empty directory for the result. Add `--destination DEST_ID` to select a particular copy."
+          ],
+          "code": "sudo custos restore start --task 'Documents' --set RUN_ID --to /srv/custos-test-restore",
+          "note": "The command shows progress until the restore finishes. Use `sudo custos restore status` in another terminal to check its state. Existing files are skipped by default. Open a recovered file and compare it with the original before enabling the production schedule."
+        },
+        {
+          "id": "snapshots",
+          "title": "Check snapshots and the Monitor connection",
+          "bullets": [
+            "Reading files from a snapshot supports LVM, btrfs and ZFS. For a snapshot warning, run `custos snapshots` and review **Snapshots** on the machine page. For LVM, check the free space in the volume group.",
+            "The service runs saved tasks on its own schedule. While Monitor is unreachable, reports wait in the local queue. The agent sends them in order when the connection returns.",
+            "Use `/var/log/custos` for diagnostics. Settings and the agent database are in `/var/lib/custos`. For a managed machine, choose an update package under **Updates** in Monitor."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.md#custos-for-linux"
+    }
+  }
+]

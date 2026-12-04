@@ -1,0 +1,572 @@
+[
+  {
+    "slug": "windows-install",
+    "group": "client",
+    "ru": {
+      "title": "Установка клиента Windows",
+      "intro": "Копированием занимается служба Windows. В окне CUSTOS вы настраиваете задания и смотрите результаты. Для автономной машины достаточно установить клиент.",
+      "sections": [
+        {
+          "id": "edition",
+          "title": "Выберите выпуск для компьютера",
+          "paragraphs": [
+            "Клиент 1.7.0 предназначен для Windows 10 и 11 x64 и Windows Server 2019, 2022 и 2025 x64. Требуется процессор уровня `x86-64-v2`, включая SSE4.1, SSE4.2 и POPCNT. В виртуальной машине важны инструкции процессора, доступные гостевой системе."
+          ]
+        },
+        {
+          "id": "install",
+          "title": "Установите службу и откройте CUSTOS",
+          "steps": [
+            "На странице **Скачать** выберите **Windows x64**. Для версии 1.7.0 нужен `CUSTOS-Setup-1.7.0.exe`. Среда выполнения входит в установщик, его можно перенести на компьютер без интернета.",
+            "Запустите установщик от имени администратора и завершите установку. Для проверки откройте CUSTOS из меню «Пуск». Если окно уже открыто в трее, повторный запуск покажет его.",
+            "Внизу окна проверьте зелёный индикатор **служба работает**. Нажмите **Создать**. Должен открыться редактор задания со страницами **Основное**, **Источники** и **Назначения**. До сохранения можно закрыть редактор без создания задания."
+          ]
+        },
+        {
+          "id": "legacy",
+          "title": "Legacy для Windows 7 SP1 и 8.1",
+          "paragraphs": [
+            "Версия **Legacy 1.1.2** работает на 32- и 64-разрядных Windows 7 SP1 и 8.1. Установщик `CUSTOS-Legacy-Setup-1.1.2.exe` содержит .NET 6 Desktop Runtime x86. На Windows 7 SP1 установщику нужны KB3063858 и Universal C Runtime (KB2999226 или Visual C++ 2015–2019 Redistributable x86). Для Windows 8 требуется обновление до 8.1.",
+            "Если на Windows 10 процессор не поддерживает x86-64-v2, запустите установщик Legacy вручную и подтвердите установку версии для Windows 7 и 8.1. У Legacy отдельный пакет обновления. В этой редакции отсутствуют облачные диски, тёмная тема и обновление 7-Zip через Monitor."
+          ]
+        },
+        {
+          "id": "first-check",
+          "title": "Проверьте выполнение задания",
+          "paragraphs": [
+            "Для первого запуска возьмите небольшую папку с несколькими знакомыми файлами. Выберите полную копию и ручной запуск. Когда задание закончится, дважды щёлкните строку в **Истории запусков**. В журнале сверьте источник, назначение и итог. Затем восстановите копию в отдельную папку."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.ru.md#windows"
+    },
+    "en": {
+      "title": "Install the Windows client",
+      "intro": "The Windows service runs your backups. The CUSTOS window is where you configure tasks and review results. A standalone machine only needs the client.",
+      "sections": [
+        {
+          "id": "edition",
+          "title": "Choose the edition for this machine",
+          "paragraphs": [
+            "Client 1.7.0 runs on 64-bit Windows 10 and 11 and Windows Server 2019, 2022 and 2025. It requires an `x86-64-v2` CPU, including SSE4.1, SSE4.2 and POPCNT. In a virtual machine, check which CPU features the hypervisor exposes to the guest."
+          ]
+        },
+        {
+          "id": "install",
+          "title": "Install the service and open CUSTOS",
+          "steps": [
+            "On the **Downloads** page, choose **Windows x64**. For 1.7.0, use `CUSTOS-Setup-1.7.0.exe`. The runtime is bundled, so you can take the installer to an offline machine.",
+            "Run the installer as an administrator and finish the setup. Open CUSTOS from the Start menu. If it is already running in the notification area, this brings its window to the front.",
+            "Look for the green **service running** indicator at the bottom of the window. Select **Create**. The task editor should open with **Basic**, **Sources** and **Destinations** pages. You can close it without saving to leave the task list unchanged."
+          ]
+        },
+        {
+          "id": "legacy",
+          "title": "Legacy for Windows 7 SP1 and 8.1",
+          "paragraphs": [
+            "**Legacy 1.1.2** runs on 32- and 64-bit Windows 7 SP1 and 8.1. Its installer, `CUSTOS-Legacy-Setup-1.1.2.exe`, includes the .NET 6 Desktop Runtime x86. On Windows 7 SP1, setup requires KB3063858 and the Universal C Runtime (KB2999226 or the x86 Visual C++ 2015–2019 Redistributable). Windows 8 must be updated to 8.1 first.",
+            "On Windows 10 with a CPU below x86-64-v2, run the Legacy installer manually and confirm that you want the Windows 7 and 8.1 edition. Legacy has its own update package. Its feature set omits cloud drives, the dark theme and 7-Zip updates supplied by Monitor."
+          ]
+        },
+        {
+          "id": "first-check",
+          "title": "Check that a task can run",
+          "paragraphs": [
+            "For your first run, choose a small folder with a few familiar files. Select a full backup and manual scheduling. When it finishes, double-click the entry in **Run history**. Check the source, destination and final result in the run log. Then try restoring the backup to a separate folder."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.md#windows"
+    }
+  },
+  {
+    "slug": "windows-smb-nas",
+    "group": "client",
+    "ru": {
+      "title": "Первая копия Windows на NAS по SMB",
+      "intro": "Создадим полную копию небольшой папки на сетевом хранилище и восстановим её в другое место. Для пробы подойдут несколько знакомых документов, которые можно открыть и сравнить.",
+      "sections": [
+        {
+          "id": "source",
+          "title": "Подготовьте источник и сетевую папку",
+          "paragraphs": [
+            "Допустим, исходные файлы лежат в `C:\\BackupTest`, а на NAS есть общая папка `backups`. Выделите в ней каталог для этой машины, например `\\\\nas\\backups\\office-pc`. Заранее определите, под какой учётной записью служба будет читать и записывать данные в этот каталог."
+          ],
+          "steps": [
+            "Откройте CUSTOS под учётной записью администратора и нажмите **Создать**. На странице **Основное** задайте узнаваемое название, например «Документы на NAS». В блоке **Тип копии** оставьте **Полная**.",
+            "Откройте **Источники**, нажмите **Добавить** и выберите папку с тестовыми файлами. Если нужны вложенные папки, оставьте включённым их обход."
+          ]
+        },
+        {
+          "id": "share",
+          "title": "Добавьте NAS и проверьте доступ",
+          "steps": [
+            "В **Назначениях** нажмите **Добавить** и выберите **Сетевая папка**. Введите полный сетевой путь `\\\\nas\\backups\\office-pc`. Он будет доступен службе независимо от букв дисков в вашем сеансе Windows.",
+            "В поле **Учётная запись** выберите пользователя с доступом к каталогу NAS. Нажмите **Проверить доступ**. Если доступ запрещён, проверьте разрешения сетевой папки и пользователя, указанного в задании.",
+            "Сохраните назначение. Включите **Отдельная папка для каждой копии**, чтобы получить наборы с разными датами. Для этого примера в разделе **Сжатие и проверка** выберите **Без сжатия: обычные файлы**."
+          ],
+          "note": "Проводник обращается к NAS от имени вошедшего пользователя. Служба использует учётную запись назначения. В рабочей группе для этого обычно нужен пользователь самого NAS."
+        },
+        {
+          "id": "run",
+          "title": "Выполните первую копию",
+          "steps": [
+            "На странице **Расписание** выберите **Только вручную** и сохраните задание. Выделите его в таблице и нажмите **Запустить**.",
+            "Дождитесь окончания и откройте **Историю запусков**. Дважды щёлкните нужную строку. Сверьте указанный в журнале сетевой путь, число скопированных файлов и результат запуска."
+          ]
+        },
+        {
+          "id": "recover",
+          "title": "Восстановите набор и сравните файлы",
+          "steps": [
+            "Нажмите **Восстановить** на панели клиента. В поле **Копии задания** выберите своё задание, нажмите **Найти копии** и выберите дату только что созданного набора.",
+            "Выберите **В другую папку**, укажите пустую папку вне источника и NAS, например `C:\\RestoreTest`. Для существующих файлов оставьте **Пропустить**. Нажмите **Восстановить** и подтвердите путь.",
+            "Откройте восстановленные документы и сверьте их содержимое. После удачной пробы откройте **Изменить → Расписание**, задайте регулярное время и проверьте ближайшие запуски."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.ru.md#первое-тестовое-восстановление-в-windows"
+    },
+    "en": {
+      "title": "Back up a Windows folder to an SMB share",
+      "intro": "Create a full backup of a small folder on network storage, then restore it somewhere else. Use a few familiar documents that you can open and compare.",
+      "sections": [
+        {
+          "id": "source",
+          "title": "Prepare your source and network share",
+          "paragraphs": [
+            "Suppose your files are in `C:\\BackupTest` and your NAS has a share called `backups`. Give this machine its own directory, such as `\\\\nas\\backups\\office-pc`. Decide which account the service will use to read and write in this directory."
+          ],
+          "steps": [
+            "Open CUSTOS using an administrator account and select **Create**. On the **Basic** page, give the task a recognizable name, such as “Documents to NAS”. Leave **Backup type** set to **Full**.",
+            "Open **Sources**, select **Add**, and choose the folder with your sample files. Keep subfolders included if you want to copy files inside them."
+          ]
+        },
+        {
+          "id": "share",
+          "title": "Add the NAS and check access",
+          "steps": [
+            "In **Destinations**, select **Add** and choose **Network folder**. Enter the full share path, `\\\\nas\\backups\\office-pc`. The service can use this path regardless of drive letters in your Windows session.",
+            "In **Account**, choose a user with access to the NAS directory. Select **Check access**. If access is denied, check the share permissions and the account selected in the task.",
+            "Save the destination. Turn on **A separate folder for each backup** to keep dated sets. For this example, select **No compression: plain files** under **Compression and checks**."
+          ],
+          "note": "File Explorer opens the share as the signed-in user. The service uses the account saved for this destination. In a workgroup, that usually means a user account on the NAS itself."
+        },
+        {
+          "id": "run",
+          "title": "Run the first backup",
+          "steps": [
+            "Choose **Only by hand** under **Schedule**, then save the task. Select it in the task list and click **Run**.",
+            "Wait for completion, then open **Run history**. Double-click the entry. Check the network path, number of files copied and final outcome in the run log."
+          ]
+        },
+        {
+          "id": "recover",
+          "title": "Restore the set and compare files",
+          "steps": [
+            "Select **Restore** on the client toolbar. Under **Backups of the task**, choose your task, click **Find backups** and select the set you just created.",
+            "Choose **Another folder** and select an empty directory outside the source and the NAS, such as `C:\\RestoreTest`. Keep **Skip it** for existing files. Click **Restore** and confirm the target.",
+            "Open the restored documents and compare their contents. Once the trial succeeds, open **Edit → Schedule**, set the regular backup time and check the next run times."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.md#test-your-first-restore-on-windows"
+    }
+  },
+  {
+    "slug": "backup-schedule",
+    "group": "client",
+    "ru": {
+      "title": "Тип копии, расписание и хранение",
+      "intro": "Эти три настройки отвечают на разные вопросы. Что записывается за один запуск? Когда появится следующая полная копия? Из каких наборов вы сможете восстановиться через неделю?",
+      "sections": [
+        {
+          "id": "type",
+          "title": "Выберите тип по тому, как будете восстанавливать",
+          "paragraphs": [
+            "В редакторе откройте **Основное → Тип копии**. Для нового задания по умолчанию выбрана полная копия."
+          ],
+          "table": {
+            "headers": [
+              "Тип",
+              "Что попадёт в копию",
+              "Что нужно для восстановления"
+            ],
+            "rows": [
+              [
+                "Полная",
+                "Все файлы, прошедшие фильтры",
+                "Набор за выбранную дату."
+              ],
+              [
+                "Инкрементальная",
+                "Изменения после предыдущей копии",
+                "Полная копия и все последующие инкрементальные до выбранной даты."
+              ],
+              [
+                "Дифференциальная",
+                "Изменения после последней полной копии",
+                "Полная и выбранная дифференциальная копии."
+              ],
+              [
+                "Зеркало",
+                "Обычные файлы в папке назначения обновляются на месте",
+                "Актуальное содержимое папки. В безопасном режиме заменённые и удалённые файлы временно сохраняются в `_custos_deleted`."
+              ]
+            ]
+          }
+        },
+        {
+          "id": "full",
+          "title": "Начинайте новые цепочки",
+          "paragraphs": [
+            "Для инкрементального и дифференциального заданий первый запуск создаёт полную копию. В блоке **Принудительная полная копия** задайте новый базовый набор, например каждый седьмой запуск или в определённый день недели. Это ограничивает длину цепочки и позволяет со временем удалять старые полные наборы.",
+            "Столбец **Объём** показывает размер исходных файлов с учётом фильтров для всех типов задания. Подсчёт идёт в фоне и уточняется после обхода. Объём, фактически записанный очередным запуском, смотрите в его отчёте."
+          ]
+        },
+        {
+          "id": "times",
+          "title": "Проверьте ближайшие запуски",
+          "steps": [
+            "На странице **Расписание** выберите ежедневный, еженедельный или ежемесячный запуск. Можно задать несколько времён через запятую, например `09:00, 18:00`. Для еженедельного запуска отметьте дни недели, для ежемесячного — числа месяца.",
+            "Для закрытия месяца выберите **последний день месяца**. Сверьте описание **Простыми словами** и ближайшие запуски. Используется местное время компьютера, на котором установлена служба.",
+            "Если компьютер часто выключен в назначенное время, проверьте переключатель **Догонять пропущенный запуск**. При включении он отрабатывает один раз за последний пропущенный запуск в пределах семи дней."
+          ]
+        },
+        {
+          "id": "retention",
+          "title": "Посчитайте, сколько наборов останется",
+          "paragraphs": [
+            "Для архивов и отдельных папок откройте **Хранение**. Правило **Хранить последние** считает полные копии вместе с их цепочками. Например, при еженедельной полной и ежедневной инкрементальной копии значение 2 сохраняет две полные цепочки. На диске окажется больше двух наборов.",
+            "При хранении по возрасту старая полная копия сохраняется, пока она нужна более молодому набору. Режим **Дед-отец-сын** позволяет отдельно задать число дневных, недельных и месячных точек. В инкрементальных и дифференциальных заданиях он автоматически делает первый запуск недели полным."
+          ],
+          "note": "Если запуск завершился ошибкой, очистка пропускается. Последняя успешная полная копия сохраняется. Эти правила полезно проверить, если старые наборы пока остаются на диске."
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.ru.md#тип-копии-и-объём-источников"
+    },
+    "en": {
+      "title": "Choose a backup type, schedule and retention",
+      "intro": "Three settings determine what each run writes, when the next full backup is made and which sets you can still restore a week later.",
+      "sections": [
+        {
+          "id": "type",
+          "title": "Choose a type based on how you will restore",
+          "paragraphs": [
+            "Open **Basic → Backup type** in the task editor. A new task starts with a full backup selected."
+          ],
+          "table": {
+            "headers": [
+              "Type",
+              "What gets written",
+              "What you need to restore"
+            ],
+            "rows": [
+              [
+                "Full",
+                "All files included by the filters",
+                "The set from your chosen date."
+              ],
+              [
+                "Incremental",
+                "Changes since the previous backup",
+                "The full set and every subsequent incremental up to your chosen date."
+              ],
+              [
+                "Differential",
+                "Changes since the last full backup",
+                "The full set and the selected differential."
+              ],
+              [
+                "Mirror",
+                "Plain files kept up to date at the destination",
+                "The current contents of the folder. Safe mode temporarily keeps replaced and deleted files in `_custos_deleted`."
+              ]
+            ]
+          }
+        },
+        {
+          "id": "full",
+          "title": "Start new backup chains",
+          "paragraphs": [
+            "For incremental and differential tasks, the first run makes a full backup. Under **Forced full backup**, choose when to start a new base set, for example every seventh run or on a selected weekday. This limits the length of a chain and lets older full sets eventually expire.",
+            "The **Size** column shows the total size of source files included by the filters for every backup type. The service measures it in the background and can refine it after scanning. Check the run report to see how much that particular run wrote."
+          ]
+        },
+        {
+          "id": "times",
+          "title": "Check the next run times",
+          "steps": [
+            "On **Schedule**, choose daily, weekly or monthly. Enter more than one time if needed, for example `09:00, 18:00`. For a weekly schedule, select weekdays. For a monthly schedule, select days of the month.",
+            "For month-end processing, select **last day of the month**. Check **In plain words** and the next run times. The schedule uses the local time of the machine running the service.",
+            "If the machine is often off at the scheduled time, check **Catch up a missed run**. When enabled, it catches up once for the most recent missed run within the last seven days."
+          ]
+        },
+        {
+          "id": "retention",
+          "title": "Work out which sets will be kept",
+          "paragraphs": [
+            "For archives or separate backup folders, open **Retention**. **Keep the last** counts full backups together with their chains. With weekly full backups and daily incrementals, a value of 2 keeps two full chains. That can mean many more than two sets on disk.",
+            "With retention by age, an older full backup remains as long as a newer set still depends on it. **Grandfather-father-son** lets you choose daily, weekly and monthly retention counts. For incremental and differential tasks, it automatically makes the first backup of each week full."
+          ],
+          "note": "A failed run skips cleanup, and the most recent successful full backup is retained. Check these rules if older sets are still present at the destination."
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.md#backup-type-and-source-size"
+    }
+  },
+  {
+    "slug": "compression-verification",
+    "group": "client",
+    "ru": {
+      "title": "Сжатие 7-Zip и проверка копий",
+      "intro": "Уровень сжатия влияет на размер архива и нагрузку на машину. Проверка читает уже записанные данные. Оба параметра находятся на странице «Сжатие и проверка» задания.",
+      "sections": [
+        {
+          "id": "format",
+          "title": "Выберите формат для назначения",
+          "bullets": [
+            "**Без сжатия: обычные файлы** удобно для папки, в которой вы хотите открывать документы непосредственно. Включите отдельную папку для каждой копии, если нужны версии за разные даты.",
+            "**ZIP (Deflate)** записывается потоком. Это вариант для FTP, WebDAV и S3, когда нужна архивная копия.",
+            "**7z (LZMA2)** подходит для локальной и сетевой папки, USB-диска и SFTP. Эти назначения позволяют вернуться к началу файла при записи. Уровень 5 подходит для первого прогона. Уровень 0 складывает файлы в архив без сжатия."
+          ]
+        },
+        {
+          "id": "memory",
+          "title": "Прочитайте оценку ОЗУ до запуска",
+          "steps": [
+            "Выберите **7z** и уровень выше нуля. Рядом с **Размер словаря** и **Потоки сжатия** появится строка **ОЗУ для сжатия**. Попробуйте поменять уровень или словарь и сравните оценку.",
+            "В режиме **Авто** редактор берёт штатный словарь выбранного уровня и ограничивает число потоков доступными физическими ядрами. Перед записью служба повторно смотрит на доступную ОЗУ. В Windows она также проверяет, сколько памяти система ещё может выделить (commit).",
+            "Если памяти мало, служба может уменьшить параметры, оставленные в **Авто**. Вручную выбранные значения сохраняются. При ошибке выделения памяти откройте журнал запуска, верните ручной параметр в **Авто** или уменьшите словарь, число потоков либо уровень и повторите тест."
+          ]
+        },
+        {
+          "id": "verify",
+          "title": "Задайте две частоты проверки",
+          "table": {
+            "headers": [
+              "Поле",
+              "Как работает"
+            ],
+            "rows": [
+              [
+                "Проверять новую копию каждый N-й запуск",
+                "1 проверяет каждый запуск, 0 отключает проверку новых копий. Архив читается с проверкой контрольных сумм. Обычные файлы считываются обратно и сравниваются."
+              ],
+              [
+                "Проверять все хранящиеся копии раз в N дней",
+                "После успешного запуска служба проверяет сохранённые наборы, если наступил срок. Значение 0 отключает эту проверку. Обнаруженное повреждение переводит запуск в ошибку."
+              ]
+            ]
+          },
+          "paragraphs": [
+            "Для пробы установите проверку новой копии в 1, сохраните задание и запустите его. Дважды щёлкните результат в **Истории запусков** и найдите запись о проверке."
+          ]
+        },
+        {
+          "id": "password",
+          "title": "Сохраните пароль для восстановления",
+          "paragraphs": [
+            "При включении **Шифровать паролем (AES-256)** сохраните пароль в отдельном защищённом месте. Для 7z можно также зашифровать имена файлов. После смены пароля старые архивы открываются прежним паролем. Включите в пробное восстановление один из таких наборов."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.ru.md#сжатие-7-zip"
+    },
+    "en": {
+      "title": "Set up 7-Zip compression and verify backups",
+      "intro": "The compression level affects archive size and the load on the machine. Verification reads the data back after it has been written. Both are configured under Compression and checks in the task editor.",
+      "sections": [
+        {
+          "id": "format",
+          "title": "Match the format to the destination",
+          "bullets": [
+            "**No compression: plain files** is useful when you want to open documents directly in the backup folder. Enable a separate folder for each backup to keep versions from different dates.",
+            "**ZIP (Deflate)** is written as a stream. Choose it for an archive on FTP, WebDAV or S3.",
+            "**7z (LZMA2)** works with a local or network folder, a USB drive or SFTP. These destinations support seeking within the output file. Level 5 is a useful starting point. Level 0 stores files in an archive without compressing them."
+          ]
+        },
+        {
+          "id": "memory",
+          "title": "Read the memory estimate before running",
+          "steps": [
+            "Select **7z** and a level above zero. The **Compression memory** estimate appears with **Dictionary size** and **Compression threads**. Change the level or dictionary to see the estimate change.",
+            "With **Auto**, the editor uses the standard dictionary for the level and caps threads at the number of available physical cores. The service checks available physical memory again before writing. On Windows it also checks the remaining memory commitment the system can grant.",
+            "If memory is tight, the service can lower settings left on **Auto**. Manually selected values are preserved. If allocation fails, open the run log. Return the manual setting to **Auto**, or reduce dictionary size, thread count or compression level, then rerun the test."
+          ]
+        },
+        {
+          "id": "verify",
+          "title": "Set the two verification intervals",
+          "table": {
+            "headers": [
+              "Field",
+              "How it works"
+            ],
+            "rows": [
+              [
+                "Verify the new backup every N-th run",
+                "1 checks every run. 0 turns off new-backup verification. Archives are read and their checksums verified. Plain files are read back and compared."
+              ],
+              [
+                "Verify all stored backups every N days",
+                "After a successful run the service verifies the stored sets when the interval is due. 0 turns off this check. A damaged backup changes the run outcome to an error."
+              ]
+            ]
+          },
+          "paragraphs": [
+            "For a trial, set new-backup verification to 1, save the task and run it. Double-click the result in **Run history** and find the verification entry."
+          ]
+        },
+        {
+          "id": "password",
+          "title": "Keep the password for recovery",
+          "paragraphs": [
+            "If you enable **Encrypt with a password (AES-256)**, keep the password in a separate secure location. 7z can also encrypt file names. Archives created before a password change still use the old password. Include one of those sets in a test restore."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.md#7-zip-compression"
+    }
+  },
+  {
+    "slug": "restore-files",
+    "group": "client",
+    "ru": {
+      "title": "Восстановление файлов на выбранную дату",
+      "intro": "Если нужно вернуть вчерашние документы или проверить пригодность архива, начните с пустой папки. В ней можно изучить восстановленный набор до любых изменений в рабочих файлах.",
+      "sections": [
+        {
+          "id": "find",
+          "title": "Найдите нужный набор",
+          "steps": [
+            "Откройте клиент под учётной записью администратора и нажмите **Восстановить** на панели инструментов. Если задание есть на этом компьютере, выберите **Копии задания**, укажите его и нажмите **Найти копии**.",
+            "Если сохранилось только хранилище, выберите **Копии в папке** и укажите папку с наборами. Для сетевого пути можно задать учётную запись. Для удалённого назначения доступен вариант **Копии на сервере или в облаке** в редакциях, которые поддерживают это назначение.",
+            "Выберите дату в списке. Для инкрементальной копии понадобятся базовая полная и последующие части цепочки. Оставьте их вместе в хранилище. Для зашифрованного архива укажите пароль, если задание отсутствует или пароль с тех пор менялся."
+          ]
+        },
+        {
+          "id": "destination",
+          "title": "Укажите, куда записать файлы",
+          "steps": [
+            "В блоке **Куда восстановить** выберите **В другую папку**. Укажите пустой каталог вне источника и хранилища. Например, для проверки ноябрьского набора подойдёт `C:\\Recovery\\November`.",
+            "Оставьте **Если файл уже есть → Пропустить**. Для возврата в рабочие каталоги предусмотрены **В исходные места**, **Перезаписать** и **Перезаписать, только если он старее**. Последний вариант заменяет существующий файл, если его версия в целевой папке старее восстанавливаемой.",
+            "Нажмите **Восстановить**. Сверьте путь в запросе подтверждения и подтвердите восстановление. Если закрыть окно, операцию продолжит служба. Откройте его снова, чтобы увидеть результат."
+          ]
+        },
+        {
+          "id": "check-files",
+          "title": "Проверьте восстановленные данные",
+          "paragraphs": [
+            "Посмотрите итоговые счётчики восстановленных, пропущенных и ошибочных файлов. При пропусках сверьте правило для существующих файлов. Если были ошибки, посмотрите путь к файлу журнала в окне результата.",
+            "Откройте документы именно в папке восстановления. Для файла, который менялся несколько раз, проверьте содержимое на выбранную дату. Когда нужен один документ, его можно перенести из проверенного набора в рабочую папку."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.ru.md#первое-тестовое-восстановление-в-windows"
+    },
+    "en": {
+      "title": "Restore files from a particular date",
+      "intro": "When you need yesterday’s documents or want to test an archive, start with an empty folder. It lets you inspect the recovered set before changing your working files.",
+      "sections": [
+        {
+          "id": "find",
+          "title": "Find the backup set",
+          "steps": [
+            "Open the client as an administrator and select **Restore** on the toolbar. If the task is present on this machine, choose **Backups of the task**, select its name and click **Find backups**.",
+            "If you only have the storage, choose **Backups in the folder** and select the directory containing the sets. Supply a network account if needed. Editions supporting the remote destination also offer **Backups on a server or a cloud drive**.",
+            "Select the date in the results. An incremental backup needs its base full backup and all subsequent parts of that chain. Keep them together on the storage. Supply the archive password if the task is missing or its password has since changed."
+          ]
+        },
+        {
+          "id": "destination",
+          "title": "Choose where to write the files",
+          "steps": [
+            "Under **Restore to**, choose **Another folder**. Pick an empty directory outside both the source and backup storage. For example, use `C:\\Recovery\\November` to test a November set.",
+            "Leave **If a file is already there → Skip it** selected. For recovery to working directories, the options include **The original places**, **Replace it** and **Replace it only if it is older**. The last option replaces an existing file when the destination version is older than the one being restored.",
+            "Click **Restore**. Check the target path in the confirmation and approve the restore. If you close the window, the service continues the operation. Open it again to see the result."
+          ]
+        },
+        {
+          "id": "check-files",
+          "title": "Verify the recovered data",
+          "paragraphs": [
+            "Check the counts for restored, skipped and failed files. If files were skipped, check the policy for existing files. If anything failed, use the log path shown with the result.",
+            "Open the documents from the recovery folder. For a file edited more than once, check that its contents match the date you selected. If you need a single document, you can copy it from the verified set into your working folder."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.md#test-your-first-restore-on-windows"
+    }
+  },
+  {
+    "slug": "client-diagnostics",
+    "group": "client",
+    "ru": {
+      "title": "Журнал, история запусков и диагностика",
+      "intro": "Красный результат задания, остановленная служба и пропавшая связь с Monitor требуют разных проверок. Начните со строки состояния, а затем откройте журнал конкретного запуска.",
+      "sections": [
+        {
+          "id": "status",
+          "title": "Сверьте два индикатора",
+          "bullets": [
+            "**Служба работает** относится к локальному процессу, который выполняет задания. Если служба остановилась, загляните в журнал Windows **Приложение** с источником `CUSTOS`. Событие 1000 означает запуск службы, 1001 — её остановку.",
+            "**Сервер: на связи** относится к Monitor. Если сервер ещё не настроен, клиент может работать автономно. Если связь с настроенным сервером пропала, проверьте адрес в **Настройки → Все настройки… → Сервер мониторинга** и время последнего ответа. Запуски на компьютере можно проверить в локальной истории."
+          ]
+        },
+        {
+          "id": "run-log",
+          "title": "Найдите ошибку в журнале запуска",
+          "steps": [
+            "Откройте **Историю запусков**. Найдите задание по названию и времени, затем дважды щёлкните строку. Два запуска с разными уровнями сжатия имеют отдельные записи.",
+            "Прочитайте строки перед сообщением об ошибке. Определите этап и назначение, запишите код ошибки и итоговые счётчики. Общий **Журнал** помогает увидеть, что происходило в это же время со службой и другими заданиями.",
+            "Для фрагмента выделите диапазон с **Shift** или отдельные строки с **Ctrl**, затем нажмите **Ctrl+C**. Кнопка **Копировать всё** в журнале запуска включает строки, скрытые фильтром или лимитом отображения."
+          ]
+        },
+        {
+          "id": "debug",
+          "title": "Запишите подробности следующей попытки",
+          "steps": [
+            "Под учётной записью администратора откройте **Настройки → Все настройки… → Журналы и копирование**. Включите **Диагностика копирования (Debug)** и сохраните настройки.",
+            "Повторите задание в тех же условиях. В журнале нового запуска появятся длительность этапов, объём данных, состояние назначений и показатели памяти. Для 7z доступны также параметры сжатия и результат вызова библиотеки.",
+            "Если хотите сравнить две попытки, скопируйте их журналы по отдельности. Полные файлы журналов хранятся в `C:\\ProgramData\\CUSTOS\\logs\\runs` в папках по месяцам. Включение Debug действует на новые запуски."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.ru.md#копирование-и-диагностика-запуска"
+    },
+    "en": {
+      "title": "Read the logs and diagnose a run",
+      "intro": "A failed task, a stopped service and a missing Monitor connection call for different checks. Start with the status bar, then open the log for the affected run.",
+      "sections": [
+        {
+          "id": "status",
+          "title": "Check both status indicators",
+          "bullets": [
+            "**Service running** refers to the local service that executes tasks. If it stops, check the Windows **Application** event log for source `CUSTOS`. Event 1000 records service startup and 1001 records a stop.",
+            "**Server: connected** refers to Monitor. A client with no server configured can run independently. If an existing connection drops, check the address under **Settings → All settings… → Monitoring server** and the time of the last response. Local run history shows what actually ran on the machine."
+          ]
+        },
+        {
+          "id": "run-log",
+          "title": "Locate the error in the run log",
+          "steps": [
+            "Open **Run history**. Find the task by name and start time, then double-click its row. Two attempts using different compression levels have separate entries.",
+            "Read the entries immediately before the error. Identify the stage and destination, and note the error code and final counts. The main **Log** shows what was happening to the service and other tasks at that time.",
+            "Select a range with **Shift**, or individual lines with **Ctrl**, then press **Ctrl+C**. **Copy all** in the run log includes entries hidden by the filter or display limit."
+          ]
+        },
+        {
+          "id": "debug",
+          "title": "Capture details from the next attempt",
+          "steps": [
+            "As an administrator, open **Settings → All settings… → Logs and copying**. Enable **Backup diagnostics (Debug)** and save.",
+            "Repeat the task under the same conditions. The new run log includes stage timings, data volumes, destination state and memory figures. For 7z it also records compression settings and the library call result.",
+            "To compare two attempts, copy each run log separately. Full logs are also stored in monthly folders under `C:\\ProgramData\\CUSTOS\\logs\\runs`. Enabling Debug affects new runs."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.md#copy-and-diagnose-a-run"
+    }
+  }
+]
