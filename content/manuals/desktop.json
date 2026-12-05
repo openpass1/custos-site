@@ -10,14 +10,14 @@
           "id": "edition",
           "title": "Выберите выпуск для компьютера",
           "paragraphs": [
-            "Клиент 1.7.0 предназначен для Windows 10 и 11 x64 и Windows Server 2019, 2022 и 2025 x64. Требуется процессор уровня `x86-64-v2`, включая SSE4.1, SSE4.2 и POPCNT. В виртуальной машине важны инструкции процессора, доступные гостевой системе."
+            "Клиент {{version:windows-x64-exe}} предназначен для Windows 10 и 11 x64 и Windows Server 2019, 2022 и 2025 x64. Требуется процессор уровня `x86-64-v2`, включая SSE4.1, SSE4.2 и POPCNT. В виртуальной машине важны инструкции процессора, доступные гостевой системе."
           ]
         },
         {
           "id": "install",
           "title": "Установите службу и откройте CUSTOS",
           "steps": [
-            "На странице **Скачать** выберите **Windows x64**. Для версии 1.7.0 нужен `CUSTOS-Setup-1.7.0.exe`. Среда выполнения входит в установщик, его можно перенести на компьютер без интернета.",
+            "На странице **Скачать** выберите **Windows x64**. Для версии {{version:windows-x64-exe}} нужен `{{name:windows-x64-exe}}`. Среда выполнения входит в установщик, его можно перенести на компьютер без интернета.",
             "Запустите установщик от имени администратора и завершите установку. Для проверки откройте CUSTOS из меню «Пуск». Если окно уже открыто в трее, повторный запуск покажет его.",
             "Внизу окна проверьте зелёный индикатор **служба работает**. Нажмите **Создать**. Должен открыться редактор задания со страницами **Основное**, **Источники** и **Назначения**. До сохранения можно закрыть редактор без создания задания."
           ]
@@ -26,7 +26,7 @@
           "id": "legacy",
           "title": "Legacy для Windows 7 SP1 и 8.1",
           "paragraphs": [
-            "Версия **Legacy 1.1.2** работает на 32- и 64-разрядных Windows 7 SP1 и 8.1. Установщик `CUSTOS-Legacy-Setup-1.1.2.exe` содержит .NET 6 Desktop Runtime x86. На Windows 7 SP1 установщику нужны KB3063858 и Universal C Runtime (KB2999226 или Visual C++ 2015–2019 Redistributable x86). Для Windows 8 требуется обновление до 8.1.",
+            "Версия **Legacy {{version:windows-legacy-exe}}** работает на 32- и 64-разрядных Windows 7 SP1 и 8.1. Установщик `{{name:windows-legacy-exe}}` содержит .NET 6 Desktop Runtime x86. На Windows 7 SP1 установщику нужны KB3063858 и Universal C Runtime (KB2999226 или Visual C++ 2015–2019 Redistributable x86). Для Windows 8 требуется обновление до 8.1.",
             "Если на Windows 10 процессор не поддерживает x86-64-v2, запустите установщик Legacy вручную и подтвердите установку версии для Windows 7 и 8.1. У Legacy отдельный пакет обновления. В этой редакции отсутствуют облачные диски, тёмная тема и обновление 7-Zip через Monitor."
           ]
         },
@@ -48,14 +48,14 @@
           "id": "edition",
           "title": "Choose the edition for this machine",
           "paragraphs": [
-            "Client 1.7.0 runs on 64-bit Windows 10 and 11 and Windows Server 2019, 2022 and 2025. It requires an `x86-64-v2` CPU, including SSE4.1, SSE4.2 and POPCNT. In a virtual machine, check which CPU features the hypervisor exposes to the guest."
+            "Client {{version:windows-x64-exe}} runs on 64-bit Windows 10 and 11 and Windows Server 2019, 2022 and 2025. It requires an `x86-64-v2` CPU, including SSE4.1, SSE4.2 and POPCNT. In a virtual machine, check which CPU features the hypervisor exposes to the guest."
           ]
         },
         {
           "id": "install",
           "title": "Install the service and open CUSTOS",
           "steps": [
-            "On the **Downloads** page, choose **Windows x64**. For 1.7.0, use `CUSTOS-Setup-1.7.0.exe`. The runtime is bundled, so you can take the installer to an offline machine.",
+            "On the **Downloads** page, choose **Windows x64**. For {{version:windows-x64-exe}}, use `{{name:windows-x64-exe}}`. The runtime is bundled, so you can take the installer to an offline machine.",
             "Run the installer as an administrator and finish the setup. Open CUSTOS from the Start menu. If it is already running in the notification area, this brings its window to the front.",
             "Look for the green **service running** indicator at the bottom of the window. Select **Create**. The task editor should open with **Basic**, **Sources** and **Destinations** pages. You can close it without saving to leave the task list unchanged."
           ]
@@ -64,7 +64,7 @@
           "id": "legacy",
           "title": "Legacy for Windows 7 SP1 and 8.1",
           "paragraphs": [
-            "**Legacy 1.1.2** runs on 32- and 64-bit Windows 7 SP1 and 8.1. Its installer, `CUSTOS-Legacy-Setup-1.1.2.exe`, includes the .NET 6 Desktop Runtime x86. On Windows 7 SP1, setup requires KB3063858 and the Universal C Runtime (KB2999226 or the x86 Visual C++ 2015–2019 Redistributable). Windows 8 must be updated to 8.1 first.",
+            "**Legacy {{version:windows-legacy-exe}}** runs on 32- and 64-bit Windows 7 SP1 and 8.1. Its installer, `{{name:windows-legacy-exe}}`, includes the .NET 6 Desktop Runtime x86. On Windows 7 SP1, setup requires KB3063858 and the Universal C Runtime (KB2999226 or the x86 Visual C++ 2015–2019 Redistributable). Windows 8 must be updated to 8.1 first.",
             "On Windows 10 with a CPU below x86-64-v2, run the Legacy installer manually and confirm that you want the Windows 7 and 8.1 edition. Legacy has its own update package. Its feature set omits cloud drives, the dark theme and 7-Zip updates supplied by Monitor."
           ]
         },

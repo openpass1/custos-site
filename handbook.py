@@ -1,5 +1,6 @@
 """Static, bilingual guide library and reading layouts."""
 
+import json
 import re
 from html import escape
 from urllib.parse import urlsplit
@@ -12,6 +13,7 @@ GROUPS = {
     "monitor": ("CUSTOS Monitor", "CUSTOS Monitor", "server"),
 }
 MARKUP = re.compile(r"`([^`\n]+)`|\*\*([^*\n]+)\*\*")
+RELEASE_REFERENCE = re.compile(r"\{\{([^{}]+)\}\}")
 FIGURES = {
     ("compression-verification", "memory"): (
         "compression",
@@ -37,6 +39,34 @@ INSTALLERS = {
     ("monitor-windows", "installer"): ("monitor-windows", "Скачать Monitor для Windows", "Download Monitor for Windows"),
     ("monitor-linux", "platform"): ("monitor-linux", "Скачать Monitor для Linux", "Download Monitor for Linux"),
 }
+
+
+def load_guides(directory, downloads):
+    """Resolve {{name:file-id}} and {{version:file-id}} against the file's own release."""
+    references = {}
+    for group in downloads["groups"]:
+        for variant in group["variants"]:
+            for asset in variant["files"]:
+                references["name:" + asset["id"]] = asset["name"]
+                references["version:" + asset["id"]] = variant["version"]
+
+    def resolve(value):
+        if isinstance(value, str):
+            return RELEASE_REFERENCE.sub(lambda match: references[match[1]], value)
+        if isinstance(value, list):
+            return [resolve(item) for item in value]
+        if isinstance(value, dict):
+            return {key: resolve(item) for key, item in value.items()}
+        return value
+
+    guides = []
+    for book in ("desktop", "platforms", "monitor", "operations", "remote"):
+        path = directory / f"{book}.json"
+        try:
+            guides.extend(resolve(json.loads(path.read_text(encoding="utf-8"))))
+        except KeyError as error:
+            raise ValueError(f"{path}: unknown download reference {error}") from error
+    return guides
 
 
 def inline(text):

@@ -10,7 +10,7 @@
           "id": "installer",
           "title": "Подготовьте установщик и выберите режим доступа",
           "paragraphs": [
-            "В выпуске **CUSTOS Monitor 1.5.2** скачайте `CUSTOS-Monitor-Setup-1.5.2-x64.exe`. В комплекте Apache 2.4.71, PHP 8.5.13, MariaDB 11.8.10 и среда выполнения Visual C++."
+            "В выпуске **CUSTOS Monitor {{version:monitor-windows-exe}}** скачайте `{{name:monitor-windows-exe}}`. В комплекте Apache, PHP, MariaDB и среда выполнения Visual C++."
           ],
           "bullets": [
             "**Только этот компьютер.** Оставьте локальный режим, если панель и клиент будут работать на одном ПК. Адрес панели по умолчанию — `http://127.0.0.1:8088`.",
@@ -61,7 +61,7 @@
           "id": "installer",
           "title": "Get the installer and choose who can connect",
           "paragraphs": [
-            "Download `CUSTOS-Monitor-Setup-1.5.2-x64.exe` from the **CUSTOS Monitor 1.5.2** release. It includes Apache 2.4.71, PHP 8.5.13, MariaDB 11.8.10 and the Visual C++ runtime."
+            "Download `{{name:monitor-windows-exe}}` from the **CUSTOS Monitor {{version:monitor-windows-exe}}** release. It includes Apache, PHP, MariaDB and the Visual C++ runtime."
           ],
           "bullets": [
             "**One computer.** Leave local access selected if both the browser and the backup client will run here. The default address is `http://127.0.0.1:8088`.",
@@ -116,7 +116,7 @@
           "id": "platform",
           "title": "Выберите способ установки",
           "bullets": [
-            "**Чистая система.** Для скрипта `install.sh` подходят Debian 12 и 13, Ubuntu 24.04 и 26.04. Подготовьте имя сайта, по которому к нему смогут обращаться клиенты.",
+            "**Чистая система.** Для скрипта `{{name:monitor-linux-script}}` подходят Debian 12 и 13, Ubuntu 24.04 и 26.04. Подготовьте имя сайта, по которому к нему смогут обращаться клиенты.",
             "**Существующий веб-сервер.** Используйте выделенный сайт nginx, PHP-FPM и PHP CLI версии 8.3 или новее, MariaDB 10.11+ или MySQL 8.0+. Нужны расширения `pdo_mysql`, `curl`, `mbstring`, `openssl` и `zlib`. В Debian 12 штатный PHP 8.2 ниже требуемого минимума."
           ]
         },
@@ -124,19 +124,19 @@
           "id": "automatic",
           "title": "Запустите штатный установщик",
           "steps": [
-            "Из одного выпуска **CUSTOS Monitor** скачайте `install.sh` и `SHA256SUMS.txt` в одну папку. В Ubuntu перейдите в неё и выполните команды ниже. В Debian войдите через `su -`, перейдите в папку загрузок и выполните те же команды без `sudo`.",
+            "Из одного выпуска **CUSTOS Monitor** скачайте `{{name:monitor-linux-script}}` и `SHA256SUMS.txt` в одну папку. В Ubuntu перейдите в неё и выполните команды ниже. В Debian войдите через `su -`, перейдите в папку загрузок и выполните те же команды без `sudo`.",
             "Дождитесь успешной проверки контрольной суммы и ответьте на вопросы установщика об адресе сайта и первой учётной записи. Скрипт создаст пользователя `custos` и базу со случайным паролем, настроит nginx, PHP-FPM и cron.",
             "В конце установщик выведет адрес Monitor. Откройте его и войдите под созданной учётной записью."
           ],
-          "note": "Если сервер не видит GitHub, положите рядом ZIP из того же выпуска. Для 1.5.2 команда установки — `sudo bash install.sh --package=custos-server-1.5.2.zip`. Для установки отсутствующих системных пакетов всё равно нужен доступ к репозиториям дистрибутива.",
-          "code": "awk '$2 == \"install.sh\"' SHA256SUMS.txt | sha256sum --check - &&\n  sudo bash install.sh"
+          "note": "Если сервер не видит GitHub, положите рядом ZIP из того же выпуска. Для {{version:monitor-linux-zip}} команда установки — `sudo bash {{name:monitor-linux-script}} --package={{name:monitor-linux-zip}}`. Для установки отсутствующих системных пакетов всё равно нужен доступ к репозиториям дистрибутива.",
+          "code": "awk '$2 == \"{{name:monitor-linux-script}}\"' SHA256SUMS.txt | sha256sum --check - &&\n  sudo bash {{name:monitor-linux-script}}"
         },
         {
           "id": "manual",
           "title": "Разместите сайт вручную в CloudPanel или nginx",
           "steps": [
             "Создайте отдельный PHP-сайт и пользователя, например `custos`. Создайте пустую базу `custos` с кодировкой `utf8mb4` и отдельного пользователя базы с правами на эту базу.",
-            "Распакуйте `custos-server-1.5.2.zip` от имени пользователя сайта. Укажите `server/public` как корневую папку сайта. Настройте пересылку запросов к `index.php`, сохраняя исходные пути, включая `/api/v1/`.",
+            "Распакуйте `{{name:monitor-linux-zip}}` от имени пользователя сайта. Укажите `server/public` как корневую папку сайта. Настройте пересылку запросов к `index.php`, сохраняя исходные пути, включая `/api/v1/`.",
             "В каталоге `server` при первой установке скопируйте `config/config.example.php` в `config/config.php`. Укажите данные базы, адрес сайта, доступный клиентам, и часовой пояс.",
             "Из той же папки под пользователем сайта запустите `php8.4 bin/install.php`. Подставьте свою версию PHP CLI, соответствующую PHP сайта. Установщик создаст таблицы, ключи и первую учётную запись администратора. Сохраните отпечаток ключа сервера."
           ]
@@ -145,7 +145,7 @@
           "id": "cron",
           "title": "Проверьте обслуживание и состояние базы",
           "paragraphs": [
-            "`install.sh` сам добавляет ежеминутное обслуживание. При ручной установке добавьте одно задание в crontab пользователя сайта. Ниже пример для PHP 8.4 и сайта `custos.lan` в CloudPanel. Замените путь к PHP и к каталогу сайта своими."
+            "`{{name:monitor-linux-script}}` сам добавляет ежеминутное обслуживание. При ручной установке добавьте одно задание в crontab пользователя сайта. Ниже пример для PHP 8.4 и сайта `custos.lan` в CloudPanel. Замените путь к PHP и к каталогу сайта своими."
           ],
           "bullets": [
             "Откройте **Главную**, подождите минуту и обновите страницу. Предупреждение о фоновых задачах должно исчезнуть.",
@@ -173,7 +173,7 @@
           "id": "platform",
           "title": "Choose an installation method",
           "bullets": [
-            "**Clean system.** The `install.sh` script supports Debian 12 and 13, and Ubuntu 24.04 and 26.04. Choose a site name that the client machines can resolve.",
+            "**Clean system.** The `{{name:monitor-linux-script}}` script supports Debian 12 and 13, and Ubuntu 24.04 and 26.04. Choose a site name that the client machines can resolve.",
             "**Existing web server.** Use a dedicated nginx site, PHP-FPM and CLI 8.3 or later, and MariaDB 10.11+ or MySQL 8.0+. Enable `pdo_mysql`, `curl`, `mbstring`, `openssl` and `zlib`. The stock PHP 8.2 in Debian 12 is below the required version."
           ]
         },
@@ -181,19 +181,19 @@
           "id": "automatic",
           "title": "Run the installer on a clean server",
           "steps": [
-            "Download `install.sh` and `SHA256SUMS.txt` from the same **CUSTOS Monitor** release into one directory. On Ubuntu, open that directory and run the commands below. On Debian, log in with `su -`, return to the download directory and omit `sudo`.",
+            "Download `{{name:monitor-linux-script}}` and `SHA256SUMS.txt` from the same **CUSTOS Monitor** release into one directory. On Ubuntu, open that directory and run the commands below. On Debian, log in with `su -`, return to the download directory and omit `sudo`.",
             "After the checksum passes, enter the site address and the first administrator’s details. The script creates the `custos` site account and a database with a generated password, then configures nginx, PHP-FPM and cron.",
             "When setup finishes, open the Monitor URL it prints and sign in with the account you created."
           ],
-          "note": "If the server cannot reach GitHub, place the ZIP from the same release alongside the script. For 1.5.2 run `sudo bash install.sh --package=custos-server-1.5.2.zip`. Missing system packages still require access to your distribution’s package repositories.",
-          "code": "awk '$2 == \"install.sh\"' SHA256SUMS.txt | sha256sum --check - &&\n  sudo bash install.sh"
+          "note": "If the server cannot reach GitHub, place the ZIP from the same release alongside the script. For {{version:monitor-linux-zip}} run `sudo bash {{name:monitor-linux-script}} --package={{name:monitor-linux-zip}}`. Missing system packages still require access to your distribution’s package repositories.",
+          "code": "awk '$2 == \"{{name:monitor-linux-script}}\"' SHA256SUMS.txt | sha256sum --check - &&\n  sudo bash {{name:monitor-linux-script}}"
         },
         {
           "id": "manual",
           "title": "Deploy manually in CloudPanel or nginx",
           "steps": [
             "Create a dedicated PHP site and site account, for example `custos`. Create an empty `custos` database using `utf8mb4` and a separate database user with privileges on that database.",
-            "Extract `custos-server-1.5.2.zip` as the site user. Point the web root at `server/public`. Route requests through `index.php` with their original paths, including `/api/v1/`.",
+            "Extract `{{name:monitor-linux-zip}}` as the site user. Point the web root at `server/public`. Route requests through `index.php` with their original paths, including `/api/v1/`.",
             "On a first installation, copy `config/config.example.php` to `config/config.php` inside `server`. Enter the database details, a site URL reachable by clients and the time zone.",
             "From that directory, run `php8.4 bin/install.php` as the site user. Substitute the PHP CLI version that matches the website. Setup creates the tables, signing keys and the first administrator account. Keep the server key fingerprint."
           ]
@@ -202,7 +202,7 @@
           "id": "cron",
           "title": "Verify maintenance and database health",
           "paragraphs": [
-            "`install.sh` sets up maintenance automatically. For a manual installation, add one entry to the site user’s crontab. This example uses PHP 8.4 and a CloudPanel site named `custos.lan`. Adjust both the PHP executable and the site path."
+            "`{{name:monitor-linux-script}}` sets up maintenance automatically. For a manual installation, add one entry to the site user’s crontab. This example uses PHP 8.4 and a CloudPanel site named `custos.lan`. Adjust both the PHP executable and the site path."
           ],
           "bullets": [
             "Open **Home**, wait a minute and reload. The background-task warning should clear.",
@@ -243,7 +243,7 @@
           "id": "headless",
           "title": "Подключите Linux-сервер без интерфейса",
           "steps": [
-            "В **Обновления → Пакеты обновлений** проверьте, что на сервере сохранён пакет Linux-агента `custos-linux-<версия>.zip`. Если пакета ещё нет, скачайте или загрузите ZIP из выпуска. Назначьте нужную версию в столбце **Для раздачи**.",
+            "В **Обновления → Пакеты обновлений** проверьте, что на сервере сохранён ZIP-пакет обновления для Linux-агента. Если пакета ещё нет, скачайте или загрузите ZIP из выпуска. Назначьте нужную версию в столбце **Для раздачи**.",
             "Откройте **Подключение → Linux-сервер без интерфейса**. Скопируйте команду, которую показывает ваш Monitor, и выполните на целевой машине с правами администратора.",
             "Проверьте службу командой `systemctl status custos`. Откройте в Monitor список машин, ожидающих подтверждения."
           ]
@@ -289,7 +289,7 @@
           "id": "headless",
           "title": "Connect a headless Linux server",
           "steps": [
-            "Under **Updates → Update packages**, check that Monitor has saved a Linux agent package, `custos-linux-<version>.zip`. Use **Download to server** or upload the release ZIP if needed. Assign the desired version under **For deployment**.",
+            "Under **Updates → Update packages**, check that Monitor has saved a Linux agent update ZIP. Use **Download to server** or upload the release ZIP if needed. Assign the desired version under **For deployment**.",
             "Open **Connect → Headless Linux server**. Copy the command generated by your Monitor and run it with administrator privileges on the target machine.",
             "Check the service with `systemctl status custos`. Open the list of machines awaiting approval in Monitor."
           ]
@@ -339,9 +339,9 @@
           "id": "site",
           "title": "Обновите саму панель",
           "bullets": [
-            "**Windows.** Скачайте новый `CUSTOS-Monitor-Setup-<версия>-x64.exe` и запустите от имени администратора. Установщик сохраняет базу, ключи, настройки и регистрации. После установки проверьте версию и войдите в прежнюю учётную запись.",
+            "**Windows.** Скачайте новый `{{name:monitor-windows-exe}}` и запустите от имени администратора. Установщик сохраняет базу, ключи, настройки и регистрации. После установки проверьте версию и войдите в прежнюю учётную запись.",
             "**Linux с доступом к GitHub.** В блоке **Сайт мониторинга** нажмите **Обновить сайт до …** и подтвердите версию. В течение минуты cron возьмёт запрос. Во время обслуживания клиенты дождутся следующей попытки отправки.",
-            "**Linux без доступа к GitHub.** Перенесите оригинальный `custos-server-<версия>.zip` из выпуска Monitor на компьютер с браузером. Раскройте **Обновить из файла**, выберите ZIP целиком и нажмите **Загрузить и обновить**."
+            "**Linux без доступа к GitHub.** Перенесите оригинальный `{{name:monitor-linux-zip}}` из выпуска Monitor на компьютер с браузером. Раскройте **Обновить из файла**, выберите ZIP целиком и нажмите **Загрузить и обновить**."
           ],
           "note": "Штатное обновление проверяет окружение, сохраняет предыдущие файлы, применяет миграции и проверяет работоспособность. У скачанного с GitHub пакета проверяется контрольная сумма. На странице появятся новая установленная версия и результат по шагам."
         },
@@ -393,9 +393,9 @@
           "id": "site",
           "title": "Upgrade the dashboard",
           "bullets": [
-            "**Windows.** Download the new `CUSTOS-Monitor-Setup-<version>-x64.exe` and run it as an administrator. Setup keeps the database, keys, settings and registrations. Check the version and sign in using the existing account afterwards.",
+            "**Windows.** Download the new `{{name:monitor-windows-exe}}` and run it as an administrator. Setup keeps the database, keys, settings and registrations. Check the version and sign in using the existing account afterwards.",
             "**Linux with GitHub access.** Under **Monitoring site**, choose **Update the site to …** and confirm the version. Cron picks up the request within a minute. Clients retry while the site is under maintenance.",
-            "**Linux without GitHub access.** Transfer the original `custos-server-<version>.zip` from the Monitor release to the computer with your browser. Expand **Update from a file**, select the unopened ZIP and choose **Upload and update**."
+            "**Linux without GitHub access.** Transfer the original `{{name:monitor-linux-zip}}` from the Monitor release to the computer with your browser. Expand **Update from a file**, select the unopened ZIP and choose **Upload and update**."
           ],
           "note": "The updater checks the environment, backs up the old files, applies migrations and tests the result. It verifies the checksum of packages downloaded from GitHub. The page shows the new installed version and the outcome of each step."
         },

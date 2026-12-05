@@ -10,7 +10,7 @@
           "id": "installer",
           "title": "Открыть установщик",
           "paragraphs": [
-            "Для macOS 15 Sequoia и новее используется один пакет для Mac с чипом Apple (M1 и новее) и Mac с процессором Intel. На странице загрузок выберите **macOS**. Имя пакета для этой версии — `Custos-1.7.0.pkg`."
+            "Для macOS 15 Sequoia и новее используется один пакет для Mac с чипом Apple (M1 и новее) и Mac с процессором Intel. На странице загрузок выберите **macOS**. Имя пакета для этой версии — `{{name:macos-pkg}}`."
           ],
           "steps": [
             "Откройте скачанный пакет. Если macOS сообщает, что не удалось проверить разработчика, нажмите **Готово**.",
@@ -59,7 +59,7 @@
           "id": "installer",
           "title": "Open the installer",
           "paragraphs": [
-            "CUSTOS runs on macOS 15 Sequoia or later. One package serves Apple silicon (M1 and later) and Intel Macs. Choose **macOS** on the downloads page. The package for this release is `Custos-1.7.0.pkg`."
+            "CUSTOS runs on macOS 15 Sequoia or later. One package serves Apple silicon (M1 and later) and Intel Macs. Choose **macOS** on the downloads page. The package for this release is `{{name:macos-pkg}}`."
           ],
           "steps": [
             "Open the downloaded package. If macOS says it cannot verify the developer, select **Done**.",
@@ -112,7 +112,7 @@
           "id": "package",
           "title": "Выбрать DEB или RPM",
           "paragraphs": [
-            "Выпуск 1.7.0 включает среду .NET. Для службы нужен systemd, для окна — X11 или XWayland в сеансе Wayland. Узнать архитектуру можно командой `uname -m`. Для x64 требуется процессор уровня x86-64-v2, включая SSE4.1, SSE4.2 и POPCNT."
+            "Пакеты Linux Desktop включают среду выполнения .NET. Для службы нужен systemd, для окна — X11 или XWayland в сеансе Wayland. Узнать архитектуру можно командой `uname -m`. Для x64 требуется процессор уровня x86-64-v2, включая SSE4.1, SSE4.2 и POPCNT."
           ],
           "table": {
             "headers": [
@@ -149,21 +149,34 @@
           "id": "install",
           "title": "Установить пакет и открыть CUSTOS",
           "paragraphs": [
-            "Откройте скачанный файл в графическом установщике пакетов или запустите подходящую команду из каталога загрузки. Ниже приведены имена файлов для x64. На ARM64 используйте имя скачанного пакета."
+            "Откройте скачанный файл в графическом установщике пакетов или выполните команду для своей системы и архитектуры в каталоге загрузки."
           ],
           "table": {
             "headers": [
               "Система",
-              "Команда для x64"
+              "Архитектура",
+              "Команда"
             ],
             "rows": [
               [
                 "Debian, Ubuntu, Mint",
-                "`sudo apt install ./custos-desktop_1.7.0_amd64.deb`"
+                "x64",
+                "`sudo apt install ./{{name:linux-deb-x64}}`"
+              ],
+              [
+                "Debian, Ubuntu, Mint",
+                "ARM64",
+                "`sudo apt install ./{{name:linux-deb-arm64}}`"
               ],
               [
                 "Fedora, Rocky",
-                "`sudo dnf install ./custos-desktop-1.7.0-1.x86_64.rpm`"
+                "x64",
+                "`sudo dnf install ./{{name:linux-rpm-x64}}`"
+              ],
+              [
+                "Fedora, Rocky",
+                "ARM64",
+                "`sudo dnf install ./{{name:linux-rpm-arm64}}`"
               ]
             ]
           },
@@ -199,7 +212,7 @@
           "id": "package",
           "title": "Choose a DEB or RPM",
           "paragraphs": [
-            "Release 1.7.0 includes the .NET runtime. The service uses systemd. The window uses X11, or XWayland in a Wayland session. Run `uname -m` to check your architecture. The x64 build requires an x86-64-v2 processor, including SSE4.1, SSE4.2 and POPCNT."
+            "The Linux Desktop packages include the .NET runtime. The service uses systemd. The window uses X11, or XWayland in a Wayland session. Run `uname -m` to check your architecture. The x64 build requires an x86-64-v2 processor, including SSE4.1, SSE4.2 and POPCNT."
           ],
           "table": {
             "headers": [
@@ -236,21 +249,34 @@
           "id": "install",
           "title": "Install the package and open CUSTOS",
           "paragraphs": [
-            "Open the downloaded file in your graphical package installer or run the appropriate command from the download directory. The examples use the x64 filenames. On ARM64, use the name of the package you downloaded."
+            "Open the downloaded file in your graphical package installer or run the command for your distribution and architecture from the download directory."
           ],
           "table": {
             "headers": [
               "Distribution",
-              "Command for x64"
+              "Architecture",
+              "Command"
             ],
             "rows": [
               [
                 "Debian, Ubuntu, Mint",
-                "`sudo apt install ./custos-desktop_1.7.0_amd64.deb`"
+                "x64",
+                "`sudo apt install ./{{name:linux-deb-x64}}`"
+              ],
+              [
+                "Debian, Ubuntu, Mint",
+                "ARM64",
+                "`sudo apt install ./{{name:linux-deb-arm64}}`"
               ],
               [
                 "Fedora, Rocky",
-                "`sudo dnf install ./custos-desktop-1.7.0-1.x86_64.rpm`"
+                "x64",
+                "`sudo dnf install ./{{name:linux-rpm-x64}}`"
+              ],
+              [
+                "Fedora, Rocky",
+                "ARM64",
+                "`sudo dnf install ./{{name:linux-rpm-arm64}}`"
               ]
             ]
           },
@@ -291,7 +317,7 @@
           "title": "Подготовить сервер и пакет",
           "paragraphs": [
             "Для службы подходят Ubuntu 22.04+, Debian 12+, RHEL, AlmaLinux, Rocky Linux или Oracle Linux 8+, а также openSUSE Leap 15.6 или 16. Нужны systemd и glibc. Сборки выпускаются для x86-64-v2 и ARM64.",
-            "Проверьте, что сервер может открыть адрес вашего Monitor и что его IP входит в сети, разрешённые для агентов. В Monitor откройте **Обновления** и сохраните пакет агента Linux, например `custos-linux-1.7.0.zip`. Из этого пакета установщик возьмёт сборку для процессора сервера."
+            "Проверьте, что сервер может открыть адрес вашего Monitor и что его IP входит в сети, разрешённые для агентов. В Monitor откройте **Обновления** и сохраните ZIP-пакет обновления для Linux-агента. Из этого пакета установщик возьмёт сборку для процессора сервера."
           ]
         },
         {
@@ -345,7 +371,7 @@
           "title": "Prepare the server and its package",
           "paragraphs": [
             "The agent runs on Ubuntu 22.04+, Debian 12+, RHEL, AlmaLinux, Rocky Linux or Oracle Linux 8+, and openSUSE Leap 15.6 or 16. It requires systemd and glibc. Builds are available for x86-64-v2 and ARM64.",
-            "Make sure the server can reach your Monitor address and its IP is in the networks permitted for agents. In Monitor, open **Updates** and save the Linux agent package, for example `custos-linux-1.7.0.zip`. The installer takes the build for the server’s processor from this package."
+            "Make sure the server can reach your Monitor address and its IP is in the networks permitted for agents. In Monitor, open **Updates** and save the Linux agent update ZIP. The installer takes the build for the server’s processor from this package."
           ]
         },
         {
