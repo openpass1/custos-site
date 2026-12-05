@@ -3,38 +3,76 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   schedule:
-    - cron: '24 5 * * *'
+    - cron: '47 * * * *'
 permissions:
   contents: read
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      publish: ${{ steps.revision.outputs.publish }}
+      catalog_digest: ${{ steps.revision.outputs.catalog_digest }}
     steps:
       - uses: actions/checkout@v4
       - name: Determine site address
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         id: pages
         uses: actions/configure-pages@v5
-      - name: Read current stable release assets
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
+      - name: Fetch the public product catalog
+        if: github.event_name != 'pull_request'
         run: python3 refresh_downloads.py
+      - name: Validate the checked-in offline snapshot
+        if: github.event_name == 'pull_request'
+        run: python3 refresh_downloads.py --source-file content/downloads.json --check
       - name: Generate both languages
         env:
-          SITE_URL: ${{ steps.pages.outputs.base_url }}
+          SITE_URL: ${{ steps.pages.outputs.base_url || 'https://openpass1.github.io/custos-site' }}
         run: python3 build.py
       - name: Check demo data and synchronization
         run: node --test test_lab_store.cjs
       - name: Check generated pages
         run: python3 check_site.py
+      - name: Compare site revision and catalog with the published build
+        id: revision
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          digest=$(sha256sum content/downloads.json | cut -d' ' -f1)
+          printf '%s %s\n' "$GITHUB_SHA" "$digest" > dist/site-revision.txt
+          echo "catalog_digest=$digest" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            status=$(curl --silent --show-error --location --retry 3 --max-time 20 \
+              --output "$RUNNER_TEMP/published-revision.txt" --write-out '%{http_code}' \
+              "${SITE_URL%/}/site-revision.txt?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT")
+            case "$status" in
+              200)
+                if cmp -s dist/site-revision.txt "$RUNNER_TEMP/published-revision.txt"; then
+                  echo 'The site and catalog are already published.'
+                  echo 'publish=false' >> "$GITHUB_OUTPUT"
+                  exit 0
+                fi ;;
+              404) ;; # The first deployment has no revision marker.
+              *) echo "Could not read the deployed revision (HTTP $status)." >&2; exit 1 ;;
+            esac
+          fi
+          echo 'publish=true' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
+        if: steps.revision.outputs.publish == 'true'
         with:
           path: dist
   deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.build.outputs.publish == 'true'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -50,6 +88,7 @@ jobs:
       - name: Check published pages and sitemap
         env:
           SITE_URL: ${{ steps.deployment.outputs.page_url }}
+          CATALOG_DIGEST: ${{ needs.build.outputs.catalog_digest }}
         run: |
           site_url="${SITE_URL%/}"
           curl_flags=(--fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 4 --max-time 15)
@@ -66,4 +105,6 @@ jobs:
           for language in ru en; do
             grep -Fq "<loc>$site_url/$language/</loc>" "$RUNNER_TEMP/custos-sitemap.xml"
           done
+          curl "${curl_flags[@]}" "$site_url/site-revision.txt?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" -o "$RUNNER_TEMP/custos-revision.txt"
+          grep -Fxq "$GITHUB_SHA $CATALOG_DIGEST" "$RUNNER_TEMP/custos-revision.txt"
           printf 'Verified %s/robots.txt and %s/sitemap.xml\n' "$site_url" "$site_url"

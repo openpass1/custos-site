@@ -6,17 +6,14 @@ import os
 import shutil
 from pathlib import Path
 
-from handbook import render_article, render_library
+from handbook import load_guides, render_article, render_library
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "dist"
 REPO = "https://github.com/openpass1/custos"
 LANGS = ("ru", "en")
-GUIDES = [
-    guide
-    for book in ("desktop", "platforms", "monitor", "operations", "remote")
-    for guide in json.loads((ROOT / "content" / "manuals" / f"{book}.json").read_text(encoding="utf-8"))
-]
+DOWNLOADS = json.loads((ROOT / "content/downloads.json").read_text(encoding="utf-8"))
+GUIDES = load_guides(ROOT / "content" / "manuals", DOWNLOADS)
 GUIDE_BY_SLUG = {guide["slug"]: guide for guide in GUIDES}
 INSTALL_GUIDES = {
     "windows-x64": "windows-install",
@@ -27,7 +24,6 @@ INSTALL_GUIDES = {
     "monitor-windows": "monitor-windows",
     "monitor-linux": "monitor-linux",
 }
-DOWNLOADS = json.loads((ROOT / "content/downloads.json").read_text())
 PRODUCTS = ("client", "monitor")
 LAB_ROUTES = (*PRODUCTS, "demo")
 ROUTES = ["", *LAB_ROUTES, "downloads", "guides", "client/practice", "monitor/practice"] + ["guides/" + g["slug"] for g in GUIDES]
@@ -223,7 +219,9 @@ class Page:
                     size = f["size"]/1048576
                     size_text = f'{size:.1f} {t("МБ","MB")}' if size>=1 else f'{round(f["size"]/1024)} {t("КБ","KB")}'
                     files.append(f'<a class="package" href="{esc(f["url"])}">{self.icon("download")}<span>{esc(f["label"][self.lang])}</span><small>{size_text}</small></a>')
-                install_slug, _, anchor = INSTALL_GUIDES[v["id"]].partition("#")
+                # When architectures ship separately, older rows carry their version in the ID.
+                edition = v["id"].removesuffix("-" + v["version"])
+                install_slug, _, anchor = INSTALL_GUIDES[edition].partition("#")
                 install_url = self.link("guides/" + install_slug) + ("#" + anchor if anchor else "")
                 variants.append(f'<article class="download-row" id="{esc(v["id"])}"><div><h3>{esc(v["label"][self.lang])}</h3><a class="release" href="{esc(v["releaseUrl"])}">v{esc(v["version"])}</a></div><div class="package-list">{"".join(files)}<div class="package-meta"><a href="{esc(install_url)}">{t("Установка","Installation")}</a><a href="{esc(v["checksumsUrl"])}">SHA256SUMS</a></div></div></article>')
             groups.append(f'<section class="group" id="{group["id"]}"><h2>{esc(group["label"][self.lang])}</h2>{"".join(variants)}</section>')
