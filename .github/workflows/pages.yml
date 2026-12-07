@@ -13,9 +13,6 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
 
-env:
-  GOOGLE_VERIFICATION_FILE: googlea87429d0fba7941e.html
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,6 +22,7 @@ jobs:
     outputs:
       publish: ${{ steps.revision.outputs.publish }}
       catalog_digest: ${{ steps.revision.outputs.catalog_digest }}
+      verification_checksums: ${{ steps.verification.outputs.checksums }}
     steps:
       - uses: actions/checkout@v4
       - name: Determine site address
@@ -45,8 +43,16 @@ jobs:
         run: node --test test_lab_store.cjs
       - name: Check generated pages
         run: python3 check_site.py
-      - name: Include Google verification file
-        run: cp -- "$GOOGLE_VERIFICATION_FILE" dist/
+      - name: Include search engine verification files
+        id: verification
+        run: |
+          files=(googlea87429d0fba7941e.html yandex_608b70cb3a5cc6d5.html)
+          cp -- "${files[@]}" dist/
+          {
+            echo 'checksums<<END_CHECKSUMS'
+            sha256sum -- "${files[@]}"
+            echo 'END_CHECKSUMS'
+          } >> "$GITHUB_OUTPUT"
       - name: Compare site revision and catalog with the published build
         id: revision
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -90,10 +96,11 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
-      - name: Check published pages and sitemap
+      - name: Check published pages, sitemap and verification files
         env:
           SITE_URL: ${{ steps.deployment.outputs.page_url }}
           CATALOG_DIGEST: ${{ needs.build.outputs.catalog_digest }}
+          VERIFICATION_CHECKSUMS: ${{ needs.build.outputs.verification_checksums }}
         run: |
           site_url="${SITE_URL%/}"
           curl_flags=(--fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 4 --max-time 15)
@@ -113,9 +120,9 @@ jobs:
           curl "${curl_flags[@]}" "$site_url/site-revision.txt?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" -o "$RUNNER_TEMP/custos-revision.txt"
           grep -Fxq "$GITHUB_SHA $CATALOG_DIGEST" "$RUNNER_TEMP/custos-revision.txt"
           printf 'Verified %s/robots.txt and %s/sitemap.xml\n' "$site_url" "$site_url"
-          verification_url="$site_url/$GOOGLE_VERIFICATION_FILE"
-          verification_file="$RUNNER_TEMP/$GOOGLE_VERIFICATION_FILE"
-          status=$(curl "${curl_flags[@]}" --output "$verification_file" --write-out '%{http_code}' "$verification_url")
-          test "$status" = 200
-          cmp "$verification_file" <(printf 'google-site-verification: %s' "$GOOGLE_VERIFICATION_FILE")
-          printf 'Verified %s\n' "$verification_url"
+          verification_dir=$(mktemp -d "$RUNNER_TEMP/verification.XXXXXX")
+          while read -r _ filename; do
+            status=$(curl "${curl_flags[@]}" --output "$verification_dir/$filename" --write-out '%{http_code}' "$site_url/$filename")
+            test "$status" = 200
+          done <<< "$VERIFICATION_CHECKSUMS"
+          printf '%s\n' "$VERIFICATION_CHECKSUMS" | (cd "$verification_dir" && sha256sum --check)
