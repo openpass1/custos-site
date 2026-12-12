@@ -31,6 +31,13 @@ module.exports = async function testMonitorTraining(page, root, lang) {
   await step(3,log);
   const remoteRun = report();
   assert.match(remoteRun,/^#monitor\/runs\/.+/);
+  // Repeat the job by mistake. Only the original report resolved the alert.
+  await page.locator('.crumbs a[href="#monitor/task/shares"]').click();
+  await page.locator('button[data-action="run-now"][data-id="shares"]').click();
+  assert.notEqual(report(),remoteRun);
+  await page.locator('[data-coach-action="recover"]').click();
+  await step(3,log);
+  assert.equal(report(),remoteRun);
   await click(3,log);
   await step(4,'[data-monitor-run][open] a[href="#monitor/task/shares"]');
   assert.match(await page.locator('details[open] pre.log').textContent(),local(/Проверка копии выполнена/,/Backup verified/));
@@ -49,6 +56,8 @@ module.exports = async function testMonitorTraining(page, root, lang) {
   await step(4,'button[data-action="arrange"]');
   await page.locator('#mon-all-machines').click();
   await click(4,'#mon-all-machines');
+  await page.locator('#mon-win-start').fill('20:00');
+  await (await step(4,'#mon-win-start')).fill('22:00');
   await click(4,'button[data-action="arrange"]');
   await step(5,'button[data-action="apply"]');
   const planned = await field.inputValue();
@@ -60,6 +69,12 @@ module.exports = async function testMonitorTraining(page, root, lang) {
   await page.keyboard.press('Escape');
   await click(6,'button[data-action="apply"]');
   await click(6,'dialog[open] [data-action="commit"]');
+  // Undo must lead to a usable draft step, not a link to a missing history entry.
+  await step(7,'.analytics-tabs a[href="#monitor/optimization/settings"]');
+  await page.locator('.analytics-planner [data-action="undo"]').click();
+  await click(4,'button[data-action="arrange"]');
+  await click(5,'button[data-action="apply"]');
+  await click(6,'dialog[open] [data-action="commit"]');
   await click(7,'.analytics-tabs a[href="#monitor/optimization/settings"]');
   await click(8,'details[data-schedule-entry] > summary');
   await completed();
@@ -69,6 +84,9 @@ module.exports = async function testMonitorTraining(page, root, lang) {
   await begin('space');
   await click(1,'a.tile[href="#monitor/machines/workstation/storage"]');
   await click(2,'[data-storage-task] summary');
+  await step(3,'[data-storage-task] details[open] a');
+  await page.locator('[data-storage-task] details[open] summary').click();
+  await click(3,'[data-storage-task] summary');
   const latest = await step(3,'[data-storage-task] details[open] a');
   const expected = await latest.getAttribute('href');
   await latest.click();
@@ -83,6 +101,11 @@ module.exports = async function testMonitorTraining(page, root, lang) {
   // Choosing another computer must not advance the lesson.
   await machine.selectOption('files');
   await machine.selectOption('design');
+  // An unrelated filter should get its own correction instead of suggesting Show forever.
+  await page.locator('#mon-outcome').selectOption('failed');
+  await (await step(3,'#mon-outcome')).selectOption('');
+  const show = await step(3,'#mon-runs-filter [type="submit"]');
+  assert.ok((await page.locator('.coach-text').textContent()).includes(await show.textContent()));
   await click(3,'#mon-runs-filter [type="submit"]');
   const largest = await step(4,'tbody a[href^="#monitor/runs/"]');
   const first = await largest.getAttribute('href');

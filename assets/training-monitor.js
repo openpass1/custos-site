@@ -2,7 +2,8 @@
 (() => {
   'use strict';
   function monitor(ctx) {
-    const at = view => ctx.app === 'monitor' && ctx.view === view;
+    const at = view => ctx.app === 'monitor' &&
+      (ctx.view === view || (ctx.view==='optimization' && view==='optimization/calendar'));
     const find = (view,selector) => at(view) ? ctx.root.querySelector(selector) : null;
     const back = view => () => {
       ctx.root.querySelector('dialog[open]')?.close();
@@ -38,6 +39,9 @@
     const issue = store.monitorRead().issues.find(i=>i.kind==='missed' && i.taskId==='shares' && !i.closed);
     const card = 'task/'+issue.taskId;
     let report;
+    const taskName = ()=>store.label(report.taskName);
+    const cancelChange = ()=>find(card,'dialog[open] [data-close]');
+    let deleted = false;
     return [
       {
         title:t('Пропуск на FILES-01','Missed backup on FILES-01'),
@@ -49,27 +53,35 @@
       },
       {
         title:t('Запуск с сервера','Run from Monitor'),
-        text:t('Нажмите «Запустить». В отчёте будет видно, проверил ли агент новую копию.',
-               'Choose “Run”. The report will show whether the agent verified the new backup.'),
-        target:()=>find(card,'[data-action="run-now"][data-id="shares"]:enabled'),
+        text:()=>deleted
+          ? t('Задание или запись о пропуске удалены. Вернитесь к шагу, чтобы заново открыть исходный пример.',
+              'The task or alert was deleted. Return to the step to restart with the original sample.')
+          : cancelChange()
+            ? t('Нажмите «Отмена». Для запуска не нужно менять задание.', 'Choose “Cancel”. You can run the task without changing it.')
+            : t('Нажмите «Запустить». В отчёте будет видно, проверил ли агент новую копию.',
+                'Choose “Run”. The report will show whether the agent verified the new backup.'),
+        target:()=>deleted ? null : cancelChange() || find(card,'[data-action="run-now"][data-id="shares"]:enabled'),
         done() {
-          if (ctx.app!=='monitor' || !ctx.view.startsWith('runs/')) return false;
+          if (ctx.app!=='monitor') return false;
           const state = store.monitorRead();
           const closed = state.issues.find(i=>i.id===issue.id);
+          deleted = !closed || !state.tasks.some(q=>q.id===issue.taskId);
+          if (deleted) return false;
           const run = state.runs.find(r=>r.id===closed?.closedRunId);
           if (!closed?.closed || !run || run.taskId!==issue.taskId || run.trigger!=='remote' ||
-              run.status!=='success' || !at('runs/'+run.id)) return false;
+              run.status!=='success') return false;
+          // A fast second run must not replace the report that closed this particular alert.
           report = run;
           return true;
         },
-        recover:back(card)
+        recover:()=>deleted ? location.reload() : back(card)()
       },
       checkLog(ctx,()=>report),
       {
         title:t('История задания','Task history'),
         text:()=>find('runs/'+report.id,'[data-monitor-run][open]')
-          ? t('Новая копия прошла проверку. По ссылке под журналом вернитесь к заданию «Общие папки».',
-              'The new backup passed verification. Use the link below the log to return to “Shared folders”.')
+          ? t('Новая копия прошла проверку. По ссылке под журналом вернитесь к заданию «'+taskName()+'».',
+              'The new backup passed verification. Use the link below the log to return to “'+taskName()+'”.')
           : t('Раскройте журнал ещё раз. Под ним есть ссылка на задание.', 'Reopen the log to find the link back to the task.'),
         target:()=>find('runs/'+report.id,'[data-monitor-run][open] a[href="#monitor/task/shares"]') ||
           find('runs/'+report.id,'[data-monitor-run] > summary'),
@@ -119,15 +131,14 @@
       },
       {
         title:t('Последний набор','Latest backup set'),
-        text:t('Нажмите название задания в первой строке. Откроется отчёт именно об этом наборе.',
-               'Select the task name in the first row to open the report for that backup set.'),
-        target:()=>find(inventory,current),
+        text:()=>find(inventory,current)
+          ? t('Нажмите название задания в первой строке. Откроется отчёт именно об этом наборе.',
+              'Select the task name in the first row to open the report for that backup set.')
+          : t('Снова разверните наборы копий для '+copy.destination+'.',
+              'Reopen the list of backup sets under '+copy.destination+'.'),
+        target:()=>find(inventory,current) || find(inventory,sets+' > summary'),
         done:()=>at('runs/'+report.id) && !!ctx.root.querySelector('[data-monitor-run="'+report.id+'"]'),
-        recover() {
-          ctx.go('monitor',inventory);
-          const list = find(inventory,sets);
-          if (list) list.open = true;
-        }
+        recover:back(inventory)
       },
       checkLog(ctx,()=>report)
     ];
@@ -141,18 +152,30 @@
     const history = 'optimization/settings';
     const nas = 'nas-01';
     const office = 'office-docs';
-    const initial = store.read().tasks.find(q=>q.id===office).time;
+    const seed = store.read();
+    const initial = seed.tasks.find(q=>q.id===office).time;
+    const {windowStart,windowEnd} = seed.settings;
     const apply = ()=>find(planning,'[data-action="apply"]:enabled');
     const confirm = ()=>find(planning,'dialog[open] [data-action="commit"]');
     const arrange = ()=>find(planning,'[data-action="arrange"]:enabled');
     const draftTime = ()=>find(planning,'[data-time="office-docs"]')?.value;
     let proposed, batch;
     const openPlanner = back(planning);
+    // Both the planner's Undo and the history's Restore remove the applied batch.
+    const afterUndo = ()=>store.monitorRead().history.some(entry=>entry.id===batch.id) ? undefined : 4;
     // Let the visitor undo an accidental filter or collapsed row before arranging again.
     function correction() {
       if (!at(planning)) return null;
       const storage = find(planning,'#mon-storage');
       if (storage && storage.value!==nas) return [storage,t('Выберите nas-01 в списке хранилищ.', 'Choose nas-01 in the storage list.')];
+      const start = find(planning,'#mon-win-start'), end = find(planning,'#mon-win-end');
+      if (start && end && (start.value!==windowStart || end.value!==windowEnd || find(planning,'[data-window-unsaved]:not([hidden])'))) {
+        const closed = find(planning,'.analytics-window:not([open]) > summary');
+        if (closed) return [closed,t('Разверните «Окно копирования», чтобы вернуть ночное расписание.', 'Reopen “Backup window” to restore the overnight schedule.')];
+        if (start.value!==windowStart) return [start,t('Верните начало окна на '+windowStart+'.','Set the start of the window back to '+windowStart+'.')];
+        if (end.value!==windowEnd) return [end,t('Верните конец окна на '+windowEnd+' следующего дня.','Set the end back to '+windowEnd+' the next day.')];
+        return [find(planning,'#mon-window [type="submit"]'),t('Нажмите «Сохранить», чтобы вернуть ночное окно копирования.', 'Choose “Save” to restore the overnight backup window.')];
+      }
       const all = find(planning,'#mon-all-machines');
       if (all && !all.checked) return [all,t('Поставьте отметку «Все машины».', 'Check “All machines”.')];
       const search = find(planning,'#mon-plan-search');
@@ -161,6 +184,8 @@
       if (fold) return [fold,t('Разверните строку OFFICE-PC.', 'Expand the OFFICE-PC row.')];
       return null;
     }
+    const plannerTab = ()=>find(history,'.analytics-tabs a[href="#monitor/optimization/planner"]');
+    const cancelRestore = ()=>find(history,'dialog[open] [data-close]');
     const ready = ()=>apply() && draftTime() && draftTime()!==initial && !correction();
     const controls = ()=>correction()?.[0] || (ready() ? apply() : arrange());
     const rebuild = ()=>correction()?.[1] ||
@@ -194,12 +219,15 @@
       },
       {
         title:t('Черновик расписания','Draft schedule'),
-        text:()=>correction()?.[1] ||
+        text:()=>plannerTab()
+          ? t('Вернитесь на вкладку «Подбор времени», чтобы подготовить расписание.',
+              'Go back to “Schedule planner” to prepare the new schedule.')
+          : correction()?.[1] ||
           t('Нажмите «Расставить выбранные». Проверьте, как изменилось время задания «Рабочие документы» на OFFICE-PC.',
             'Choose “Arrange selected”. Look at the new start time for “Office documents” on OFFICE-PC.'),
         hint:t('Оставьте выбранными все три машины. Пока вы не подтвердите изменения, расписание останется прежним.',
                'Keep all three machines selected. The new times take effect only after you confirm.'),
-        target:()=>correction()?.[0] || arrange(),
+        target:()=>plannerTab() || correction()?.[0] || arrange(),
         done:ready,
         recover:openPlanner
       },
@@ -238,6 +266,7 @@
       },
       {
         title:t('История изменений','Schedule history'),
+        rewind:afterUndo,
         text:t('Откройте вкладку «Настройки» в разделе «Оптимизация». Здесь Monitor хранит прежние времена запуска.',
                'Open the “Settings” tab in Optimization. Monitor keeps previous start times here.'),
         target:()=>find(planning,'.analytics-tabs a[href="#monitor/optimization/settings"]'),
@@ -246,9 +275,13 @@
       },
       {
         title:t('Новое расписание','New schedule'),
-        text:()=>t('Раскройте запись в истории. Найдите OFFICE-PC и сравните старое время с новым, '+initial+' и '+proposed+'.',
-                   'Expand the history entry. Find OFFICE-PC and compare the old and new times, '+initial+' and '+proposed+'.'),
-        target:()=>find(history,'details[data-schedule-entry="'+batch.id+'"] > summary'),
+        rewind:afterUndo,
+        text:()=>cancelRestore()
+          ? t('Нажмите «Отмена», чтобы сохранить новое расписание и сверить его с прежним.',
+              'Choose “Cancel” to keep the new schedule and compare it with the original.')
+          : t('Раскройте запись в истории. Найдите OFFICE-PC и сравните старое время с новым, '+initial+' и '+proposed+'.',
+              'Expand the history entry. Find OFFICE-PC and compare the old and new times, '+initial+' and '+proposed+'.'),
+        target:()=>cancelRestore() || find(history,'details[data-schedule-entry="'+batch.id+'"] > summary'),
         done() {
           const details = find(history,'details[open][data-schedule-entry="'+batch.id+'"]');
           return !!details?.textContent.includes(change()) && store.monitorRead().tasks.find(q=>q.id===office)?.time===proposed;
@@ -265,16 +298,38 @@
     const machine = ()=>find(list,'#mon-run-machine');
     const apply = ()=>find(list,'#mon-runs-filter [type="submit"]');
     const selected = ()=>machine()?.value==='design';
-    const filter = ()=>selected() ? apply() : machine();
+    const selectText = t('Выберите STUDIO-MAC в поле «Машина».','Select STUDIO-MAC in the “Machine” field.');
+    function correction() {
+      if (!selected()) return {target:machine(),text:selectText};
+      const outcome = find(list,'#mon-outcome');
+      if (outcome.value) return {target:outcome,text:t('В поле «Результат» выберите «все», чтобы увидеть все запуски.',
+                                                     'Select “all” in the “Result” field to include every run.')};
+      const date = [...ctx.root.querySelectorAll('#mon-runs-filter input[type="date"]')].find(input=>input.value || input.validity.badInput);
+      if (date) return {target:date,text:t('Очистите выделенную дату. Этот список уже ограничен последними сутками.',
+                                           'Clear the highlighted date. This list already covers the last 24 hours.')};
+      return null;
+    }
+    const show = t('Нажмите «Показать». Monitor пересчитает объём за сутки для STUDIO-MAC.',
+                   'Choose “Show” to recalculate the daily total for STUDIO-MAC.');
     const filtered = () => {
-      if (!selected()) return false;
+      if (correction()) return false;
       const machines = ctx.root.querySelectorAll('tbody a[href^="#monitor/machines/"]');
       return machines.length>0 && [...machines].every(a=>a.hash==='#monitor/machines/design');
     };
     const link = report=>'tbody a[href="#monitor/runs/'+report.id+'"]';
     const size = report=>report.size+t(' МБ',' MB');
-    const selectText = t('Выберите STUDIO-MAC в поле «Машина».','Select STUDIO-MAC in the “Machine” field.');
     let current,previous;
+    // Applying a filter again can shift the 24-hour boundary. Follow what is still in the table.
+    function largestVisible() {
+      if (!filtered()) return null;
+      if (!current || !find(list,link(current))) {
+        const visible = new Set([...ctx.root.querySelectorAll('tbody a[href^="#monitor/runs/"]')].map(a=>a.hash.slice('#monitor/runs/'.length)));
+        const runs = store.monitorRead().runs.filter(r=>r.machineId==='design' && r.status==='success');
+        current = runs.filter(r=>visible.has(r.id)).sort((a,b)=>b.size-a.size)[0];
+        previous = runs.find(r=>r.taskId===current?.taskId && r.startedAt<current.startedAt);
+      }
+      return previous && find(list,link(current));
+    }
     return [
       {
         title:t('Объём за сутки','Daily volume'),
@@ -290,26 +345,17 @@
       },
       {
         title:t('Отчёты STUDIO-MAC','STUDIO-MAC reports'),
-        text:()=>selected() ? t('Нажмите «Применить». Общий объём пересчитается для выбранного компьютера.',
-                                   'Choose “Apply” to recalculate the total for this computer.') : selectText,
-        target:filter,
-        done() {
-          if (!filtered()) return false;
-          // Use the rows currently in the 24-hour report, even across a midnight change.
-          const visible = new Set([...ctx.root.querySelectorAll('tbody a[href^="#monitor/runs/"]')].map(a=>a.hash.slice('#monitor/runs/'.length)));
-          const runs = store.monitorRead().runs.filter(r=>r.machineId==='design' && r.status==='success');
-          current = runs.filter(r=>visible.has(r.id)).sort((a,b)=>b.size-a.size)[0];
-          previous = runs.find(r=>r.taskId===current?.taskId && r.startedAt<current.startedAt);
-          return !!previous;
-        },
+        text:()=>correction()?.text || show,
+        target:()=>correction()?.target || apply(),
+        done:()=>!!largestVisible(),
         recover:back(list)
       },
       {
         title:t('Самая большая копия','Largest backup'),
-        text:()=>!selected() ? selectText : !filtered() ? t('Примените фильтр STUDIO-MAC.','Apply the STUDIO-MAC filter.')
+        text:()=>!filtered() ? correction()?.text || show
           : t('Найдите крупнейшую запись, '+size(current)+'. Нажмите время её начала, чтобы открыть отчёт.',
               'Find the largest entry, '+size(current)+'. Select its start time to open the report.'),
-        target:()=>filtered() ? find(list,link(current)) : filter(),
+        target:()=>largestVisible() || correction()?.target || apply(),
         done:()=>at('runs/'+current.id) && !!find('runs/'+current.id,'[data-monitor-run="'+current.id+'"]'),
         recover:back(list)
       },

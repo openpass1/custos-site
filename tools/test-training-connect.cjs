@@ -16,31 +16,45 @@ module.exports = async function testConnectTraining(page, root, lang) {
   }
   const click = async (n,css) => (await step(n,css)).click();
   const finish = () => page.locator('#workspace[data-training-complete]').waitFor();
+  const recover = () => page.locator('[data-coach-action="recover"]').click();
+  const press = css => page.locator(css).press('Enter');
   const machines = 'a.tile[href="#monitor/machines"]';
   const pc = 'a[href="#monitor/machines/workstation"]';
   const office = '[data-act="task"][data-id="office-docs"]';
   const history = '[data-act="bottom"][data-id="runs"]';
   const close = '.cl-dialog-foot [data-act="close"]';
+  const online = '[data-option="online"]';
+  const save = '[data-act="save-settings"]';
+  async function reconnect(n) {
+    await recover();
+    await click(n,online);
+    await click(n,save);
+  }
 
   await begin('connect');
   await click(1,machines);
   await step(2,'a[href="#monitor/connect"]');
   assert.equal(await page.locator('#lab-panel '+pc).count(),0);
   // An unrelated page must offer a way back without restarting the lesson.
-  await page.locator('[data-lab-app="client"]').press('Enter');
-  await page.locator('[data-coach-action="recover"]').click();
+  await press('[data-lab-app="client"]');
+  await recover();
   await click(2,'a[href="#monitor/connect"]');
   await step(3,'[data-mg="open-client-connection"]');
   const line = await page.locator('#mg-connection').inputValue();
   assert.match(line,/\.invalid#DEMO/);
+  await press('.connect-tabs a[href="#monitor/connect/linux"]');
+  await click(3,'.connect-tabs a[href="#monitor/connect"]');
   await click(3,'[data-mg="open-client-connection"]');
   await step(4,'[data-act="connect-server"]');
   const input = page.locator('#cl-connection-line');
   assert.equal(await input.inputValue(),line);
   // Repair a damaged connection string using the client's sample button.
-  await input.fill('invalid');
+  await input.fill('777');
+  await input.press('Enter');
   await click(4,'[data-act="fill-connection"]');
   assert.equal(await input.inputValue(),line);
+  await press('.cw-form-foot [data-act="main"]');
+  await recover();
   await click(4,'[data-act="connect-server"]');
   await step(5,'[data-lab-app="monitor"]');
   assert.match(await page.locator('.cw-monitor-state').textContent(),local(/На связи с сервером/,/Connected to the server/));
@@ -76,6 +90,28 @@ module.exports = async function testConnectTraining(page, root, lang) {
   await click(13,close);
   await finish();
 
+  // The actual settings screen also accepts a manually pasted connection string.
+  await page.locator('[data-coach-action="restart"]').click();
+  await click(1,machines);
+  await click(2,'a[href="#monitor/connect"]');
+  await step(3,'[data-mg="open-client-connection"]');
+  await press('[data-lab-app="client"]');
+  await click(3,'[data-act="settings-menu"]');
+  await click(3,'[data-act="settings"]');
+  await step(4,'[data-act="fill-connection"]');
+  await input.fill('  '+line+'  ');
+  await step(4,'[data-act="connect-server"]');
+  await input.press('Enter');
+  await step(5,'[data-lab-app="monitor"]');
+  await page.locator(online).press('Space');
+  await press(save);
+  await reconnect(5);
+  await click(5,'[data-lab-app="monitor"]');
+  await click(6,machines);
+  await step(7,pc);
+  await press('#lab-panel a[href="#monitor/task/office-docs"]');
+  await step(9,'[data-action="run-now"][data-id="office-docs"]');
+
   await begin('updates');
   const version = JSON.parse(await page.locator('#lab-catalog').textContent()).find(p=>p.id==='windows-x64').version;
   const windows = '[data-form="save-package"][data-id="windows-x64"] button[type="submit"]';
@@ -96,6 +132,11 @@ module.exports = async function testConnectTraining(page, root, lang) {
   await click(4,machine);
   await step(5,assign);
   assert.equal(await page.locator('[name="target"][value="selected"]').isChecked(),true);
+  const wrong = 'input[name="machines"][value="design"]';
+  await page.locator(wrong).press('Space');
+  await click(5,wrong);
+  await page.locator('[name="target"][value="outdated"]').press('Space');
+  await click(5,'[name="target"][value="selected"]');
   await click(5,assign);
   await step(6,checkIn);
   assert.equal(await page.locator(checkIn).count(),1);
@@ -105,6 +146,14 @@ module.exports = async function testConnectTraining(page, root, lang) {
   await pcRow.locator('[data-mg="withdraw"]').press('Enter');
   await click(6,machine);
   await click(6,assign);
+  await step(6,checkIn);
+  await press('[data-lab-app="client"]');
+  await press('[data-act="settings-menu"]');
+  await press('[data-act="settings"]');
+  await page.locator(online).press('Space');
+  await press(save);
+  await reconnect(6);
+  await recover();
   await click(6,checkIn);
   await step(7,pc);
   assert.equal(await page.locator(checkIn).count(),0);

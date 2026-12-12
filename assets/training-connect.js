@@ -13,15 +13,39 @@
       if (modal?.dispatchEvent(new Event('cancel', {cancelable:true}))) modal.close();
       ctx.go(app, view);
     };
-    return {at, find, back};
+    // Saving the client settings with "online" unchecked leaves the machine
+    // registered. The server cannot run a backup or deliver a package to it.
+    function needsConnection(step) {
+      const {t,store,root} = ctx;
+      const offline = () => office(store.read())?.online===false;
+      const switcher = () => root.querySelector('[data-option="online"]');
+      return {
+        ...step,
+        title:() => offline() ? t('OFFICE-PC вне сети','OFFICE-PC is offline') : step.title,
+        text() {
+          if (!offline()) return typeof step.text==='function' ? step.text() : step.text;
+          if (!switcher()) return t('Вернитесь к шагу, чтобы открыть настройки связи в клиенте.',
+                                   'Return to this step to open the client connection settings.');
+          return switcher().checked
+            ? t('Нажмите «Сохранить», чтобы OFFICE-PC снова вышел на связь.', 'Choose “Save” to bring OFFICE-PC back online.')
+            : t('Включите «Связь учебной машины с Monitor».', 'Turn on “Demo machine connected to Monitor”.');
+        },
+        target() {
+          if (!offline()) return step.target();
+          return switcher()?.checked ? root.querySelector('[data-act="save-settings"]') : switcher();
+        },
+        recover:() => offline() ? back('settings','client')() : step.recover()
+      };
+    }
+    return {at, find, back, needsConnection};
   }
 
   function connect(ctx) {
     const {store,t,workspace,root} = ctx;
-    const {at,find,back} = screens(ctx);
+    const {at,find,back,needsConnection} = screens(ctx);
     const card = 'task/office-docs';
     const settings = 'settings/connection';
-    const line = () => find(settings,'#cl-connection-line','client')?.value.trim();
+    const line = () => root.querySelector('#cl-connection-line')?.value.trim();
     const valid = () => line() === store.connectionLine();
     const connected = () => {
       const pc = office(store.monitorRead());
@@ -29,12 +53,24 @@
     };
     const machines = {
       target:() => find('overview','a.tile[href="#monitor/machines"]'),
-      done:() => !!find('machines','a[href="#monitor/connect"]'),
+      done:() => !!find('machines','a[href="#monitor/connect"]') || at(machine) || at(card),
       recover:back('overview')
     };
     const task = () => find(machine,'.grid a[href="#monitor/task/office-docs"]');
-    const run = () => find(card,'[data-action="run-now"][data-id="office-docs"]:enabled');
-    let sent = false, previous, runId;
+    const run = () => find(card,'[data-action="run-now"][data-id="office-docs"]');
+    let previous, runId, verified;
+    const desktop = () => find('connect/linux','.connect-tabs a[href="#monitor/connect"]');
+    function transfer() {
+      if (desktop()) return [desktop(),t('Откройте вкладку «Клиент с интерфейсом».',
+                                        'Open the “Desktop client” tab.')];
+      if (client('[data-act="settings"]')) return [client('[data-act="settings"]'),
+        t('Откройте «Все настройки…», чтобы вставить строку из Monitor.', 'Open “All settings…” to enter the string from Monitor.')];
+      if (client('[data-act="settings-menu"]')) return [client('[data-act="settings-menu"]'),
+        t('Откройте меню «Настройки» в клиенте OFFICE-PC.', 'Open the Settings menu on OFFICE-PC.')];
+      return [find('connect','[data-mg="open-client-connection"]'),
+        t('Нажмите «Передать строку в клиент». Стенд вставит учебную строку в настройки OFFICE-PC.',
+          'Choose “Send connection string to the client”. The demo will fill in the sample string on OFFICE-PC.')];
+    }
     // The machine list keeps filters when the user leaves and returns.
     function locate() {
       const link = find('machines','a[href="#monitor/machines/workstation"]');
@@ -49,6 +85,20 @@
     }
     const client = selector => ctx.app==='client' && /^(tasks|history)(\/|$)/.test(ctx.view)
       ? root.querySelector(selector) : null;
+    const active = () => store.activeRun()?.taskId==='office-docs' ? store.activeRun() : null;
+    function remoteRun() {
+      if (!active()) return [run(),
+        t('Нажмите «Запустить». Копию создаст клиент на OFFICE-PC, а Monitor покажет отчёт.',
+          'Choose “Run”. The client on OFFICE-PC will create a backup and report back to Monitor.')];
+      if (!active().paused) return [null,
+        t('Клиент уже копирует эту папку. Дождитесь окончания, чтобы запустить задание из Monitor.',
+          'The client is already backing up this folder. Wait for it to finish before starting a run from Monitor.')];
+      if (ctx.app!=='client') return [workspace.querySelector('[data-lab-app="client"]'),
+        t('Копирование на паузе. Перейдите в клиент OFFICE-PC.', 'The backup is paused. Switch to the OFFICE-PC client.')];
+      const resume = [...root.querySelectorAll('[data-act="pause"]:enabled')].find(el=>el.getClientRects().length);
+      return resume ? [resume,t('Нажмите «Продолжить», чтобы закончить копирование.', 'Choose “Resume” to finish the backup.')]
+        : [client('[data-act="more"]'),t('Откройте меню «Ещё».', 'Open “More”.')];
+    }
     const historyRow = () => client('[data-act="run-detail"][data-id="'+runId+'"]');
     const viewed = () => client('dialog[open] [data-act="copy-run"][data-id="'+runId+'"]');
     const close = () => client('dialog[open] .cl-dialog-foot [data-act="close"]');
@@ -57,7 +107,7 @@
                                    'Close this window to find the run started from Monitor.')];
       const pick = client('[data-act="task"][data-id="office-docs"]');
       if (pick?.getAttribute('aria-pressed')==='false') return [pick,
-        t('Выберите задание «Рабочие документы».','Select the “Office documents” task.')];
+        t('Выберите задание «'+pick.title+'».','Select the “'+pick.title+'” task.')];
       const time = historyRow();
       if (!time) return [client('[data-act="bottom"][data-id="runs"]'),
         t('Откройте «Историю запусков» под списком заданий. Здесь видно, кто запустил копирование.',
@@ -65,33 +115,29 @@
       return [time,t('Нажмите на дату и время '+time.textContent+'. В столбце «Как запущено» указано «Из Monitor».',
                      'Select '+time.textContent+' to open the log. The “Started by” column shows “From Monitor”.')];
     }
-    return [
+    const steps = [
       {
         ...machines,
         title:t('Машины в Monitor','Machines in Monitor'),
         text:t('Откройте плитку «Машины». OFFICE-PC пока работает самостоятельно.',
-               'Open the “Machines” tile. OFFICE-PC is still running on its own.')
+               'Open the “Machines” tile. OFFICE-PC is still running on its own.'),
+        done:() => machines.done() || at('connect') || !!desktop()
       },
       {
         title:t('Новый компьютер','Add a computer'),
         text:t('Нажмите «Добавить машину». Monitor покажет строку для подключения клиента.',
                'Choose “Add a machine” to get the connection string for the client.'),
         target:() => find('machines','a[href="#monitor/connect"]'),
-        done:() => find('connect','#mg-connection')?.value === store.connectionLine(),
+        done:() => !!desktop() || find('connect','#mg-connection')?.value === store.connectionLine(),
         recover:back('machines')
       },
       {
         title:t('Строка подключения','Connection string'),
-        text:t('Нажмите «Передать строку в клиент». Стенд вставит учебную строку в настройки OFFICE-PC.',
-               'Choose “Send connection string to the client”. The demo will fill in the sample string on OFFICE-PC.'),
-        hint:t('На своём компьютере вы копируете строку из Monitor и вставляете её в клиент.',
-               'On a real computer, copy the string from Monitor and paste it into the client.'),
-        target:() => find('connect','[data-mg="open-client-connection"]'),
-        onEvent(event) {
-          if (event.type==='click' && event.target.closest('[data-mg="open-client-connection"]'))
-            sent = find('connect','#mg-connection')?.value === store.connectionLine();
-        },
-        done:() => sent && valid(),
+        text:() => transfer()[1],
+        hint:() => at('connect') && t('На своём компьютере вы копируете строку из Monitor и вставляете её в клиент.',
+                                     'On a real computer, copy the string from Monitor and paste it into the client.'),
+        target:() => transfer()[0],
+        done:() => line()!==undefined || connected(),
         recover:back('connect')
       },
       {
@@ -99,20 +145,20 @@
         text:() => valid()
           ? t('Нажмите «Подключить». Клиент передаст в Monitor список заданий и историю запусков.',
               'Choose “Connect”. The client will send its task list and run history to Monitor.')
-          : t('Нажмите «Подставить учебную строку», чтобы вернуть адрес этого стенда.',
-              'Choose “Use the sample string” to restore the demo address.'),
-        target:() => find(settings,valid()?'[data-act="connect-server"]':'[data-act="fill-connection"]','client'),
-        done:() => connected() && !!find(settings,'.cw-monitor-state','client'),
+          : t('Вставьте строку из учебного Monitor или нажмите «Подставить учебную строку».',
+              'Paste the string from the practice Monitor or choose “Use the sample string”.'),
+        target:() => root.querySelector(valid()?'[data-act="connect-server"]':'[data-act="fill-connection"]'),
+        done:connected,
         recover:back(settings,'client')
       },
-      {
+      needsConnection({
         title:t('OFFICE-PC на связи','OFFICE-PC is online'),
         text:t('Переключитесь в Monitor, чтобы посмотреть, что сообщил клиент.',
                'Switch to Monitor to see what the client reported.'),
         target:() => workspace.querySelector('[data-lab-app="monitor"]'),
         done:() => at('overview') && connected(),
         recover:back(settings,'client')
-      },
+      }),
       {
         ...machines,
         title:t('Список обновился','The list has changed'),
@@ -123,22 +169,22 @@
         title:t('Карточка машины','Machine details'),
         text:() => locate()[1],
         target:() => locate()[0],
-        done:() => !!task() && store.monitorRead().tasks.some(q=>q.id==='office-docs' && q.machineId==='workstation'),
+        done:() => !!(task() || run()) && store.monitorRead().tasks.some(q=>q.id==='office-docs' && q.machineId==='workstation'),
         recover:back('machines')
       },
       {
         title:t('Задания OFFICE-PC','Tasks on OFFICE-PC'),
-        text:t('В списке заданий откройте «Рабочие документы». В карточке видны папки и расписание.',
-               'Open “Office documents” in the task list to see the folders and schedule.'),
+        text:() => t('В списке заданий откройте «'+(task()?.textContent || 'Рабочие документы')+'». В карточке видны папки и расписание.',
+                     'Open “'+(task()?.textContent || 'Office documents')+'” in the task list to see the folders and schedule.'),
         target:task,
         done:() => !!run(),
         recover:back(machine)
       },
-      {
+      needsConnection({
         title:t('Удалённый запуск','Start a remote backup'),
-        text:t('Нажмите «Запустить». Копию создаст клиент на OFFICE-PC, а Monitor покажет отчёт.',
-               'Choose “Run”. The client on OFFICE-PC will create a backup and report back to Monitor.'),
-        target:run,
+        text:() => remoteRun()[1],
+        target:() => remoteRun()[0],
+        wait:() => active()?.paused===false && connected(),
         onEvent(event) {
           if (event.type==='click' && run()?.contains(event.target))
             previous = new Set(store.read().runs.map(r=>r.id));
@@ -150,10 +196,11 @@
           if (result?.taskId!=='office-docs' || result.machineId!=='workstation' || result.trigger!=='remote' ||
               result.status!=='success' || !state.copies.some(c=>c.runId===result.id)) return false;
           runId = result.id;
+          verified = result.verified;
           return true;
         },
         recover:back(card)
-      },
+      }),
       {
         title:t('Копия готова','Backup complete'),
         text:t('Переключитесь в «Клиент», чтобы найти этот же запуск на OFFICE-PC.',
@@ -175,26 +222,41 @@
         target:() => inspect()[0],
         done() {
           const log = viewed()?.closest('dialog')?.querySelector('.cw-runlines');
-          const result = store.read().runs.find(r=>r.id===runId);
-          return !!log && result?.verified && log.textContent.includes(store.label('Backup verified')) &&
+          return !!log && (!verified || log.textContent.includes(store.label('Backup verified'))) &&
             log.textContent.includes(store.label('Backup complete'));
         },
         recover:() => back('history/'+runId,'client')()
       },
       {
-        title:t('Проверка копии','Backup verified'),
-        text:t('В журнале есть строка «Проверка копии выполнена». Закройте журнал, чтобы вернуться к истории.',
-               'The log shows “Backup verified”. Close the log to return to run history.'),
+        title:() => verified ? t('Проверка копии','Backup verified') : t('Копия готова','Backup complete'),
+        text:() => verified
+          ? t('В журнале есть строка «Проверка копии выполнена». Закройте журнал, чтобы вернуться к истории.',
+              'The log shows “Backup verified”. Close the log to return to run history.')
+          : t('Для этого запуска проверка не назначена. Закройте журнал после строки «Копирование завершено».',
+              'Verification was off for this run. Close the log after checking for “Backup complete”.'),
         target:close,
         done:() => !viewed() && !!historyRow(),
         recover:() => back('history/'+runId,'client')()
       }
     ];
+    // Deleting this specific task is the one edit that navigation cannot undo.
+    // Only restart the isolated lesson if the visitor explicitly asks to.
+    let removed = false;
+    store.subscribe(() => { removed = !store.read().tasks.some(q=>q.id==='office-docs'); });
+    return steps.map(step => ({
+      ...step,
+      target:() => removed ? null : step.target(),
+      text:() => removed
+        ? t('Вы удалили задание из этого урока. Нажмите «Вернуться к шагу», чтобы начать урок заново с исходным заданием.',
+            'You deleted the task for this lesson. Choose “Return to step” to restart the lesson with its original task.')
+        : typeof step.text==='function' ? step.text() : step.text,
+      recover:() => removed ? location.reload() : step.recover()
+    }));
   }
 
   function updates(ctx) {
     const {store,t,catalog} = ctx;
-    const {find,back} = screens(ctx);
+    const {find,back,needsConnection} = screens(ctx);
     const pkg = catalog.find(p=>p.id==='windows-x64');
     const page = selector => find('updates',selector);
     const assign = selector => page('form[data-form="assign-packages"] '+selector);
@@ -284,11 +346,11 @@
         title:t('Команда на обновление','Send the update'),
         done:() => queued()
       },
-      {
+      needsConnection({
         ...distributeStep,
         title:t('Проверка клиента','Client check-in'),
         done:() => installed() && !!checkbox()?.closest('tr')?.textContent.includes(pkg.version)
-      },
+      }),
       {
         title:t('Новая версия','New version'),
         text:t('Нажмите OFFICE-PC в таблице машин. В карточке теперь должна быть версия '+pkg.version+'.',

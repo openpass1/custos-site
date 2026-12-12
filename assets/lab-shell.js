@@ -293,5 +293,11 @@
     pairToggle.hidden=true;
   }
   render();
-  training.mount({store,t,lang,go,root,workspace,catalog,get app(){return app;},get view(){return view;}});
+  // “Return to step” may need the current view rebuilt after a local
+  // filter or dialog hid the target. Keep the lesson and its store intact.
+  function returnTo(target,next) {
+    if (target===app && next===view) render(true);
+    else go(target,next);
+  }
+  training.mount({store,t,lang,go:returnTo,root,workspace,catalog,get app(){return app;},get view(){return view;}});
 })();

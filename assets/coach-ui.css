@@ -84,6 +84,11 @@
 [data-coach-ui] .coach-content p { margin:5px 0 0; font:inherit; color:var(--coach-text); }
 [data-coach-ui] .coach-content .coach-hint { font-size:13px; color:var(--coach-muted); }
 [data-coach-ui] .coach-content p:empty { display:none; }
+[data-coach-ui] .coach-countdown {
+  display:inline-flex; align-items:center; gap:6px; margin-top:9px; padding:4px 8px;
+  border-radius:7px; color:var(--coach-accent); background:var(--coach-wash);
+  font-size:13px; font-weight:600; font-variant-numeric:tabular-nums;
+}
 [data-coach-ui] .coach-actions { display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-top:12px; }
 [data-coach-ui] .coach-actions button[data-coach-action] { max-width:100%; padding:8px 10px; min-height:38px; color:var(--coach-accent); }
 [data-coach-ui][data-mode=complete] .coach-actions button[data-coach-action] { flex:1 1 0; }
@@ -119,6 +124,7 @@
 [data-coach-ui].coach-folded .coach-fold svg { transform:rotate(180deg); }
 [data-coach-ui].coach-folded .coach-card { padding-bottom:0; }
 [data-coach-ui].coach-folded .coach-content,
+[data-coach-ui].coach-folded .coach-countdown,
 [data-coach-ui].coach-folded .coach-actions { display:none; }
 @media (max-width:350px) {
   [data-coach-ui] .coach-lesson { font-size:11px; }

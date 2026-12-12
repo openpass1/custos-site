@@ -423,13 +423,16 @@
     let timeText = [m.time||'00:00',...(m.times || []).slice(1)].join(', ');
     const originalName = store.label(m.name || '');
     let displayName = originalName;
-    let active='basic',problem='',picker=null,closed=false;
+    let active='basic',problem='',problemField='',picker=null,closed=false;
     const dialog=document.createElement('dialog');
     dialog.className='ce-editor';
     dialog.setAttribute('aria-labelledby','ce-window-title');
-    drafts.set(dialog,()=>JSON.parse(JSON.stringify({
-      ...m, isNew, page:active, problem, times:parsedTimes(), name:displayName.trim()
-    })));
+    drafts.set(dialog,()=>{
+      const times=parsedTimes();
+      return JSON.parse(JSON.stringify({
+        ...m, isNew, page:active, problem, problemField, times, timeError:timeError(times), name:displayName.trim()
+      }));
+    });
     const opener=document.activeElement;
     const title = get(isNew?'EditorTitleNew':'EditorTitle',originalName);
     const options = (entries,value) => entries.map(([key,title])=>'<option value="'+esc(key)+'"'+(String(key)===String(value)?' selected':'')+'>'+esc(title)+'</option>').join('');
@@ -503,11 +506,15 @@
       const words=timeText.trim().split(/[,;\s]+/).filter(Boolean);
       return [...new Set(words.map(value=>/^([01]?\d|2[0-3]):[0-5]\d$/.test(value) ? value.padStart(5,'0') : value))].sort();
     }
+    function timeError(times) {
+      if (!times.length) return get('ErrorNoTimes');
+      const bad=times.find(value=>!/^([01]\d|2[0-3]):[0-5]\d$/.test(value));
+      return bad ? get('ErrorBadTime',bad) : '';
+    }
     function scheduleInfo() {
       const vals=parsedTimes(),timed=['daily','weekly','monthly'].includes(m.schedule),byDay=['daily','weekly','interval'].includes(m.schedule);
-      const bad=vals.find(v=>!/^([01]\d|2[0-3]):[0-5]\d$/.test(v));
-      const issue=timed && bad?get('ErrorBadTime',bad):timed && !vals.length?get('ErrorNoTimes'):
-        byDay&&!m.weekdays.length?get('ErrorNoWeekdays'):m.schedule==='monthly'&&!m.monthdays.length?get('ErrorNoMonthDays'):'';
+      const issue=(timed && timeError(vals)) ||
+        (byDay&&!m.weekdays.length?get('ErrorNoWeekdays'):m.schedule==='monthly'&&!m.monthdays.length?get('ErrorNoMonthDays'):'');
       if(issue)return esc(issue);
       const {text,upcoming}=describeSchedule({...m,times:vals},lang,new Date(),3);
       const fmt=new Intl.DateTimeFormat(lang,{dateStyle:'short',timeStyle:'short'});
@@ -587,22 +594,19 @@
       if(m.enabled&&!m.sources.length)invalid('sources',get('ErrorNoSources'));
       if(m.enabled&&!m.destinations.length)invalid('destinations',get('ErrorNoDestinations'));
       if(m.type!=='mirror' && (m.separate||m.format!=='copy')&&!m.nameTemplate.trim())invalid('destinations',t('Введите шаблон имени.','Enter a name template.'),'nameTemplate');
-      if(!['manual','interval'].includes(m.schedule)){
-        if(!times.length)invalid('schedule',get('ErrorNoTimes'),'times');
-        const bad=times.find(value=>!/^([01]\d|2[0-3]):[0-5]\d$/.test(value));
-        if(bad)invalid('schedule',get('ErrorBadTime',bad),'times');
-      }
+      const timing = timeError(times);
+      if(!['manual','interval'].includes(m.schedule) && timing)invalid('schedule',timing,'times');
       if(['daily','weekly','interval'].includes(m.schedule)&&!m.weekdays.length)invalid('schedule',get('ErrorNoWeekdays'));
       if(m.schedule==='monthly'&&!m.monthdays.length)invalid('schedule',get('ErrorNoMonthDays'));
-      if(m.format!=='copy'&&m.encrypt&&!m.demoPassword)invalid('archive',t('Выберите учебный пароль.','Choose the sample password.'));
-      if(m.retention==='gfs'&&![m.gfsDaily,m.gfsWeekly,m.gfsMonthly].some(n=>n>0))invalid('retention',get('RetentionGfsEmpty'));
+      if(m.format!=='copy'&&m.encrypt&&!m.demoPassword)invalid('archive',t('Выберите учебный пароль.','Choose the sample password.'),'encrypt');
+      if(m.retention==='gfs'&&![m.gfsDaily,m.gfsWeekly,m.gfsMonthly].some(n=>n>0))invalid('retention',get('RetentionGfsEmpty'),'gfsDaily');
       for(const [name,[min,max,page]] of Object.entries(limits)){
         if(name==='maxAge'&&m.retention!=='age' || name==='keepFull'&&m.retention!=='count' || name.startsWith('gfs')&&m.retention!=='gfs' ||
           name==='interval'&&m.schedule!=='interval' || name==='volumeCustom'&&(!m.split||m.volume!==-1) ||
           name==='forceEveryRuns'&&(!m.forceEvery||m.type==='full'||m.type==='mirror') || name==='mirrorDays'&&(m.type!=='mirror'||m.mirrorMode!=='safe'))continue;
         if(!Number.isInteger(m[name])||m[name]<min||m[name]>max)invalid(page,t('Введите целое число от ','Enter a whole number from ')+min+t(' до ',' to ')+max+'.',name);
       }
-      if(error){active=error.page;problem=error.txt;draw({focus:error.name?'[name="'+error.name+'"]':'.ce-pane h2'});return;}
+      if(error){active=error.page;problem=error.txt;problemField=error.name;draw({focus:error.name?'[name="'+error.name+'"]':'.ce-pane h2'});return;}
       m.name=displayName.trim()===originalName&&model.name ? model.name : displayName.trim();
       m.source=m.sources[0]||'';m.destination=m.destinations[0]||'';
       if(!['manual','interval'].includes(m.schedule)){m.times=times;m.time=times[0];}

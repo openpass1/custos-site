@@ -82,6 +82,11 @@
       // Re-rendering a dialog can detach the clicked element before this frame.
       // Let the step examine both the triggering event and the new UI state.
       let step = steps[index];
+      const earlier = step?.rewind?.();
+      if (earlier >= 1 && earlier <= index) {
+        index = earlier - 1;
+        step = steps[index];
+      }
       while (step && (happened.some(e => e.step === step && step.done(e.event)) || step.done())) {
         index++;
         step = steps[index];
@@ -116,8 +121,12 @@
       }
       recovering = lost;
       const mode = done ? 'complete' : waiting ? 'wait' : lost ? 'recover' : 'step';
+      // Recompute from the last input, even after a redraw or an inactive tab.
+      const deadline = mode==='step' && read(step.countdown);
+      const remaining = deadline ? Math.max(1,deadline-performance.now()) : 0;
+      const countdown = remaining > 0 ? Math.ceil(remaining/1000) : 0;
       const options = {
-        key: key + '/' + index + '/' + mode, mode, lesson, index:number, total:steps.length,
+        key: key + '/' + index + '/' + mode, mode, lesson, index:number, total:steps.length, countdown,
         title:done ? t('Урок пройден', 'Lesson complete') : read(step.title),
         text:done ? choice.dataset.result : read(step.text),
         hint:lost ? t('Похоже, сейчас открыт другой экран.', 'It looks like you are on a different screen.')
@@ -131,6 +140,7 @@
         ui?.show({...options,target:anchor});
       }
       if (waiting || lost) timer = setTimeout(requestUpdate, 450);
+      else if (countdown) timer = setTimeout(requestUpdate, Math.ceil(remaining - (countdown-1)*1000));
     }
     requestUpdate = () => {
       if (!scheduled) scheduled = requestAnimationFrame(sync);
@@ -143,7 +153,7 @@
       events.push({step,event});
       requestUpdate();
     };
-    for (const event of ['click','dblclick','input','change','submit','keydown','close','toggle']) {
+    for (const event of ['click','dblclick','input','compositionstart','compositionend','change','submit','keydown','close','toggle']) {
       document.addEventListener(event,listen,true);
     }
     const watcher = new MutationObserver(changes => {

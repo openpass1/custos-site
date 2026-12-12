@@ -66,6 +66,10 @@
             <p class="coach-text"></p>
             <p class="coach-hint"></p>
           </div>
+          <div class="coach-countdown" role="timer" hidden>
+            ${icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}
+            <span></span>
+          </div>
           <div class="coach-actions">
             <button type="button" data-coach-action="recover">${t('Вернуться к шагу','Return to step')}</button>
             <button type="button" data-coach-action="next"></button>
@@ -148,6 +152,23 @@
             side='';
           }
         }
+        // A timed step can move the highlight while the visitor still has
+        // a caret in the previous field. Leave room to see and edit that value.
+        const focus=document.activeElement;
+        if(focus!==target && focus?.matches('.ce-editor input[name=name], .ce-editor input[name=times]')){
+          const field=visibleRect(focus,v);
+          if(field.width>0 && field.height>0 && x<field.right && x+width>field.left &&
+             y<field.bottom && y+natural>field.top){
+            const under=field.bottom+gap, over=field.top-gap-natural;
+            const fitsAt=top=>top>=v.top+margin && top+natural<=v.bottom-margin &&
+              (x>=box.right || x+width<=box.left || top>=box.bottom+gap || top+natural<=box.top-gap);
+            if(fitsAt(under) || fitsAt(over)){
+              y=fitsAt(under)?under:over;
+              if(side==='right'||side==='left')arrow=clamp(cy-y,19,natural-19);
+              else side='';
+            }
+          }
+        }
       }else if(step.mode==='step' || step.mode==='wait'){
         y=v.bottom-margin-natural;
       }
@@ -208,6 +229,8 @@
       set('.coach-title',data.title);
       set('.coach-text',data.text);
       set('.coach-hint',data.hint);
+      get('.coach-countdown').hidden=!data.countdown;
+      if(data.countdown)set('.coach-countdown span',t('Следующий шаг через '+data.countdown+' с','Next step in '+data.countdown+' s'));
       set('[data-coach-action="next"]',data.nextLabel);
       if(host.dataset.mode!==data.mode)host.dataset.mode=data.mode;
       tip.style.setProperty('--coach-progress',Math.min(100,data.index/Math.max(1,data.total)*100)+'%');
