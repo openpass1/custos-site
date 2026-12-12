@@ -133,9 +133,9 @@
   }
   function initial() {
     const machines = [
-      {id:workstation,name:'OFFICE-PC',os:'Windows 11',connected:true,online:true,allowRemote:true},
-      {id:'design',name:'STUDIO-MAC',os:'macOS',online:true,allowRemote:true},
-      {id:'files',name:'FILES-01',os:'Linux',online:true,allowRemote:true}
+      {id:workstation,name:'OFFICE-PC',os:'Windows 11',agentVersion:'1.7.0',connected:true,online:true,allowRemote:true},
+      {id:'design',name:'STUDIO-MAC',os:'macOS',agentVersion:'1.7.0',online:true,allowRemote:true},
+      {id:'files',name:'FILES-01',os:'Linux',agentVersion:'1.7.0',online:true,allowRemote:true}
     ];
     const tasks = [
       {id:'office-docs',machineId:workstation,name:'Office documents',source:folders[0],destination:'\\\\NAS-01\\Backup\\Office',time:'23:00',duration:90,size:624},

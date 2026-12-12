@@ -3,17 +3,13 @@ import argparse
 import struct
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 from xml.etree import ElementTree
 
-from build import GUIDES, LANGS, OUT, ROUTES
+from build import GUIDES, LAB_ROUTES, LANGS, OUT, ROUTES
 from handbook import GROUPS
 
-# These deep links are handled by the two lab routers, without a DOM id.
-LAB_LINKS = {
-    'client/restore', 'client/tasks/office-docs', 'monitor/task/shares',
-    'monitor/task/office-docs', 'monitor/optimization/planner', 'monitor/machines/files/storage',
-}
+from workspace import LEGACY, lessons
 
 
 class PageLinks(HTMLParser):
@@ -21,6 +17,7 @@ class PageLinks(HTMLParser):
         super().__init__()
         self.refs = []
         self.ids = set()
+        self.lessons = set()
         self.headings = 0
         self.lang = ""
         self.title = False
@@ -29,6 +26,10 @@ class PageLinks(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        if 'data-lesson' in values:
+            key = values['data-lesson']
+            assert key not in self.lessons and values.get('data-start') and values.get('data-result'), key
+            self.lessons.add(key)
         if tag == 'html':
             self.lang = values.get('lang')
         if tag == 'title':
@@ -67,11 +68,15 @@ def check(root=OUT):
     assert parsed.keys() == expected_pages, sorted(set(parsed) ^ expected_pages)
     sitemap = root / 'sitemap.xml'
     canonical_urls = set()
+    lesson_keys = set(lessons(lambda ru,en: ru))
+    assert set(LEGACY.values()) <= lesson_keys
     for lang in LANGS:
         for route in ROUTES:
             page = root / lang / route / 'index.html'
             p = parsed[page.resolve()]
             assert p.headings == 1 and p.lang == lang, page
+            if route in LAB_ROUTES:
+                assert p.lessons == lesson_keys, page
             if sitemap.exists():
                 suffix = '/' + page.parent.relative_to(root).as_posix() + '/'
                 assert p.canonical.endswith(suffix), page
@@ -92,16 +97,16 @@ def check(root=OUT):
                 target = target / 'index.html'
             assert target.is_relative_to(root) and target.is_file(), (page,ref)
             if u.fragment and target in parsed:
-                fragment = unquote(u.fragment)
-                app = fragment.partition('/')[0]
-                lab_route = (fragment in LAB_LINKS and target.parent.name == app
-                             and target.parent.parent in {root / lang for lang in LANGS})
-                assert fragment in parsed[target].ids or lab_route, (page,ref)
+                assert unquote(u.fragment) in parsed[target].ids, (page,ref)
+            query = parse_qs(u.query,keep_blank_values=True)
+            if 'lesson' in query:
+                assert target in parsed and len(query['lesson']) == 1, (page,ref)
+                assert query['lesson'][0] in parsed[target].lessons, (page,ref)
     if sitemap.exists():
         urls=ElementTree.parse(sitemap).findall('{*}url')
         assert len(urls)==len(ROUTES)*len(LANGS)
         assert {url.findtext('{*}loc') for url in urls} == canonical_urls
-    print(f'{len(parsed)} pages checked in {len(LANGS)} languages, {len(GUIDES)} guides per language.')
+    print(f'{len(parsed)} pages checked in {len(LANGS)} languages, {len(GUIDES)} guides and {len(lesson_keys)} lessons per language.')
 
 
 if __name__ == '__main__':

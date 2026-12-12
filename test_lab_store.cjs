@@ -4,7 +4,7 @@ const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { runInNewContext } = require('node:vm');
 
-const source = ['lab-store.js','practice-store.js'].map(file=>readFileSync(join(__dirname,'assets',file),'utf8')).join('\n');
+const source = ['assets/lab-store.js','tools/previous-demo-fixture.js'].map(file=>readFileSync(join(__dirname,file),'utf8')).join('\n');
 
 function createTab({lang = 'en', page = 'demo/', project = '/project', contents = new Map(), storageBlocked = false, practice = false, globals = {}, isolated = false} = {}) {
   const localStorage = {
@@ -235,7 +235,7 @@ test('client task card and editor preview use the same local schedule slots', ()
   assert.equal(describeSchedule({schedule:'manual'},'en',friday).upcoming.length,0);
 });
 
-test('home, exercises and lab use one project-local fleet and keep the original browser key', () => {
+test('the previous demo and free exploration keep the same project-local browser key', () => {
   const contents = new Map();
   const home = createTab({contents,lang:'ru',page:'',practice:true});
   assert.ok(contents.has('custos-demo:v1:/project'));

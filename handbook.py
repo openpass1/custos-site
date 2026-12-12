@@ -26,13 +26,16 @@ FIGURES = {
         "Choose a backup date, a restore destination and what to do with existing files.",
     ),
 }
-EXERCISES = {
-    ("restore-files", "destination"): ("client/practice", "Вернуть прошлую версию заметок", "Restore an earlier version of the notes"),
-    ("storage-destinations", "choose"): ("try/storage", "Сделать копию в двух местах", "Back up to two places"),
-    ("monitor-optimization", "arrange"): ("monitor/practice", "Распределить задания на одном NAS", "Space out backups to one NAS"),
-    ("monitor-operations", "missed"): ("try/missed", "Проверить пропущенный запуск", "Review a missed backup"),
-    ("monitor-operations", "volume"): ("try/volume", "Сравнить содержимое копий", "Compare backup contents"),
-    ("monitor-operations", "space"): ("try/space", "Оценить свободное место", "Estimate how long storage will last"),
+LESSON_LINKS = {
+    ("windows-install", "first-check"): ("backup", "Создать первое задание", "Create your first task"),
+    ("connect-machines", "desktop"): ("connect", "Подключить OFFICE-PC к Monitor", "Connect OFFICE-PC to Monitor"),
+    ("monitor-updates", "deploy"): ("updates", "Обновить клиент OFFICE-PC", "Update the OFFICE-PC client"),
+    ("restore-files", "destination"): ("restore", "Вернуть прошлую версию заметок", "Restore an earlier version of the notes"),
+    ("storage-destinations", "choose"): ("storage", "Сделать копию в двух местах", "Back up to two places"),
+    ("monitor-optimization", "arrange"): ("planner", "Распределить задания на одном NAS", "Space out backups to one NAS"),
+    ("monitor-operations", "missed"): ("missed", "Проверить пропущенный запуск", "Review a missed backup"),
+    ("monitor-operations", "volume"): ("volume", "Сравнить объёмы копий", "Compare backup sizes"),
+    ("monitor-operations", "space"): ("space", "Оценить свободное место", "Estimate how long storage will last"),
 }
 SEE_ALSO = {
     ("windows-install", "first-check"): ("move-tasks", "Перенести задания с прежнего компьютера", "Bring tasks over from the old computer"),
@@ -219,11 +222,11 @@ def render_article(page, guide, guides):
             url = escape(page.link("downloads")) + "#" + variant
             installer = f'<p><a class="hb-package" href="{url}">{page.icon("download")}{t(ru, en)}</a></p>'
         practice = ""
-        if lesson := EXERCISES.get(key):
-            route, ru, en = lesson
+        if lesson := LESSON_LINKS.get(key):
+            course, ru, en = lesson
             practice = (
-                f'<div class="hb-exercise"><a href="{escape(page.link(route))}">{page.icon("circle-play")}'
-                f'<span><small>{t("Попробовать в браузере", "Try in your browser")}</small>'
+                f'<div class="hb-exercise"><a href="{escape(page.link("try"))}?lesson={course}">{page.icon("circle-play")}'
+                f'<span><small>{t("Интерактивное обучение", "Interactive training")}</small>'
                 f'<strong>{t(ru, en)}</strong></span>{page.icon("chevron-right")}</a></div>'
             )
         related = ""

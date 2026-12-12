@@ -14,7 +14,6 @@ const folder = path.join(assets, 'social');
 const read = file => fs.readFileSync(path.join(assets, file));
 const icon = name => read(`icons/${name}.svg`).toString();
 const logo = read('custos.svg').toString();
-const valley = read('valley.svg').toString('base64');
 const font = name => read(`fonts/inter-${name}.woff2`).toString('base64');
 
 const styles = `
@@ -30,20 +29,15 @@ body {
   background:linear-gradient(90deg,#f9fbff 5%,#f0f6ff 49%,#dceaff) left top/100% 1px repeat-y;
   overflow:hidden;
 }
-body:not(.home)::before, body:not(.home)::after {
+body::before, body::after {
   content:""; position:absolute; border:2px solid #fff9; border-radius:50%;
   left:900px; top:315px; transform:translate(-50%,-50%); width:641px; height:641px;
 }
-body:not(.home)::after { width:812px; height:812px; border-color:#fff8 }
-.home::before {
-  position:absolute; content:""; inset:auto 0 0; height:381px;
-  background:url(data:image/svg+xml;base64,${valley}) center bottom/100% 100% no-repeat;
-}
-.home main { padding-bottom:68px }
+body::after { width:812px; height:812px; border-color:#fff8 }
 main { position:absolute; inset:0; z-index:1; display:flex; align-items:center; justify-content:space-between; padding:0 66px 0 74px }
 svg { flex:none; width:31px; height:31px; stroke-width:2 }
 section { width:546px }
-header, h2, footer, .row, .label, .result, .legend, .legend span, .mark { display:flex; align-items:center }
+header, h2, footer, .row, .label, .result, .mark { display:flex; align-items:center }
 header { gap:12px; font-size:37px; font-weight:785; line-height:1; letter-spacing:-.052em }
 header svg { width:53px; height:53px; margin-left:-5px }
 h1 { margin:47px 0 35px -4px; font-size:78px; line-height:1.04; letter-spacing:-.051em; font-weight:690 }
@@ -66,17 +60,45 @@ h2 svg { color:var(--blue); width:34px; height:34px }
 .row > svg.lucide-circle-check { color:var(--green) }
 .result { border-top:1px solid var(--line); padding-top:21px; gap:10px; font-size:22px; color:var(--green); font-weight:620 }
 .result svg { width:26px; height:26px }
-.week { display:grid; grid-template-columns:repeat(8,1fr); gap:8px; align-items:center; justify-items:center; margin-bottom:25px }
-.week b { font-size:18px; font-weight:560; color:var(--muted); margin:0 0 4px }
-.week > svg { color:var(--muted); width:27px; height:27px }
-.week i { display:grid; place-items:center; width:41px; height:41px; border-radius:11px; background:var(--mint); color:#138265 }
-.week i svg { width:24px; height:24px; stroke-width:2.8 }
-.week i.pending { color:var(--amber); background:var(--honey) }
-.week i.pending svg { stroke-width:2.3 }
-.legend { padding-top:20px; border-top:1px solid var(--line); gap:27px; font-size:21px; font-weight:570 }
-.legend span { gap:9px; color:var(--green) }
-.legend span+span { color:var(--amber) }
-.legend svg { width:23px; height:23px }
+.home main { padding-inline:64px 56px }
+.home section { width:515px }
+.flow {
+  position:relative; width:530px; height:450px; padding:0;
+  background:none; box-shadow:none; border:none;
+}
+.flow h2 {
+  position:absolute; top:3px; justify-content:center;
+  font-size:21px; font-weight:610; color:var(--muted); letter-spacing:-.02em;
+}
+.source { left:0; width:170px }
+.target { right:0; width:211px }
+.point {
+  position:absolute; display:flex; align-items:center; gap:12px;
+  height:64px; padding:0 15px; border:1px solid #dfe9fb; border-radius:18px;
+  color:var(--ink); background:white; font-size:22px; font-weight:590;
+  box-shadow:0 6px 15px #2c60af10,0 2px 6px #2c60af08;
+}
+.point svg { color:var(--blue); width:29px; height:29px }
+.point.selected { border:2px solid #5b8bff; padding:0 14px }
+.point.selected svg:last-child { margin-left:auto; color:var(--green); width:25px; height:25px }
+.wires { position:absolute; inset:0; width:100%; height:100%; color:#91b0de; stroke-width:3 }
+.wires .active { color:#3870e1 }
+.junction {
+  position:absolute; left:206px; top:208px; width:74px; height:74px;
+  display:grid; place-items:center; background:white; border-radius:24px;
+  box-shadow:0 6px 15px #214fb329,0 0 0 6px #4e88ee12;
+}
+.junction svg { width:53px; height:53px }
+.try .tutorial {
+  display:flex; align-items:center; justify-content:center; gap:12px;
+  background:var(--blue); color:white; border-radius:14px; padding:15px;
+  font-size:22px; font-weight:600; margin-top:5px;
+}
+.try .tutorial svg { width:27px; height:27px }
+.monitor .row strong { padding:7px 12px; border-radius:11px; font-size:19px; font-weight:580 }
+.monitor .row.ok strong { background:var(--mint) }
+.monitor .row.warn strong { background:var(--honey) }
+.monitor .row.active strong { color:var(--blue); background:var(--soft) }
 .note { border-radius:16px; background:#f1f6ff; padding:22px 24px; margin-bottom:22px }
 .note strong { font-size:25px; letter-spacing:-.025em; font-weight:650 }
 .note p { margin:14px 0 0; font-size:22px; line-height:1.4; font-weight:480 }
@@ -118,18 +140,49 @@ const tag = text => `<strong>${text}</strong>`;
 const bar = (label, amount, width) => `
   <div class="label">${label}<b>${amount}</b></div><div class="bar"><i style="width:${width}%"></i></div>`;
 
-function week(t, machines = false) {
-  const days = t('Пн Вт Ср Чт Пт Сб Вс', 'Mo Tu We Th Fr Sa Su').split(' ');
-  const items = machines ? ['laptop', 'monitor', 'server'] : ['cloud', 'hard-drive', 'server'];
-  const matrix = items.flatMap((name, i) => [
-    icon(name),
-    ...days.map((_, day) => (day === 5 && i === 2)
-      ? `<i class="pending">${icon('clock')}</i>` : `<i>${icon('check')}</i>`)
-  ]);
-  return panel('calendar-days', t('Копии за неделю', 'Backups this week'), `
-    <div class="week"><b></b>${days.map(day => `<b>${day}</b>`).join('')}${matrix.join('')}</div>
-    <div class="legend"><span>${icon('circle-check')}${t('20 копий', '20 backups')}</span>
-    <span>${icon('clock')}${t('1 пропуск', '1 missed')}</span></div>`);
+function backupFlow(t) {
+  const sources = [
+    ['folders', t('Папки', 'Folders')],
+    ['database', t('Базы', 'Database')],
+    ['server', t('Сервер', 'Server')]
+  ];
+  const targets = [
+    ['hard-drive', t('Диск / USB', 'Drive / USB')],
+    ['network', 'NAS', true],
+    ['server', 'SFTP / FTP'],
+    ['boxes', 'S3'],
+    ['cloud', t('Облако', 'Cloud'), true]
+  ];
+  const node = (side, y, [symbol, label, active]) =>
+    `<div class="point ${side}${active ? ' selected' : ''}" style="top:${y - 32}px">
+      ${icon(symbol)}${label}${active ? icon('circle-check') : ''}
+    </div>`;
+  // Use the same centre lines for the ports and their connectors.
+  const sourceY = i => 115 + i * 130;
+  const targetY = i => 81 + i * 82;
+  function branch(x1, y1, x2, y2) {
+    if (y1 === y2) return `M${x1} ${y1} H${x2}`;
+    const r = 9, offset = Math.sign(y2 - y1) * r;
+    const mid = Math.floor((x1 + x2) / 2);
+    return `M${x1} ${y1} H${mid - r} q${r} 0 ${r} ${offset}
+      V${y2 - offset} q0 ${offset} ${r} ${offset} H${x2}`;
+  }
+  const paths = targets.map(([, , active], i) => {
+    const y = targetY(i);
+    return `<path class="${active ? 'active' : ''}" d="${branch(280, 245, 314, y)} M308 ${y - 5} l6 5 -6 5"/>`;
+  });
+  return `<aside class="flow">
+    <h2 class="source">${t('Источники', 'Sources')}</h2>
+    <h2 class="target">${t('Хранилища', 'Storage')}</h2>
+    <svg class="wires" viewBox="0 0 530 450" fill="none" stroke="currentColor"
+        stroke-linecap="round" stroke-linejoin="round">
+      ${sources.map((_, i) => `<path class="active" d="${branch(170, sourceY(i), 206, 245)}"/>`).join('')}
+      ${paths.join('')}
+    </svg>
+    ${sources.map((item, i) => node('source', sourceY(i), item)).join('')}
+    <div class="junction">${logo}</div>
+    ${targets.map((item, i) => node('target', targetY(i), item)).join('')}
+  </aside>`;
 }
 
 function schedule(t) {
@@ -156,20 +209,17 @@ function cards(t) {
   const nas = ['server', 'NAS-01'];
   const daily = t('Ежедневно', 'Daily');
   const systems = 'Windows  ·  macOS  ·  Linux';
-  const actions = [
-    ['history', t('Восстановить файл', 'Restore a file')],
-    ['clock', t('Проверить запуск', 'Check a run')],
-    ['calendar-days', t('Подобрать время', 'Schedule a task')]
-  ];
   return {
     home: [
-      t('Резервные копии|там, где удобно', 'Backups where|you want them'), systems, week(t)
+      t('Резервные копии|там, где удобно', 'Backups where|you want them'), systems, backupFlow(t)
     ],
     try: [
-      t('Демо|в браузере', 'Try it in|your browser'),
+      t('Демо клиента|в браузере', 'Try the client|in your browser'),
       t('На учебных данных, без установки', 'Sample data, no installation'),
-      panel('circle-play', t('Сценарии', 'Scenarios'),
-        actions.map(([symbol, name]) => row(symbol, name)).join(''))
+      panel('laptop', t('Клиент Windows', 'Windows client'),
+        row('folder-open', docs, tag('NAS-01')) +
+        row('clock', daily, tag('23:00')) +
+        `<div class="tutorial">${icon('book-open')}${t('Интерактивное обучение', 'Interactive training')}</div>`)
     ],
     restore: [
       t('Как вернуть|прежнюю|версию файла', 'Restore an|earlier version|of a file'),
@@ -198,20 +248,20 @@ function cards(t) {
       destinations(t, nas, drive)
     ],
     space: [
-      t('На сколько дней|хватит места?', 'How long will|storage last?'),
-      t('Прогноз для общего хранилища', 'Estimate space on a shared drive'),
-      panel('hard-drive', 'NAS-01',
-        bar(t('Свободно сегодня', 'Free today'), t('825 ГБ', '825 GB'), 100) +
-        bar(t('Через две недели', 'In two weeks'), t('615 ГБ', '615 GB'), 615 / 825 * 100) +
-        result(t('Прирост 15 ГБ в сутки', 'Growing by 15 GB per day'), 'chart-no-axes-column'))
+      t('Свободное|место на диске', 'Free space|on your drive'),
+      t('Хранилища в CUSTOS Monitor', 'Storage in CUSTOS Monitor'),
+      panel('hard-drive', 'OFFICE-PC',
+        row('hard-drive', t('Диск D', 'Drive D'),tag(t('80 ГБ', '80 GB'))) +
+        row('server', 'NAS-01',tag(t('825 ГБ', '825 GB'))) +
+        result(t('Просмотр копий', 'Explore backups'), 'folder-clock'))
     ],
     volume: [
-      t('Что вошло|в копию?', 'What made it|into the backup?'),
-      t('Проверка фильтра файлов', 'Check a file filter'),
-      panel('files', t('Число файлов', 'File count'),
-        bar(t('Все файлы', 'All files'), 4, 100) +
-        bar(t('Только TXT', 'TXT only'), 1, 25) +
-        result('Notes.txt', 'file-text'))
+      t('Объём копий|за сутки', 'Backup volume|in 24 hours'),
+      t('Сравнение запусков в Monitor', 'Compare runs in Monitor'),
+      panel('laptop', 'STUDIO-MAC',
+        bar(t('Чертежи', 'Design drawings'), t('890 МБ', '890 MB'), 100) +
+        bar(t('Готовые материалы', 'Deliverables'),t('225 МБ', '225 MB'),225 / 890 * 100) +
+        result(t('К отчёту о запуске', 'View run report'), 'chart-no-axes-column'))
     ],
     client: [
       t('Клиент|для Windows', 'Windows|client'),
@@ -223,7 +273,11 @@ function cards(t) {
     ],
     monitor: [
       t('Панель|Monitor', 'Monitor|dashboard'),
-      t('Задания и отчёты в одном месте', 'Tasks and reports in one place'), week(t, true)
+      t('Задания и отчёты в одном месте', 'Tasks and reports in one place'),
+      panel('monitor-check', t('Резервные копии', 'Backups'),
+        row('laptop', 'OFFICE-PC', tag(t('Готово', 'Complete')), 'ok') +
+        row('monitor', 'STUDIO-MAC', tag(t('Копирование', 'Running')), 'active') +
+        row('server', 'FILES-01', tag(t('Пропуск', 'Missed')), 'warn'))
     ],
     guides: [
       t('Руководства|по CUSTOS', 'CUSTOS|guides'),

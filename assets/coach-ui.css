@@ -1,0 +1,127 @@
+/* A transparent top-layer surface. Only the small instruction card takes input. */
+[data-coach-ui] {
+  --coach-bg:#fff;
+  --coach-ink:#122244;
+  --coach-text:#354865;
+  --coach-line:#dce5f4;
+  --coach-muted:#556986;
+  --coach-wash:#edf3ff;
+  --coach-accent:#1c53cf;
+  --coach-ring:#2464fc;
+  position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none;
+  z-index:2147483646; margin:0; padding:0; border:0; overflow:visible;
+  background:transparent; color:var(--coach-ink); pointer-events:none; text-align:left;
+  font:400 14px/1.45 Inter,"Segoe UI",sans-serif; letter-spacing:normal;
+}
+[data-coach-ui]::backdrop { background:transparent; pointer-events:none; }
+:root[data-theme=dark] [data-coach-ui] {
+  --coach-bg:#17263e;
+  --coach-ink:#f3f7ff;
+  --coach-text:#dbe5f6;
+  --coach-line:#364c6e;
+  --coach-muted:#b2c5e1;
+  --coach-wash:#243b60;
+  --coach-accent:#a3c4ff;
+  --coach-ring:#619aff;
+}
+[data-coach-ui] *, [data-coach-ui] *::before, [data-coach-ui] *::after { box-sizing:border-box; }
+[data-coach-ui] [hidden] { display:none!important; }
+/* A wrapped inline link otherwise includes adjacent text in its bounding box. */
+.cm-app :is(.dash-heat, td, details[data-monitor-run]) a[data-coach-target] {
+  display:inline-block; max-width:100%;
+}
+/* The next target can be below the section the learner just expanded. */
+[data-training] .cm-app details:not(.dropdown)::details-content { transition:none; }
+[data-coach-ui] .coach-ring {
+  position:absolute; border:3px solid var(--coach-ring); border-radius:11px;
+  box-shadow:0 0 0 2px #fffffff0, inset 0 0 0 1px #fff, 0 0 0 7px #286dff26;
+}
+[data-coach-ui] .coach-tip {
+  position:absolute; width:368px; visibility:hidden;
+  filter:drop-shadow(0 10px 24px #0e234630) drop-shadow(0 2px 3px #0e234612);
+}
+[data-coach-ui] .coach-tip:not([data-side=""])::before {
+  content:""; position:absolute; z-index:2; width:13px; height:13px;
+  background:var(--coach-bg); border:solid var(--coach-line); border-width:1px 0 0 1px;
+}
+[data-coach-ui] [data-side=right]::before { top:var(--coach-arrow); left:1px; transform:translate(-50%,-50%) rotate(-45deg); }
+[data-coach-ui] [data-side=left]::before { top:var(--coach-arrow); right:1px; transform:translate(50%,-50%) rotate(135deg); }
+[data-coach-ui] [data-side=above]::before { left:var(--coach-arrow); bottom:1px; transform:translate(-50%,50%) rotate(-135deg); }
+[data-coach-ui] [data-side=below]::before { left:var(--coach-arrow); top:1px; transform:translate(-50%,-50%) rotate(45deg); }
+[data-coach-ui] .coach-card {
+  position:relative; border:1px solid var(--coach-line); border-radius:16px;
+  background:var(--coach-bg); color:var(--coach-ink); pointer-events:auto;
+  padding:0 15px 14px; margin:0; overflow:auto; overscroll-behavior:contain;
+  max-height:calc(100dvh - 24px); scrollbar-width:thin; overflow-wrap:anywhere;
+}
+[data-coach-ui] .coach-head {
+  position:sticky; top:0; z-index:1; display:flex; align-items:center;
+  padding:7px 7px 9px 15px; margin:0 -15px;
+  background:linear-gradient(to right,var(--coach-accent) var(--coach-progress),var(--coach-line) 0) bottom / 100% 3px no-repeat var(--coach-bg);
+}
+[data-coach-ui] .coach-count {
+  flex:none; padding:3px 8px; border-radius:7px; color:var(--coach-accent); background:var(--coach-wash);
+  font-weight:690; font-size:12px; font-variant-numeric:tabular-nums;
+}
+[data-coach-ui] .coach-lesson {
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  margin-right:4px; font-size:12px; font-weight:600; text-align:left; color:var(--coach-muted); overflow-wrap:normal;
+}
+[data-coach-ui] .coach-card button[data-coach-action] {
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:34px; min-width:34px; width:auto; height:auto; flex:none;
+  font:600 13px/1.3 Inter,"Segoe UI",sans-serif; letter-spacing:0; white-space:normal;
+  padding:0; margin:0; cursor:pointer; color:var(--coach-muted);
+  background:none; box-shadow:none; border:none; border-radius:9px;
+}
+[data-coach-ui] .coach-card button[data-coach-action]::before,
+[data-coach-ui] .coach-card button[data-coach-action]::after { content:none; }
+[data-coach-ui] .coach-card button[data-coach-action]:hover { color:var(--coach-accent); background:var(--coach-wash); }
+[data-coach-ui] .coach-card button[data-coach-action]:focus-visible,
+[data-coach-ui] .coach-card:focus-visible { outline:3px solid var(--coach-accent); outline-offset:-3px; }
+[data-coach-ui] .coach-content { padding-top:11px; }
+[data-coach-ui] .coach-title { display:block; font-size:16px; font-weight:685; line-height:1.28; letter-spacing:-.02em; }
+[data-coach-ui] .coach-content p { margin:5px 0 0; font:inherit; color:var(--coach-text); }
+[data-coach-ui] .coach-content .coach-hint { font-size:13px; color:var(--coach-muted); }
+[data-coach-ui] .coach-content p:empty { display:none; }
+[data-coach-ui] .coach-actions { display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-top:12px; }
+[data-coach-ui] .coach-actions button[data-coach-action] { max-width:100%; padding:8px 10px; min-height:38px; color:var(--coach-accent); }
+[data-coach-ui][data-mode=complete] .coach-actions button[data-coach-action] { flex:1 1 0; }
+[data-coach-ui][data-mode=complete] .coach-actions button[data-coach-action="next"] { flex-basis:100%; }
+[data-coach-ui][data-mode=complete] .coach-actions button[data-coach-action="next"]::after {
+  content:""; flex:none; width:7px; height:7px; margin-left:9px;
+  border:solid currentColor; border-width:2px 2px 0 0; transform:rotate(45deg);
+}
+[data-coach-ui] .coach-actions button[data-coach-action]:first-child:not([hidden]),
+[data-coach-ui] .coach-actions button[data-coach-action="next"],
+[data-coach-ui] .coach-actions button[data-coach-action="next"][hidden] + button[data-coach-action="choose"] {
+  background:#1c53cf; color:#fff; padding-inline:14px; outline-offset:2px;
+}
+[data-coach-ui] .coach-actions button[data-coach-action]:hover { filter:brightness(.93); }
+[data-coach-ui][data-mode=complete] .coach-count { background:#d8f6ea; color:#096248; }
+[data-coach-ui][data-mode=wait] .coach-title::before {
+  content:""; display:inline-block; width:14px; height:14px; margin-right:8px;
+  border:2px solid var(--coach-line); border-top-color:var(--coach-accent); border-radius:50%;
+}
+@media (prefers-reduced-motion:no-preference) {
+  [data-coach-ui][data-mode=wait] .coach-title::before { animation:coach-busy .85s linear infinite; }
+  @keyframes coach-busy { to { transform:rotate(1turn); } }
+}
+@media (max-width:540px), (pointer:coarse) {
+  [data-coach-ui] .coach-card button[data-coach-action] { min-width:38px; min-height:38px; }
+  [data-coach-ui] .coach-head { padding-block:4px 7px; }
+  [data-coach-ui] .coach-card { padding-bottom:12px; }
+}
+[data-coach-ui] .coach-head .coach-fold[data-coach-action] {
+  flex:1; min-width:0; justify-content:flex-start; margin:0 2px 0 4px; padding:0 4px;
+}
+[data-coach-ui] .coach-fold svg { width:14px; height:14px; flex:none; }
+[data-coach-ui].coach-folded .coach-fold svg { transform:rotate(180deg); }
+[data-coach-ui].coach-folded .coach-card { padding-bottom:0; }
+[data-coach-ui].coach-folded .coach-content,
+[data-coach-ui].coach-folded .coach-actions { display:none; }
+@media (max-width:350px) {
+  [data-coach-ui] .coach-lesson { font-size:11px; }
+  [data-coach-ui] .coach-head .coach-fold[data-coach-action] { padding-inline:0; }
+  [data-coach-ui] .coach-count { padding-inline:5px; }
+}

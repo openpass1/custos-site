@@ -1,7 +1,7 @@
 {
   "usb-nas": {
     "icon": "hard-drive",
-    "demo": "client/practice",
+    "lesson": "restore",
     "guides": ["windows-smb-nas#share", "restore-files"],
     "related": "cloud-backup",
     "ru": {
@@ -31,7 +31,7 @@
   },
   "cloud-backup": {
     "icon": "cloud",
-    "demo": "try/storage",
+    "lesson": "storage",
     "guides": ["cloud-drives#desktop", "compression-verification#password", "cloud-drives#restore"],
     "related": "usb-nas",
     "ru": {
@@ -61,7 +61,7 @@
   },
   "cobian-backup": {
     "icon": "folder-output",
-    "demo": "client",
+    "lesson": "backup",
     "guides": ["windows-install", "backup-schedule", "restore-files"],
     "related": "usb-nas",
     "ru": {
@@ -74,7 +74,7 @@
         ["Переключите расписание", "Убедитесь, что задание в Cobian завершилось. Отключите его там, затем включите соответствующее задание в CUSTOS и запустите вручную. Сверьте в журнале путь назначения и число файлов."]
       ],
       "check": "Восстановите первую копию CUSTOS в отдельную пустую папку и откройте несколько файлов. Дождитесь ближайшего запуска по расписанию и проверьте его итог, прежде чем переносить остальные задания.",
-      "practice": "Откройте задание в демоверсии клиента и найдите источники, назначения и расписание."
+      "practice": "Создайте задание в клиенте и проверьте его источники, назначения и расписание."
     },
     "en": {
       "title": "Import tasks from Cobian Backup 11",
@@ -86,12 +86,12 @@
         ["Switch schedules", "Wait for any active run in Cobian to finish. Disable that task in Cobian, then enable it in CUSTOS and start a manual run. Check the destination path and file count in the log."]
       ],
       "check": "Restore the first CUSTOS backup to a separate empty folder and open several files. Wait for the next scheduled run and verify the result before moving the rest of your tasks.",
-      "practice": "Open a sample task in the client demo and find its sources, destinations and schedule."
+      "practice": "Create a task in the client and check its sources, destinations and schedule."
     }
   },
   "telegram-alerts": {
     "icon": "bell",
-    "demo": "try/missed",
+    "lesson": "missed",
     "guides": ["monitor-operations#notifications", "connect-machines#approve"],
     "related": "self-hosted-monitor",
     "ru": {
@@ -121,7 +121,7 @@
   },
   "self-hosted-monitor": {
     "icon": "network",
-    "demo": "monitor/practice",
+    "lesson": "connect",
     "guides": ["monitor-windows", "monitor-linux", "connect-machines", "monitor-optimization#arrange"],
     "related": "telegram-alerts",
     "ru": {
@@ -134,7 +134,7 @@
         ["Подтвердите машины", "В разделе **Машины** сверьте отпечатки ключей с теми, которые показывают агенты. Подтвердите каждую машину. Для Linux-сервера без графической оболочки создайте задание в Monitor. На рабочих станциях его можно создать и локально."]
       ],
       "check": "Запустите небольшое задание на каждой машине. В разделе **Запуски** сверьте имя машины, время и результат. Если несколько машин пишут на один NAS, откройте **Оптимизация → Календарь нагрузки** и проверьте пересечения.",
-      "practice": "Подберите время для трёх компьютеров, которые пишут копии на один NAS."
+      "practice": "Подключите OFFICE-PC к Monitor и проследите за запуском из панели."
     },
     "en": {
       "title": "One dashboard for Windows, macOS and Linux",
@@ -146,12 +146,12 @@
         ["Approve each machine", "Under **Machines**, compare the key fingerprints with those shown by the agents. Approve each machine. Create the headless server’s task in Monitor. On desktop computers, you can also create tasks locally."]
       ],
       "check": "Run a small backup on each machine. Under **Runs**, check the machine name, time and result. If several machines share one NAS, open the load calendar under **Optimization** to check for overlapping runs.",
-      "practice": "Schedule backups for three computers sharing the same NAS."
+      "practice": "Connect OFFICE-PC to Monitor and follow a backup started from the dashboard."
     }
   },
   "database-dumps": {
     "icon": "database",
-    "demo": "try/volume",
+    "lesson": "volume",
     "guides": ["database-backups", "linux-ssh-source", "restore-files#destination"],
     "related": "self-hosted-monitor",
     "ru": {
@@ -164,7 +164,7 @@
         ["Извлеките файлы", "Восстановите успешную копию в отдельную пустую папку. Откройте каталог `db`. В нём будут файлы `.sql` и инструкция `README.txt`. Загрузку SQL в СУБД вы выполняете отдельно."]
       ],
       "check": "Подготовьте отдельный тестовый сервер с той же СУБД. Сверьте адрес подключения и выполните команды из `db\\README.txt` в `cmd`. Проверьте знакомую запись в восстановленной таблице и выполните обычный запрос под тестовой учётной записью.",
-      "practice": "Измените фильтр папки и посмотрите, как Monitor замечает сокращение числа файлов."
+      "practice": "Сравните объём данных в двух запусках одного задания в Monitor."
     },
     "en": {
       "title": "Back up MySQL, MariaDB and PostgreSQL",
@@ -176,7 +176,7 @@
         ["Extract the files", "Restore a successful backup to a separate empty folder. Open the `db` directory to find the `.sql` files and instructions in `README.txt`. Loading the SQL into the database server is a separate step."]
       ],
       "check": "Set up an isolated test server with the same database engine. Check its address and run the commands from `db\\README.txt` in `cmd`. Look up a known record in the restored table and run a typical query using a test account.",
-      "practice": "Change a folder’s file filter and see how Monitor detects a drop in the file count."
+      "practice": "Compare the data sizes of two runs of the same task in Monitor."
     }
   }
 }

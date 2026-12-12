@@ -21,53 +21,48 @@ async function check(browser, lang, width) {
   const errors = [];
   page.on('pageerror', err => errors.push(err.message));
   page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
-  page.setDefaultTimeout(7000);
+  page.setDefaultTimeout(12500);
+  page.on('pageerror', err => console.error(page.url(),err.message));
   const el = selector => page.locator(selector);
   const go = path => page.goto(root + lang + '/' + path);
 
+  // The home page describes a backup plan without opening the demo store.
   await go('');
-  assert.equal(await el('#week-grid button').count(), 21);
-  await el('#week-grid .done').first().click();
-  assert.match(await el('#week-open').getAttribute('href'), /#monitor\/runs\/.+/);
-  await el('#week-back').click();
-  await el('#week-run').click();
-  const report = el('#week-open');
-  await report.waitFor();
-  const event = new URL(await report.getAttribute('href')).hash;
-  assert.match(event, /^#monitor\/runs\/.+/);
-  await report.click();
+  assert.equal(await el('#backup-map input[name="source"]').count(), 4);
+  assert.equal(await el('#backup-map input[name="destination"]').count(), 5);
+  assert.match(await el('#carbonio-title').textContent(), /Carbonio CE/);
+  const option = key => el('#backup-map [value="'+key+'"]');
+  await option('db').check();
+  await option('cloud').uncheck();
+  await option('disk').uncheck();
+  assert.ok(await el('#map-open').isDisabled());
+  await option('server').check();
+  await option('s3').check();
+  await el('#map-open').click();
+  assert.equal(await el('#map-guide li[data-plan]:visible').count(), 3);
+  assert.ok(await el('#map-guide li[data-plan=db]').isVisible());
+  await el('#map-protocol').selectOption('webdav');
+  await page.reload();
+  for (const key of ['db','s3','server']) assert.ok(await option(key).isChecked());
+  await el('#map-open').click();
+  assert.equal(await el('#map-protocol').inputValue(), 'webdav');
+  await el('#map-install').click();
+  assert.ok(await el('[name=storage][value=webdav]').isChecked());
+  assert.ok(await el('[name=storage][value=s3]').isChecked());
+  await go('');
+  await el('.cover-actions .button').click();
+  await el('#workspace .cw-list').waitFor();
+  assert.equal(await el('[data-lesson]').count(), 9);
+  await el('#lab-tutorial').click();
+  await el('#lab-lessons [data-lesson=backup]').click();
+  await el('[data-coach-target][data-act=new]').waitFor();
+  await el('[data-coach-action=exit]:visible').click();
+  await el('#workspace:not([data-training]) .cw-list').waitFor();
+  await el('[data-lab-app=monitor]').click();
   await el('.cm-app').waitFor();
-  assert.equal(new URL(page.url()).hash, event);
+  assert.equal(await el('[data-coach-ui]').count(), 0);
 
-  // The chosen file is synthesized by the demo and should be the only download.
-  await go('');
-  assert.equal(await el('#week-run').isVisible(), false);
-  await el('[data-live=file]').click();
-  const sample = await el('#note-text').textContent();
-  assert.match(sample, /липы|lindens/);
-  const download = page.waitForEvent('download');
-  await el('#note-restore').click();
-  await el('#note-save').click();
-  const file = await download;
-  assert.equal(file.suggestedFilename(), 'Notes.txt');
-  assert.equal(fs.readFileSync(await file.path(), 'utf8').trim(), sample);
-  await el('#file-view a').click();
-  await el('#versions button').nth(1).click();
-  await el('#restore').click();
-  await el('#ex-lab').click();
-  await page.waitForURL(/#client\/restore\/.+/);
-
-  await go('try/storage/');
-  await el('#add').click();
-  await el('#run').click();
-  await el('#report').click();
-  await page.waitForURL(/#client\/history\/.+/);
-  await go('monitor/practice/');
-  await el('#arrange').click();
-  await el('#apply').click();
-  await el('#undo').click();
-  await el('#arrange').waitFor();
-
+  // The free-play store must survive all the lessons.
   await go('demo/?app=client&pair=1');
   await el('#pair-edit').click();
   await el('dialog.ce-editor[open] [name=times]').fill('22:45');
@@ -76,13 +71,29 @@ async function check(browser, lang, width) {
   assert.deepEqual(await el('.pair-schedule').allTextContents(), ['23:00 → 22:45','23:00 → 22:45']);
   await el('[data-lab-app=monitor]').click();
   assert.match(await el('.cm-app').innerText(), /22:45/);
-  await el('#lab-tutorial').click();
-  await el('#lab-lessons').waitFor();
+  const savedDemo = () => page.evaluate(() => {
+    const key = Object.keys(localStorage).find(key=>key.startsWith('custos-demo:'));
+    return localStorage.getItem(key);
+  });
+  const before = await savedDemo();
+  assert.ok(before);
+  for (const section of ['client','storage','monitor','connect']) {
+    await require('./test-training-' + section + '.cjs')(page,root,lang);
+    await el('[data-coach-ui] [data-coach-action=choose]').waitFor();
+    assert.equal(before === await savedDemo(),true,section+' affected free exploration');
+    console.log(lang,width,section,'OK');
+  }
+  await el('[data-coach-action=choose]').click();
+  assert.equal(await el('[data-lesson].completed').count(), 9);
   await page.keyboard.press('Escape');
+  await el('[data-coach-action=exit]:visible').first().click();
+  await el('#workspace:not([data-training])').waitFor();
+  await go('try/?pair=1');
+  assert.deepEqual(await el('.pair-schedule').allTextContents(), ['22:45','22:45']);
   await el('#lab-reset').click();
   await el('#lab-reset-dialog [value=reset]').click();
-  await go('');
-  await el('#week-run').waitFor();
+  await el('.cw-list').waitFor();
+  assert.deepEqual(await el('.pair-schedule').allTextContents(), ['23:00','23:00']);
 
   await go('guides/');
   await el('#guide-query').fill(lang === 'ru' ? 'облачный диск' : 'cloud drive');

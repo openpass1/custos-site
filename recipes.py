@@ -1,4 +1,4 @@
-"""Short backup examples, with links to the full guides and browser exercises."""
+"""Short backup examples, with links to the full guides and in-app training."""
 
 import json
 from html import escape
@@ -56,7 +56,7 @@ def _index(page):
         <ul class="rc-list">{"".join(entries)}</ul>
         <div class="rc-more">
           {page.button(page.t("Все руководства", "All guides"), "guides", "textlink", "book-open")}
-          {page.button(page.t("Упражнения в браузере", "Browser exercises"), "try", "textlink", "circle-play")}
+          {page.button(page.t("Попробовать в браузере", "Try in your browser"), "try", "textlink", "circle-play")}
         </div>
     </div>'''
 
@@ -99,7 +99,8 @@ def render_recipes(page):
             <section class="rc-demo">
               <h2>{t("На учебных данных", "Try it with sample data")}</h2>
               <p>{escape(text["practice"])}</p>
-              {page.button(t("Открыть демо", "Open demo"), recipe["demo"], "button", "circle-play")}
+              <a class="button" href="{page.link('try')}?lesson={recipe['lesson']}">
+                {page.icon("circle-play")}{t("Начать урок", "Start lesson")}</a>
             </section>
             <section class="rc-guides">
               <h2>{t("В руководствах", "In the guides")}</h2>

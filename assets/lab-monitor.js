@@ -272,7 +272,7 @@
           const r=findRun(s,copy.runId),q=findTask(s,copy.taskId);
           return [link("run",tr(copy.taskName||q?.name||"—"),copy.runId),w("backup."+(r?.type||q?.type||"full")),e(stamp(copy.date)),e(fmtSize(r?.size)),r?.verified?chip(msg("storage.set.ok"),"ok"):w("storage.set.not_verified")];
         }),"compact");
-        return '<div class="storage"><div class="storage-head"><strong class="mono">'+e(path)+'</strong><span class="note">'+w("storage.of_task",{task:tr(row.taskName||"—"),kind})+'</span></div>'+space+'<details><summary>'+w("storage.sets",{n:row.sets.length})+'</summary>'+copies+'</details></div>';
+        return '<div class="storage" data-storage-task="'+e(row.taskId)+'"><div class="storage-head"><strong class="mono">'+e(path)+'</strong><span class="note">'+w("storage.of_task",{task:tr(row.taskName||"—"),kind})+'</span></div>'+space+'<details><summary>'+w("storage.sets",{n:row.sets.length})+'</summary>'+copies+'</details></div>';
       }).join("");
       return '<section class="panel" id="mon-storages"><h2>'+w("storage.title")+'</h2><p class="hint">'+w("storage.hint")+'</p><div class="storages">'+rows+'</div></section>';
     }
@@ -295,7 +295,8 @@
       const values=sample.sort((a,b)=>runDate(b)-runDate(a)).map(r=>{
         const i=r.issue;
         const result=i?chip(msg("slot.missed"),"fail"):chip(msg("slot.ok"),"ok")+" "+link("run",msg("task.slot.run"),r.id);
-        const closed=i?.closedAt?e(stamp(i.closedAt))+" · "+link("run",msg("closed_by.run"),i.closedRunId):"—";
+        const closed=i?.closedAt?e(stamp(i.closedAt))+" · "+
+          '<span data-closed-slot="'+e(i.id)+'">'+link("run",msg("closed_by.run"),i.closedRunId)+'</span>':"—";
         return [e(stamp(r.startedAt)),result,closed];
       });
       return block(msg("task.slots",{days:30}),'<p class="hint">'+w("task.slots.hint")+'</p>'+(values.length?table(["task.slot","task.slot.result","task.slot.closed"],values):empty(msg("task.slots.none"))));
@@ -394,7 +395,10 @@
         '<div class="columns">'+block(msg("run.summary"),props([["runs.col.type",w("backup."+(q?.type||"full"))],["runs.col.trigger",w("trigger."+trigger(s,r))],["run.started",e(started)],["run.finished",e(stamp(new Date(runDate(r)+r.duration*60000).toISOString()))],["runs.col.duration",e(minLabel(r.duration))]]))+
         block(msg("run.volume"),props([["run.processed",e(checkedFiles(s,r))],["runs.col.written",e(bytes)],["run.errors",r.status==="failed"?"1":"0"],["run.warnings","0"],["run.verify",r.verified?chip(msg("run.verify.ok"),"ok"):w("run.verify.none")]]))+'</div>'+
         block(msg("run.destinations"),table(["run.destination","runs.col.status","run.bytes"],[[escapeLabel(r.destination),status(stateCode(r)),e(bytes)]]))+
-        block(msg("run.log"),button("download-log",w("run.log.download",{size:fmtSize(new Blob([log]).size/1048576)}),r.id,"link")+'<pre class="log">'+e(log)+'</pre>');
+        block(msg("run.log"),'<details data-monitor-run="'+e(r.id)+'"'+(root.closest?.('[data-training]')?'':' open')+'>'+
+          '<summary>'+w("run.log.open")+'</summary><pre class="log">'+e(log)+'</pre>'+
+          button("download-log",w("run.log.download",{size:fmtSize(new Blob([log]).size/1048576)}),r.id,"link")+
+          (q?' · '+link("task",t("К заданию «","Back to “")+taskName(s,r)+t("»","”"),r.taskId):"")+'</details>');
     }
     const hoursRuler = () => ["00:00","06:00","12:00","18:00","24:00"].map(v=>"<span>"+v+"</span>").join("");
     const clockPattern = 'pattern="([01][0-9]|2[0-3]):[0-5][0-9]" maxlength="5" placeholder="HH:MM" required';
@@ -497,7 +501,7 @@
       const history=list.map(h=>{
         const rows=h.changes.map(c=>{const q=findTask(s,c.taskId);return '<li><strong>'+e(q?machineName(s,q.machineId)+" · "+tr(q.name):c.taskId)+'</strong> · '+e(c.from+" → "+c.to)+'<small class="history-current">'+w("analytics.history.current",{times:q?starts(q).join(", "):"—"})+'</small></li>';}).join("");
         const title=h.scope==="bulk"?msg("analytics.history.bulk",{n:new Set(h.changes.map(c=>findTask(s,c.taskId)?.machineId)).size}):machineName(s,h.machineId);
-        return '<div class="history-batch"><div class="analytics-actions"><details><summary><strong>'+e(title)+'</strong> · '+e(stamp(h.at))+' · admin <span class="hint">'+w("analytics.plan.machine",{n:h.changes.length})+'</span></summary><ul>'+rows+'</ul></details>'+button("restore-history",w("analytics.history.restore"),h.id,"secondary",!restorable(s,h))+'</div></div>';
+        return '<div class="history-batch"><div class="analytics-actions"><details data-schedule-entry="'+e(h.id)+'"><summary><strong>'+e(title)+'</strong> · '+e(stamp(h.at))+' · admin <span class="hint">'+w("analytics.plan.machine",{n:h.changes.length})+'</span></summary><ul>'+rows+'</ul></details>'+button("restore-history",w("analytics.history.restore"),h.id,"secondary",!restorable(s,h))+'</div></div>';
       }).join("");
       let hostForm=empty(msg("analytics.groups.empty"));
       if(hosts.length===1 && !aliases[hosts[0]]) hostForm='<p>'+w("analytics.groups.single",{host:hosts[0]})+'</p>';

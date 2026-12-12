@@ -10,11 +10,10 @@ from pathlib import Path
 
 from handbook import load_guides, render_article, render_library
 
-from landing import SCENES, render_home, render_try
-from practice import practice_meta, render_practice
+from landing import render_home
 from recipes import RECIPES, recipe_meta, render_recipes
 from setup_picker import EDITION_GUIDES as INSTALL_GUIDES, render_picker
-from workspace import render_workspace
+from workspace import LEGACY, lessons, render_workspace
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "dist"
@@ -24,9 +23,9 @@ DOWNLOADS = json.loads((ROOT / "content/downloads.json").read_text(encoding="utf
 GUIDES = load_guides(ROOT / "content" / "manuals", DOWNLOADS)
 GUIDE_BY_SLUG = {guide["slug"]: guide for guide in GUIDES}
 PRODUCTS = ("client", "monitor")
-LAB_ROUTES = (*PRODUCTS, "demo")
+LAB_ROUTES = (*PRODUCTS, "demo", "try", *LEGACY)
 ROUTES = [
-    "", *LAB_ROUTES, "downloads", "try", *SCENES,
+    "", *LAB_ROUTES, "downloads",
     "recipes", *("recipes/" + slug for slug in RECIPES),
     "guides", *("guides/" + slug for slug in GUIDE_BY_SLUG),
 ]
@@ -135,8 +134,10 @@ class Page:
     def meta(self):
         t = self.t
         route = self.route
-        if route in SCENES:
-            return (*practice_meta(self), SCENES[route][0])
+        if route in LEGACY:
+            key = LEGACY[route]
+            _, _, title, about = lessons(t)[key]
+            return title, about, "schedule" if key == "planner" else key
         if route.startswith("guides/"):
             article = GUIDE_BY_SLUG[route.split("/")[1]][self.lang]
             return article["title"], article["intro"], "guides"
@@ -148,8 +149,8 @@ class Page:
                  t("Копии файлов и баз данных на дисках, сетевых ресурсах, серверах и в облаке. Попробуйте CUSTOS и панель Monitor на учебных данных.",
                    "Back up files and databases to local drives, network shares, servers and the cloud. Try CUSTOS and its self-hosted dashboard with sample data."), "home"),
             "try": (t("Попробовать CUSTOS в браузере", "Try CUSTOS in your browser"),
-                    t("Практические сценарии, демо клиента Windows и панели CUSTOS Monitor. Настройте расписание, сделайте копии и восстановите файлы.",
-                      "Explore the Windows client and CUSTOS Monitor with interactive examples. Schedule backups, run tasks and restore files."), "try"),
+                    t("Изучите клиент Windows и CUSTOS Monitor. Интерактивное обучение поможет создать задание, восстановить файлы и подключить компьютер к панели.",
+                      "Explore the Windows client and CUSTOS Monitor. In-app lessons guide you through backups, restores and connecting a computer."), "try"),
             "guides": (t("Руководства","Guides"),
                        t("Как установить CUSTOS, настроить и проверить резервные копии, восстановить файлы и управлять заданиями в Monitor.",
                          "Install CUSTOS, configure and verify backups, recover files and manage tasks in Monitor."), "guides"),
@@ -172,7 +173,7 @@ class Page:
         other = "en" if self.lang == "ru" else "ru"
         compact = self.route in LAB_ROUTES
         nav = []
-        current = "try" if self.route in SCENES else self.route.split("/")[0]
+        current = "try" if self.route in LEGACY else self.route.split("/")[0]
         for key, label in [
             ("", t("Возможности", "Features")),
             ("try", t("Попробовать", "Try CUSTOS")),
@@ -184,7 +185,8 @@ class Page:
             active = ' aria-current="page"' if key == current and key else ""
             link = self.link(key) if key else self.link() + "#features"
             if compact:
-                label = icon("arrow-left") + t("Все сценарии", "All scenarios")
+                label = icon("arrow-left") + t("На главную", "Home")
+                link = self.link()
             nav.append(f'<a href="{link}"{active}>{label}</a>')
         menu = "" if compact else f'''
           <button type="button" class="site-tool menu-trigger" aria-expanded="false" aria-controls="site-nav"
@@ -232,18 +234,10 @@ class Page:
             meta += "".join(f'<link rel="alternate" hreflang="{lang}" href="{esc(canonical(lang))}">' for lang in LANGS)
 
         styles, scripts = ["style"], ["site"]
-        model = ["lab-store", "practice-store"]
         if not self.route:
             body = render_home(self)
             styles.append("landing")
-            scripts += model + ["home", "gallery"]
-        elif self.route == "try":
-            body = render_try(self)
-            styles.append("landing")
-        elif self.route in SCENES:
-            body = render_practice(self)
-            styles.append("practice")
-            scripts += model + ["demos"]
+            scripts += ["home", "gallery"]
         elif self.route == "downloads":
             body = self.downloads()
             styles.append("setup-picker")
@@ -255,9 +249,11 @@ class Page:
             body = render_workspace(self)
             scripts += ["lab-store", f"monitor-locale-{self.lang}", "lab-client-material",
                         "lab-task-editor", "lab-client", "lab-monitor", "lab-management-release",
-                        "lab-management", "lab-monitor-fields", "lab-monitor-frame", "lab-shell", "demo-entry"]
+                        "lab-management", "lab-monitor-fields", "lab-monitor-frame"]
+            scripts += ["coach-ui", "training-client", "training-monitor", "training-connect",
+                        "training-storage", "demo-entry", "lab-shell"]
             styles += ["lab", "monitor-release", "lab-product-shell", "lab-client", "lab-task-editor",
-                       "lab-monitor", "lab-management", "demo-entry"]
+                       "lab-monitor", "lab-management", "demo-entry", "coach-ui"]
             symbols = "".join(f'<template id="lab-icon-{path.stem}">{self.icon(path.stem)}</template>'
                               for path in sorted((ROOT / "assets/icons").glob("*.svg")))
             # Local files cannot load an external SVG symbol sheet consistently across browsers.
@@ -274,7 +270,7 @@ class Page:
             body = self.handbook_page()
             styles.append("handbook")
             scripts += ["handbook", "gallery"]
-        if (self.route in SCENES or self.route.startswith("recipes/")) and not self.offline:
+        if self.route.startswith("recipes/") and not self.offline:
             body += f'''<div class="wrap share-row"><button type="button" class="textlink" data-share>
                 {self.icon("copy")}{t("Скопировать ссылку", "Copy link")}</button>
                 <span role="status"></span><input aria-label="{t("Ссылка", "Link")}" type="text" readonly hidden></div>'''

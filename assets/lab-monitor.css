@@ -23,3 +23,7 @@
   color: var(--md-on-error-container); background: var(--md-error-container);
   padding: .6rem .8rem; border-radius: .5rem; margin-block: .5rem;
 }
+/* A wrapped More button still needs room to open its right-aligned menu. */
+@media (max-width: 520px) {
+  .cm-app .monitor-lab .page-tools > details.dropdown:last-child { margin-inline-start: auto; }
+}

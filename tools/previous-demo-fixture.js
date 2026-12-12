@@ -1,4 +1,5 @@
-/* Short exercises share the browser-local data of the full client and Monitor. */
+/* Test-only adapter to replay operations from the previous demo and verify
+ * existing saved fleets. Current lessons run through the application UI. */
 (() => {
   'use strict';
   const OFFICE = 'office-docs';

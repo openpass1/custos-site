@@ -229,7 +229,14 @@
       return '<header><i class="cw-lead cw-'+code+'">'+glyph(stateIcons[code])+'</i><div><h3>'+s(label(q.name))+'</h3><small>'+s(t('Тип: ','Type: ')+typeText(q.type)+' · '+(q.enabled?t('включено','on'):t('отключено','off')))+'</small></div></header>'+currentError+(code==='running'?runProgress(q,false):'')+
         row(t('Источники','Sources'),(q.sources?.length?q.sources:[q.source]).join('\n'))+row('',t('Объём источников','Source files')+' · ≈ '+mb(q.size))+row(t('Назначения','Destinations'),(q.destinations?.length?q.destinations:[q.destination]).join('\n'))+row(t('Сжатие','Compression'),formatText(q.format)+(q.format!=='copy'?', '+t('уровень ','level ')+(q.level??5):''))+row(t('Хранение','Retention'),retention)+row(t('Расписание','Schedule'),sched.schedule)+row(t('Последний успешный','Last success'),success?date(success.startedAt)+' · '+t('файлов ','files ')+(count??'—')+', '+mb(success.size):t('ещё не было','none yet'))+row(t('Следующий запуск','Next run'),sched.next||'—')+(q.comment?row(t('Комментарий','Comment'),q.comment):'');
     }
-    function logLines(run) {return (run.log?.length?run.log:[statusText(run.status)]).map(message=>label(message));}
+    function logLines(run) {
+      const lines=(run.log?.length?run.log:[statusText(run.status)]).map(message=>label(message));
+      if(run.status==='success' && run.destinations?.length>1) {
+        const paths=run.destinations.map(path=>t('Назначение','Destination')+' · '+path);
+        lines.splice(lines.length-1,0,...paths);
+      }
+      return lines;
+    }
     function runProgress(task,full) {
       if(!activeRun) return empty(t('Сейчас ничего не выполняется.','No task is running now.'));
       const pct=Math.round((activeRun.step+1)/(activeRun.stages.length+1)*100), stage=activeRun.paused?t('Приостановлено','Paused'):stageLabel(activeRun.stages[activeRun.step]);
@@ -237,7 +244,7 @@
     }
     function bottomPane(data) {
       const runs=localRuns(data), taskRuns=runs.filter(r=>r.taskId===selectedTask), scopes=[['journal','receipt_long',t('Журнал','Log')],['runs','history',t('История запусков','Run history')],['progress','monitoring',t('Прогресс','Progress')]];
-      const all=runs.flatMap(r=>logLines(r).map((text,index)=>({r,text,index,kind:index===r.log.length-1?(r.status==='failed'?'error':r.status==='cancelled'?'warning':'info'):'info'})).reverse());
+      const all=runs.flatMap(r=>logLines(r).map((text,index,rows)=>({r,text,index,kind:index===rows.length-1?(r.status==='failed'?'error':r.status==='cancelled'?'warning':'info'):'info'})).reverse());
       const lines=all.filter(line=>(!selectedOnly||line.r.taskId===selectedTask)&&(severity==='all'||(severity==='issues'&&line.kind!=='info')||line.kind==='error'));
       function journalRow({r,text,index,kind}) {const id=r.id+'/'+index;return '<button type="button" class="cw-logrow'+(journalSelection.has(id)?' cw-selected':'')+'" data-act="journal-row" data-id="'+s(id)+'" aria-pressed="'+journalSelection.has(id)+'"><time>'+s(date(r.startedAt))+'</time><i class="cw-level '+kind+'">'+glyph(kind+'+fill')+'</i><span><b>'+s(label(r.taskName))+'</b>: '+s(text)+'</span></button>';}
       function historyRow(r) {const copy=data.copies.find(c=>c.runId===r.id);return '<tr data-run-id="'+s(r.id)+'"><td><button type="button" data-act="run-detail" data-id="'+s(r.id)+'">'+s(date(r.startedAt))+'</button></td><td>'+s(min(r.duration))+'</td><td>'+s(typeText(r.type || data.tasks.find(task=>task.id===r.taskId)?.type || 'full'))+'</td><td>'+s(r.trigger==='manual'?t('Вручную','Manual'):r.trigger==='remote'?t('Из Monitor','From Monitor'):t('По расписанию','Schedule'))+'</td><td>'+(copy?.files.length??'—')+'</td><td>'+s(mb(r.size))+'</td><td>'+status(r.status)+'</td><td>'+s(logLines(r).at(-1))+'</td></tr>';}
@@ -251,7 +258,7 @@
       const machine=data.machines.find(m=>m.id===localMachine), linked=machine?.connected, online=linked && machine.online;
       const host=store.connectionLine().split('#')[0].replace(/^https?:\/\//,'');
       const server=linked?(online?t('Сервер: на связи','Server: online'):t('Сервер: нет связи','Server: offline'))+' — '+host:t('Сервер не подключён','No monitoring server');
-      return '<footer class="cw-statusbar"><span><i class="cw-lamp"></i>'+s(t('служба работает','service running'))+'</span><span>'+(linked?'<i class="cw-lamp'+(online?'':' cw-warn')+'"></i>':'')+glyph(online?'cloud_done':linked?'cloud_off':'cloud')+s(server)+'</span><span>'+glyph('person')+'OFFICE-PC\\admin — '+s(t('администратор','administrator'))+'</span><a href="https://github.com/openpass1/custos/blob/main/DONATE.md" target="_blank" rel="noopener noreferrer">'+glyph('favorite+fill')+s(t('Поддержать проект','Support the project'))+'</a><span>CUSTOS 1.7.0</span></footer>';
+      return '<footer class="cw-statusbar"><span><i class="cw-lamp"></i>'+s(t('служба работает','service running'))+'</span><span>'+(linked?'<i class="cw-lamp'+(online?'':' cw-warn')+'"></i>':'')+glyph(online?'cloud_done':linked?'cloud_off':'cloud')+s(server)+'</span><span>'+glyph('person')+'OFFICE-PC\\admin — '+s(t('администратор','administrator'))+'</span><a href="https://github.com/openpass1/custos/blob/main/DONATE.md" target="_blank" rel="noopener noreferrer">'+glyph('favorite+fill')+s(t('Поддержать проект','Support the project'))+'</a><span>CUSTOS '+s(machine?.agentVersion || '1.7.0')+'</span></footer>';
     }
     function copyLogText(text) {
       function fallback() {
@@ -364,7 +371,7 @@
         heading('Права и защита','Rights and protection')+check('allowAll',t('Разрешить всем пользователям менять задания','Allow all users to change tasks'))+choice('tray',t('Интерфейс для пользователей','Interface for users'),[['full',t('Полный','Full')],['status',t('Только состояние','State only')],['hidden',t('Скрыт','Hidden')]],'full')+'<p>'+s(t('Пароль программы: не задан','Program password: not set'))+'</p>'+unavailable(t('Задать…','Set…'))+
         heading('Журналы и копирование','Logs and copying')+choice('logLevel',t('Детальность журнала','Log detail'),[['summary',t('Кратко','Summary')],['files',t('Каждый файл','Every file')]],'summary')+check('diagnostics',t('Диагностика копирования (Debug)','Backup diagnostics (Debug)'),t('Записывать этапы, объёмы и параметры архиватора для новых запусков.','Record stages, sizes and archive settings for new runs.'))+
         inputSetting('logDays',t('Хранить журналы, дней','Keep logs, days'),input('logDays',prefs.logDays??30,'type="number" min="1" max="3650" required'))+inputSetting('historyDays',t('Хранить историю запусков, дней','Keep run history, days'),input('historyDays',prefs.historyDays??365,'type="number" min="1" max="3650" required'))+choice('priority',t('Приоритет копирования','Copy priority'),[['low',t('Низкий (рекомендуется)','Low (recommended)')],['normal',t('Обычный','Normal')]],'low')+
-        heading('Обновления CUSTOS','CUSTOS updates')+'<p>CUSTOS 1.7.0</p>'+unavailable(t('Проверить обновления','Check for updates'))+heading('Архиватор 7-Zip','7-Zip archiver')+'<p>7z.dll 26.06</p>'+unavailable(t('Проверить версию 7-Zip','Check 7-Zip version'))+
+        heading('Обновления CUSTOS','CUSTOS updates')+'<p>CUSTOS '+s(machine?.agentVersion || '1.7.0')+'</p>'+unavailable(t('Проверить обновления','Check for updates'))+heading('Архиватор 7-Zip','7-Zip archiver')+'<p>7z.dll 26.06</p>'+unavailable(t('Проверить версию 7-Zip','Check 7-Zip version'))+
         heading('Облачные диски','Cloud drives')+unavailable(t('Свои приложения…','Your applications…'))+heading('Учётные записи сетевых папок, серверов и облачных дисков','Accounts for network folders, servers and cloud drives')+'<div class="cl-actions">'+[t('Добавить','Add'),'Google Drive','Dropbox','OneDrive'].map(unavailable).join('')+'</div><div class="cw-form-foot">'+btn('save-settings',t('Сохранить','Save'),{primary:true})+btn('main',t('Отмена','Cancel'))+'</div></div>';
     }
     function saveSettings(){
@@ -546,8 +553,10 @@
       showDialog(title,'<p>'+s(label(copy.taskName)+' · '+date(copy.date))+'</p>'+kv([[t('Куда восстановить','Restore to'),folder],[t('Файлов','Files'),copy.files.length]]),btn('close',t('Отмена','Cancel'))+btn('do-restore',t('Восстановить','Restore'),{primary:true}));
     }
     function commitRestore() {
+      // Copy the exact bytes shown in this language. The writable storage draft
+      // contains untranslated samples, while read() resolves the park notes.
+      const copy=localCopies(store.read()).find(c=>c.id===selectedCopy);
       const result=store.update(data=>{
-        const copy=localCopies(data).find(c=>c.id===selectedCopy);
         if(!copy) return null;
         const task=data.tasks.find(q=>q.id===copy.taskId);
         const folder=restoreMode==='folder'?restoreTarget:(task?.source||copy.source||store.sources()[0]);

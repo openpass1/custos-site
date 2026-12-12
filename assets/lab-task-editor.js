@@ -398,6 +398,8 @@
     }
     return {text:text.charAt(0).toLocaleUpperCase(lang)+text.slice(1),upcoming};
   }
+  // Lessons can inspect fields from a different tab without submitting or modifying the form.
+  const drafts = new WeakMap();
   function open({root, store, lang, t, model, isNew, compressionMemory, onSave, onClose}) {
     const get = (key,...args) => (strings[key]?.[lang==='ru'?0:1] ?? key).replace(/\{(\d+)\}/g,(token,index)=>args[index] ?? token);
     const msg = (key,...args) => esc(get(key,...args));
@@ -425,6 +427,9 @@
     const dialog=document.createElement('dialog');
     dialog.className='ce-editor';
     dialog.setAttribute('aria-labelledby','ce-window-title');
+    drafts.set(dialog,()=>JSON.parse(JSON.stringify({
+      ...m, isNew, page:active, problem, times:parsedTimes(), name:displayName.trim()
+    })));
     const opener=document.activeElement;
     const title = get(isNew?'EditorTitleNew':'EditorTitle',originalName);
     const options = (entries,value) => entries.map(([key,title])=>'<option value="'+esc(key)+'"'+(String(key)===String(value)?' selected':'')+'>'+esc(title)+'</option>').join('');
@@ -610,6 +615,7 @@
     function close(){
       if(closed)return;
       closed=true;closePicker();
+      drafts.delete(dialog);
       if(dialog.open && dialog.close)dialog.close();
       dialog.remove();onClose?.();
       if(opener?.isConnected)opener.focus({preventScroll:true});
@@ -841,8 +847,10 @@
       if(event.key==='Escape'){event.preventDefault();close();}
     });
     draw();showModal(dialog);
-    dialog.querySelector('[name=name]')?.focus();
+    const name=dialog.querySelector('[name=name]');
+    name?.focus();
+    if(isNew)name?.select();
     return close;
   }
-  window.CustosTaskEditor={open,describeSchedule};
+  window.CustosTaskEditor={open,describeSchedule,inspect:dialog=>drafts.get(dialog)?.()};
 })();

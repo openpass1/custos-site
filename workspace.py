@@ -1,43 +1,77 @@
-"""Static shell around the two browser-local CUSTOS applications."""
+"""Shared interface for exploring CUSTOS directly and learning in a separate session."""
+
+from html import escape
+
+# Older bookmarked pages now open the appropriate part of the full application.
+LEGACY = {
+    "client/practice": "restore", "monitor/practice": "planner",
+    "try/storage": "storage", "try/missed": "missed", "try/space": "space", "try/volume": "volume",
+}
+
+
+def lessons(t):
+    return {
+        "backup": ("client/tasks", "folder-clock", t("Первая копия по расписанию", "Your first scheduled backup"),
+            t("Создайте задание для папки проекта, задайте время и проверьте копию.", "Set a time to back up a project folder and check the result.")),
+        "restore": ("client/tasks/office-docs", "history", t("Восстановление файлов", "Restore files"),
+            t("Найдите прошлую версию заметок о парке и верните её в отдельную папку.", "Recover an earlier version of the park notes in a separate folder.")),
+        "storage": ("client/tasks/office-docs", "copy", t("Два места для копий", "Two backup destinations"),
+            t("Добавьте диск к сетевой папке и проверьте оба назначения.", "Add a drive alongside a network share and check both destinations.")),
+        "connect": ("monitor/overview", "network", t("Клиент и Monitor", "Client and Monitor"),
+            t("Подключите OFFICE-PC, запустите копирование из Monitor и откройте журнал в клиенте.", "Connect OFFICE-PC, start a backup in Monitor and open the client log.")),
+        "missed": ("monitor/overview", "clock", t("Пропуск в расписании", "A missed backup"),
+            t("Найдите пропуск на FILES-01, запустите задание и откройте отчёт.", "Find a missed backup on FILES-01, run the task and open its report.")),
+        "planner": ("monitor/overview", "calendar-range", t("Расписание для общего NAS", "Schedule backups to a NAS"),
+            t("Разведите задания по времени и проверьте изменения.", "Spread out tasks and review the schedule changes.")),
+        "space": ("monitor/overview", "hard-drive", t("Свободное место на диске", "Free disk space"),
+            t("Узнайте, где осталось меньше всего места и какие копии там лежат.", "Find the drive with the least space and explore its backups.")),
+        "volume": ("monitor/overview", "chart-no-axes-column", t("Объём копий за сутки", "Backup volume in 24 hours"),
+            t("Найдите самый большой запуск на STUDIO-MAC и сравните его с предыдущим.", "Find the largest run on STUDIO-MAC and compare it with the previous one.")),
+        "updates": ("monitor/overview", "download", t("Обновление клиента", "Client updates"),
+            t("Загрузите пакет для Windows и проверьте новую версию на OFFICE-PC.", "Save a Windows update and check the new version on OFFICE-PC.")),
+    }
 
 
 def lesson_controls(page):
     t = page.t
-    lessons = (
-        ("connect", "network", t("Подключить компьютер", "Connect a computer")),
-        ("updates", "download", t("Загрузить пакет обновления", "Download an update package")),
-        ("optimization/calendar", "calendar-range", t("Разнести задания на NAS", "Reschedule tasks on a NAS")),
-        ("templates", "list-checks", t("Применить шаблон задания", "Apply a task template")),
-    )
-    items = "".join(
-        f'<button type="button" data-lesson-app="monitor" data-lesson-view="{view}">'
-        f'{page.icon(icon)}{label}{page.icon("chevron-right")}</button>'
-        for view, icon, label in lessons
-    )
+    results = {
+        "backup": t("Клиент сделал первую копию папки проекта и проверил её. Следующие копии он будет делать по расписанию.",
+                    "The client backed up the project folder and verified the backup. Future backups will run on schedule."),
+        "restore": t("Вы вернули заметки о парке в отдельную папку. Исходные файлы остались на месте.",
+                     "You restored the park notes in a separate folder. The original files are untouched."),
+        "storage": t("За один запуск клиент записал копию в сетевую папку и на отдельный диск.",
+                     "The client wrote to the network share and a separate drive in one run."),
+        "connect": t("OFFICE-PC получил команду из Monitor. В журнале клиента вы нашли тот же запуск и результат проверки копии.",
+                     "OFFICE-PC received the command from Monitor. You found the same run and backup verification in the client log."),
+        "missed": t("На FILES-01 появилась свежая копия. Вы нашли подтверждение проверки в журнале.",
+                    "FILES-01 has a new backup. You confirmed its verification in the log."),
+        "planner": t("Теперь задания пишут на NAS в разное время. В истории можно проверить и отменить изменения.",
+                     "The tasks now write to the NAS at different times. You can review or undo changes in the history."),
+        "space": t("Вы определили, какой диск нужно проверить, и нашли копии, которые занимают на нём место.",
+                   "You identified which drive to check and found the backups stored on it."),
+        "volume": t("Вы сравнили объём двух запусков одного задания. Так можно заметить изменения в составе данных.",
+                    "You compared two runs of the same task. This can reveal a change in the data being backed up."),
+        "updates": t("Monitor сохранил пакет для Windows, а OFFICE-PC получил его при следующей проверке и сообщил новую версию.",
+                     "Monitor saved the Windows package. OFFICE-PC received it at check-in and reported the new version."),
+    }
+    items = []
+    for key, (start, icon, title, about) in lessons(t).items():
+        items.append(f'''<a data-lesson="{key}" data-start="{start}" data-result="{escape(results[key])}" href="{page.link('try')}?lesson={key}">
+          <span class="lesson-icon">{page.icon(icon)}{page.icon('check')}</span>
+          <span><strong>{escape(title)}</strong><small>{escape(about)}</small></span>
+          {page.icon("chevron-right")}</a>''')
     return f'''
     <button class="demo-action" type="button" id="lab-tutorial" aria-haspopup="dialog" aria-controls="lab-lessons">
-      {page.icon("book-open")}{t("Уроки", "Lessons")}
+      {page.icon("book-open")}<span><span class="training-long">{t("Интерактивное ", "Interactive ")}</span>{t("обучение", "training")}</span>
     </button>
-    <dialog id="lab-lessons" aria-labelledby="lab-lessons-title">
+    <dialog id="lab-lessons" aria-labelledby="lab-lessons-title" aria-describedby="lab-lessons-info">
       <div class="lesson-heading">
-        <h2 id="lab-lessons-title">{t("Что хотите попробовать?", "What would you like to try?")}</h2>
+        <h2 id="lab-lessons-title">{t("Интерактивное обучение", "Interactive training")}</h2>
         <form method="dialog"><button class="demo-dismiss" aria-label="{t("Закрыть", "Close")}">×</button></form>
       </div>
-      <h3>{t("Уроки Monitor", "Monitor lessons")}</h3>
-      <div id="lab-lesson-options">{items}</div>
-      <h3>{t("Полный курс", "Full walkthrough")}</h3>
-      <div class="lesson-courses">
-        <button type="button" data-lesson-app="client" data-lesson-view="tasks">
-          {page.icon("laptop")}<strong>{t("Клиент Windows", "Windows client")}</strong>
-          <span>{t("Создайте задание, запустите копирование, восстановите файлы и подключите компьютер к Monitor.", "Set up a task, run a backup, restore files and connect the computer to Monitor.")}</span>
-        </button>
-        <button type="button" data-lesson-app="monitor" data-lesson-view="course">
-          {page.icon("panels-top-left")}<strong>CUSTOS Monitor</strong>
-          <span>{t("Подключите компьютер, загрузите пакет обновления и проверьте новое расписание в клиенте.", "Connect a computer, download an update package and check the new schedule in the client.")}</span>
-        </button>
-      </div>
-      <p>{t("В начале полного курса OFFICE-PC отключится от Monitor. Задания и копии сохранятся.", "At the start of a full walkthrough, OFFICE-PC disconnects from Monitor. Tasks and backups are kept.")}</p>
-      <a class="textlink" href="{page.link('try')}">{t("Короткие упражнения", "Quick exercises")}{page.icon("chevron-right")}</a>
+      <p id="lab-lessons-info">{t("Мастер подскажет, куда нажать, и проверит результат. У каждого урока свои учебные данные. Ваши задания в демостенде сохранятся.",
+           "Follow the highlights and check the result in the app. Each lesson uses its own sample data. Your demo tasks stay intact.")}</p>
+      <div id="lab-lesson-options">{"".join(items)}</div>
     </dialog>'''
 
 
@@ -73,7 +107,7 @@ def render_workspace(page):
     t = page.t
     default = "monitor" if page.route == "monitor" else "client"
     return f'''
-    <div class="lab-page" id="workspace" data-default-app="{default}" data-assets="{page.assets}">
+    <div class="lab-page" id="workspace" data-default-app="{default}" data-entry="{page.link('try')}" data-default-lesson="{LEGACY.get(page.route, '')}" data-assets="{page.assets}">
       <div class="demo-toolbar">
         <h1 class="demo-heading">{t("Демостенд","Demo workspace")}</h1>
         <nav class="lab-switch" aria-label="{t("Приложения демостенда","Demo applications")}">
@@ -104,12 +138,12 @@ def render_workspace(page):
       </div>
       <div class="demo-footnote">
         <p>{t("Учебные данные", "Sample data")} <span id="lab-save-hint"></span></p>
-        <a href="{page.link("try")}">{t("Короткие упражнения","Quick exercises")}{page.icon("chevron-right")}</a>
+        <a href="{page.link("guides")}">{t("Руководства","Guides")}{page.icon("chevron-right")}</a>
       </div>
       <p id="lab-announcement" class="lab-sr" role="status" aria-live="polite"></p>
       <dialog id="lab-reset-dialog" aria-labelledby="lab-reset-title">
         <h2 id="lab-reset-title">{t("Вернуть исходные демоданные?", "Restore the original sample data?")}</h2>
-        <p>{t("Вы потеряете созданные задания, запуски и восстановленные файлы в обоих приложениях и упражнениях в этом браузере.", "This clears tasks, runs and recovered files from both apps and exercises in this browser.")}</p>
+        <p>{t("Вы потеряете созданные задания, запуски и восстановленные файлы в обоих приложениях в этом браузере.", "This clears tasks, runs and recovered files from both apps in this browser.")}</p>
         <form method="dialog" class="lab-dialog-actions">
           <button class="lab-button" value="cancel" autofocus>{t("Отмена","Cancel")}</button>
           <button class="lab-button is-primary" value="reset">{t("Сбросить демо","Reset demo")}</button>
