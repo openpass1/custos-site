@@ -1,11 +1,15 @@
 /* Source and destination choices are real inputs, connected through CUSTOS. */
 .cover {
   position:relative; isolation:isolate; overflow:hidden;
-  background:linear-gradient(109deg,#f6faff 8%,#eaf3ff 50%,#dcecff 100%);
+  background:#f6f9fd;
+  --cover-tint:radial-gradient(ellipse 32% 42% at 25% 44%,#ffffffc0 25%,#ffffff85 72%,transparent 100%);
 }
-.cover::before,.cover::after {content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
-.cover::before {background:radial-gradient(closest-side at 70% 50%,#8cbeff55,transparent)}
-.cover::after {background-image:radial-gradient(#537fc355 1.15px,transparent 1.15px);background-size:22px 22px;mask-image:linear-gradient(95deg,transparent 26%,#000 85%);opacity:.69}
+.cover::before,.cover-copy::before {
+  position:absolute;pointer-events:none;z-index:-1;
+  /* Keep the lower wave in view as the image grows on wide screens. */
+  background:var(--cover-tint),url(cover-waves.jpg) center min(55%,80% + 80px) / cover no-repeat;
+}
+.cover::before {content:"";inset:0}
 .cover-layout {
   display:grid;grid-template-columns: minmax(0, .84fr) minmax(0,1.08fr);align-items:center;
   gap:clamp(20px,3vw,56px);padding-block:clamp(48px,5.5vw,95px);
@@ -166,6 +170,9 @@ details[open]>summary>.lucide-chevron-down {transform:rotate(180deg)}
 .upcoming details p {color:var(--sub);font-size:.98rem;margin-top:9px}
 .start-links {flex-wrap:wrap}
 :root[data-theme=dark] .cover {background:linear-gradient(113deg,#101a2d 13%,#142749 65%,#203f70)}
+:root[data-theme=dark] .cover::before,:root[data-theme=dark] .cover-copy::before {
+  filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen;opacity:.65;
+}
 :root[data-theme=dark] .cover-copy :is(p,.free,.platforms) {color:#c2d4f4}
 :root[data-theme=dark] .cover-actions .outline {background:#172a49;border-color:#536788}
 
@@ -185,8 +192,14 @@ details[open]>summary>.lucide-chevron-down {transform:rotate(180deg)}
 }
 @media (max-width:980px) {
   .cover-layout {grid-template-columns:minmax(0,1fr);justify-items:center;gap:32px;padding-block:45px}
-  .cover-copy {text-align:center}
-  .cover::after {mask-image:linear-gradient(transparent 25%,#000)}
+  /* In the stacked layout, keep the wave just above the backup map. */
+  .cover::before {content:none}
+  .cover-copy {text-align:center;position:relative}
+  .cover-copy::before {
+    content:"";top:-45px;bottom:-114px;left:50%;width:100vw;transform:translateX(-50%);
+    --cover-tint:linear-gradient(180deg,#ffffff44,#ffffff78 72%,transparent 88%);
+    background-position:78% bottom;mask-image:linear-gradient(#000 84%,transparent);
+  }
   .platforms,.cover-actions {justify-content:center}
   .cover h1,:lang(en) .cover h1 {font-size:clamp(2.4rem,7.15vw,4rem);margin-block:14px 18px}
   .cover-copy p {max-width:51ch;margin:auto;text-wrap:balance}
