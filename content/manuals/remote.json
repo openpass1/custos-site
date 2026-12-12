@@ -4,6 +4,7 @@
     "group": "storage",
     "ru": {
       "title": "Скопировать Linux-сервер по SSH",
+      "summary": "Копирование файлов и дампов баз с Linux через клиент Windows.",
       "intro": "Клиент CUSTOS для Windows может сам забирать файлы и дампы баз с Linux-сервера. Этот вариант подходит, если вы управляете копиями с Windows и можете один раз настроить на сервере утилиту custos-helper.",
       "sections": [
         {
@@ -36,10 +37,11 @@
           "note": "При восстановлении конфигурации команды из `README.txt` распаковывают старые настройки в `/root/old-etc`. Оттуда можно сравнить нужные файлы с действующей конфигурацией."
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.0/client/README.ru.md#linux-серверы-custos-helper-по-ssh"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#linux-серверы-custos-helper-по-ssh"
     },
     "en": {
       "title": "Back up a Linux server over SSH",
+      "summary": "Use the Windows client to copy Linux files and database dumps.",
       "intro": "The CUSTOS Windows client can pull files and database dumps from a Linux server. Use this method when you manage backups from Windows and can set up custos-helper on the server.",
       "sections": [
         {
@@ -72,7 +74,7 @@
           "note": "When restoring configuration, the commands in `README.txt` extract old settings to `/root/old-etc`. Compare individual files there with the live configuration."
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.0/client/README.md#linux-servers-custos-helper-over-ssh"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#linux-servers-custos-helper-over-ssh"
     }
   }
 ]

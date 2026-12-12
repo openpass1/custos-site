@@ -4,6 +4,7 @@
     "group": "monitor",
     "ru": {
       "title": "Разнести задания на общем хранилище",
+      "summary": "Календарь нагрузки, подбор времени и возврат к прежним часам.",
       "intro": "Два задания с разных машин могут писать на один NAS одновременно. В «Оптимизации» можно найти такие даты, проверить новый график на ближайшие 90 дней и отправить выбранные изменения клиентам.",
       "sections": [
         {
@@ -43,10 +44,11 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/server/INSTALL.md#нагрузка-на-общее-хранилище"
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/server/INSTALL.md#нагрузка-на-общее-хранилище"
     },
     "en": {
       "title": "Plan backups that share a storage device",
+      "summary": "Find overlaps on the calendar, try new times and revert changes.",
       "intro": "Two machines can write to the same NAS at the same time. Use Optimization to find the affected dates, try a different schedule over the next 90 days and send the changes to the clients.",
       "sections": [
         {
@@ -86,15 +88,16 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/server/INSTALL.en.md#shared-storage-load"
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/server/INSTALL.en.md#shared-storage-load"
     }
   },
   {
     "slug": "monitor-operations",
     "group": "monitor",
     "ru": {
-      "title": "Разобрать сбой и проверить, что копирование возобновилось",
-      "intro": "Начните с машины и задания из сообщения Monitor. По отчёту запуска можно найти проблемное назначение, прочитать сообщение агента и проверить, что следующая копия записалась.",
+      "title": "Проверка запусков и уведомления Monitor",
+      "summary": "Пропуски, объём данных, прогноз места, Telegram и почта.",
+      "intro": "Посмотрите, какие копии готовы, сравните объём данных с предыдущими запусками и проверьте свободное место. Для важных событий можно настроить уведомления в Telegram или по почте.",
       "sections": [
         {
           "id": "read-problem",
@@ -113,6 +116,32 @@
             "После ошибки задания успешный запуск или запуск с предупреждениями переводит проблему в **Закрытые**. Если результат содержит предупреждения, прочитайте журнал, прежде чем считать копию пригодной для восстановления."
           ],
           "note": "Команда «Удалить» убирает запись для всех пользователей после подтверждения. Повторный сбой создаст новую запись. Достаточно открыть страницу, если нужно лишь отметить текущий случай просмотренным."
+        },
+        {
+          "id": "missed",
+          "title": "Разобраться с пропущенным запуском",
+          "steps": [
+            "Откройте задание и сверьте расписание со временем последней связи. Monitor ждёт отчёт, пока задание стоит в очереди, выполняется или приостановлено.",
+            "Если машина была на связи, но задание не запустилось вовремя, Monitor откроет проблему. Если связи не было, в истории появится отметка **Пропущено, машина выключена** без уведомления.",
+            "Проверьте, началось ли копирование автоматически. При необходимости запустите задание вручную. Сверьте результат в **Запусках**. Успешная копия или запуск с предупреждениями закроет проблему, а пропуск останется в истории."
+          ]
+        },
+        {
+          "id": "volume",
+          "title": "Сравнить объём источника с обычным",
+          "paragraphs": [
+            "Откройте задание и посмотрите, как менялись размер источника и число файлов. Например, если вы перенесли фотографии в новую папку, объём может уменьшиться при успешном запуске. Сверьте пути и фильтры задания с тем, что хотите сохранить.",
+            "Для сравнения Monitor берёт медиану до десяти предыдущих успешных запусков, включая запуски с предупреждениями. Оценка появляется после трёх таких измерений. Чувствительность можно изменить в **Настройки → Пороги**."
+          ]
+        },
+        {
+          "id": "space",
+          "title": "Проверить свободное место и прогноз",
+          "steps": [
+            "Откройте нужную машину в разделе **Машины**. В блоке **Хранилища** найдите назначение, посмотрите доступное место и наборы копий.",
+            "Для прогноза нужны сведения о свободном месте хотя бы за сутки. Часть хранилищ не передаёт эти данные. Если расход места изменится, Monitor пересчитает оценку по новым замерам.",
+            "Сверьте частоту полных копий и срок хранения с доступным местом. Если нужно хранить больше версий, можно добавить другое назначение. В **Настройки → Пороги** выберите, за сколько дней до предполагаемого заполнения получать уведомление."
+          ]
         },
         {
           "id": "notifications",
@@ -135,11 +164,12 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/server/INSTALL.md#часть-9-уведомления-в-telegram-и-на-почту-по-желанию"
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/server/INSTALL.md#часть-9-уведомления-в-telegram-и-на-почту-по-желанию"
     },
     "en": {
-      "title": "Investigate a failed backup and confirm recovery",
-      "intro": "Start with the machine and task named in the alert. The run report lets you identify the affected destination, read the agent’s error and check that the next backup completed.",
+      "title": "Check runs and notifications in Monitor",
+      "summary": "Review missed runs, source sizes, space forecasts and alerts.",
+      "intro": "See which backups are ready, compare source sizes with earlier runs and check free space. You can receive Telegram or email notifications for events that need attention.",
       "sections": [
         {
           "id": "read-problem",
@@ -158,6 +188,32 @@
             "After a task error, a successful run or a run with warnings moves the problem to **Closed**. Read any warnings before relying on the backup for recovery."
           ],
           "note": "Delete removes the record for all users after confirmation. Another failure creates a new entry. Visiting the page is enough to mark the current occurrence as seen."
+        },
+        {
+          "id": "missed",
+          "title": "Check a missed run",
+          "steps": [
+            "Open the task and compare its schedule with the last time the machine checked in. Monitor waits for a run report and checks the machine’s queue. It allows queued, running and paused tasks time to finish.",
+            "If the machine was online during the grace period and the task did not start, Monitor opens a problem. If the machine was offline, the history shows a separate entry for the missed run without sending a notification.",
+            "Once the machine is online, check whether a catch-up run has started. Run the task manually if needed and check the result in **Runs**. A successful run or one with warnings closes the problem. The missed run remains in the history."
+          ]
+        },
+        {
+          "id": "volume",
+          "title": "Compare source size with previous runs",
+          "paragraphs": [
+            "Open the task and look for changes in source size and file count. For example, moving photos to another folder can reduce the source size even when a run succeeds. Check that the task’s paths and filters cover the files you want to keep.",
+            "Monitor compares each value with the median of up to ten earlier successful runs, including runs with warnings. Comparison starts after three measurements. Adjust sensitivity under **Settings → Thresholds**."
+          ]
+        },
+        {
+          "id": "space",
+          "title": "Check available space and the forecast",
+          "steps": [
+            "Under **Machines**, open the machine and look for the destination in **Storages**. Check the available space and backup sets.",
+            "Forecasts need at least one day of free space measurements. Some destinations do not report this value. Monitor adjusts the estimate as new measurements arrive.",
+            "Compare the frequency of full backups and your retention settings with the available space. Consider adding another destination if you need more versions. Under **Settings → Thresholds**, choose how many days in advance to be notified."
+          ]
         },
         {
           "id": "notifications",
@@ -180,7 +236,7 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/server/INSTALL.en.md#part-9-telegram-and-email-notifications-optional"
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/server/INSTALL.en.md#part-9-telegram-and-email-notifications-optional"
     }
   },
   {
@@ -188,6 +244,7 @@
     "group": "storage",
     "ru": {
       "title": "Выбрать и проверить хранилище для копий",
+      "summary": "Диски, USB, SMB, SFTP, FTP и FTPS, WebDAV, S3 и облачные диски.",
       "intro": "У архива на USB-диске, сетевой папки и облачного бакета разные требования к формату и доступу. Выберите назначение, которое подходит вашему заданию, и проверьте его из клиента перед первой копией.",
       "sections": [
         {
@@ -261,16 +318,16 @@
           "id": "cloud",
           "title": "Подключить облачный диск",
           "paragraphs": [
-            "В основном клиенте Windows администратор открывает **Настройки → Все настройки → Учётные записи сетевых папок, серверов и облачных дисков** и выбирает сервис. Завершите вход на странице провайдера. Если браузер не вернулся в клиент, вставьте выданный код или адрес в окно подключения.",
-            "Google Диск хранит копии в папке `CUSTOS`, Яндекс Диск и Dropbox используют папку приложения. Аккаунт подключается на каждой машине отдельно. В Monitor при редактировании задания можно выбрать уже подключённый на ней аккаунт. Для восстановления на другой машине подключите там тот же аккаунт и укажите папку с копиями."
+            "Клиенты Windows, macOS и Linux подключаются к Google Диску, Яндекс Диску и Dropbox напрямую. Войдите в аккаунт на машине, где работает задание. Затем выберите его в назначениях на самой машине или через Monitor. Для восстановления на другом компьютере подключите тот же аккаунт."
           ],
           "note": "В Windows Legacy нет назначений Google Диск, Яндекс Диск и Dropbox. Серверное назначение S3 и Object Lock в этой редакции доступны."
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.0/client/README.ru.md#копии-на-серверах-sftp-ftp-webdav-s3"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#копии-на-серверах-sftp-ftp-webdav-s3"
     },
     "en": {
       "title": "Choose and test a backup destination",
+      "summary": "Compare local disks, USB, SMB, SFTP, FTP, FTPS, WebDAV, S3 and cloud drives.",
       "intro": "A USB disk, a network share and an object storage bucket support different archive formats and ways to sign in. Choose a destination that fits the task and test it from the client before the first backup.",
       "sections": [
         {
@@ -344,13 +401,12 @@
           "id": "cloud",
           "title": "Connect a cloud drive",
           "paragraphs": [
-            "In the standard Windows client, an administrator opens **Settings → All settings** and selects the provider under accounts for network folders, servers and cloud drives. Finish sign-in on the provider’s page. If the browser does not return to the client, paste the supplied code or address into the connection dialog.",
-            "Google Drive stores backups under `CUSTOS`. Yandex Disk and Dropbox use their application folders. Connect the account separately on each machine. When editing a task in Monitor, select an account already connected on that machine. To restore elsewhere, connect that same account on the recovery machine and select the backup folder."
+            "Clients for Windows, macOS and Linux can use Google Drive, Yandex Disk and Dropbox directly. Sign in on the machine that runs the task, then select that account in the destination settings on the machine or in Monitor. To restore on another computer, connect the same account there."
           ],
           "note": "Windows Legacy omits Google Drive, Yandex Disk and Dropbox destinations. It supports S3 server destinations and Object Lock."
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.0/client/README.md#backups-on-servers-sftp-ftp-webdav-s3"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#backups-on-servers-sftp-ftp-webdav-s3"
     }
   },
   {
@@ -358,6 +414,7 @@
     "group": "storage",
     "ru": {
       "title": "Сохранить базу и проверить её восстановление",
+      "summary": "Дампы MySQL, MariaDB и PostgreSQL вместе с файлами приложения.",
       "intro": "В задании Windows-клиента можно сохранить файлы приложения вместе с логическими дампами MySQL, MariaDB или PostgreSQL. Чтобы проверить комплект, восстановите SQL-файлы в отдельную папку и загрузите их в тестовую СУБД.",
       "sections": [
         {
@@ -419,10 +476,11 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.0/client/README.ru.md#базы-данных-mysql-mariadb-postgresql-ospanel"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#базы-данных-mysql-mariadb-postgresql-ospanel"
     },
     "en": {
       "title": "Back up a database and test its recovery",
+      "summary": "Include MySQL, MariaDB and PostgreSQL dumps alongside application files.",
       "intro": "A Windows client task can back up application files alongside logical dumps of MySQL, MariaDB or PostgreSQL. Test the set by restoring its SQL files into a separate folder and loading them into a test database server.",
       "sections": [
         {
@@ -484,7 +542,259 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.0/client/README.md#databases-mysql-mariadb-postgresql-ospanel"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#databases-mysql-mariadb-postgresql-ospanel"
+    }
+  },
+  {
+    "slug": "cloud-drives",
+    "group": "storage",
+    "ru": {
+      "title": "Google Диск, Яндекс Диск и Dropbox",
+      "summary": "Вход через приложение или терминал и восстановление из облака.",
+      "intro": "Подключите облачный диск на компьютере, который будет делать копии. В Monitor можно выбрать аккаунт, уже подключённый на этой машине.",
+      "sections": [
+        {
+          "id": "desktop",
+          "title": "Войти через приложение CUSTOS",
+          "steps": [
+            "В основном клиенте Windows или Linux Desktop откройте **Настройки → Все настройки… → Учётные записи сетевых папок, серверов и облачных дисков** с правами администратора. На Mac откройте **Все настройки → Учётные записи**.",
+            "Выберите сервис. Разрешите приложению доступ на странице провайдера в браузере. Если сервис покажет код, вставьте его в окно CUSTOS.",
+            "Откройте **Назначения** задания. Добавьте облачный диск, выберите подключённый аккаунт и папку. Для Google Диска программа создаёт папку `CUSTOS`, для Яндекс Диска и Dropbox использует папку приложения."
+          ],
+          "note": "Если в сборке нет готового приложения OAuth для сервиса, зарегистрируйте своё по инструкции на GitHub внизу страницы. В окне входа Windows или Linux выберите **Свои приложения…**. Для Google Диска и Яндекс Диска нужны Client ID и секрет приложения, для Dropbox достаточно Client ID."
+        },
+        {
+          "id": "headless",
+          "title": "Войти на Linux-сервере без графического интерфейса",
+          "paragraphs": [
+            "Для Google Диска выполните команду ниже. Для Яндекс Диска замените `gdrive` на `yadisk`, для Dropbox — на `dropbox`. При использовании собственного приложения сначала задайте его параметры командой `sudo custos cloud app gdrive` с кодом своего сервиса."
+          ],
+          "code": "sudo custos cloud login gdrive",
+          "note": "Если браузер для входа в Google открыт на другой машине, сначала выполните на ней команду SSH, которую покажет CUSTOS. Оставьте соединение открытым до завершения входа. Для Яндекс Диска и Dropbox введите в терминале код из браузера. Команда `sudo custos cloud list` покажет подключённые аккаунты."
+        },
+        {
+          "id": "format",
+          "title": "Настроить формат и запустить задание",
+          "paragraphs": [
+            "Выберите **ZIP** или **Без сжатия**. Если задание записывает копии сразу в несколько мест, формат должен подходить каждому из них. Для облачных дисков доступны полные, инкрементальные и дифференциальные копии.",
+            "Если у провайдера есть ограничение на размер файла, задайте размер части ZIP. При восстановлении программа соберёт части сама. Сохраните задание и сделайте пробную копию небольшой папки."
+          ]
+        },
+        {
+          "id": "restore",
+          "title": "Проверить копию на другом компьютере",
+          "steps": [
+            "Подключите там тот же аккаунт. В окне восстановления выберите **Копии на сервере или в облаке → Указать…**.",
+            "Укажите сервис, аккаунт и папку с копиями. Найдите набор за нужную дату и восстановите его в отдельную пустую папку.",
+            "Откройте несколько восстановленных файлов и сравните их с исходными."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#облачные-диски-google-drive-яндекс-диск-dropbox"
+    },
+    "en": {
+      "title": "Google Drive, Yandex Disk and Dropbox",
+      "summary": "Sign in from the app or terminal and restore from the cloud.",
+      "intro": "Connect a cloud drive on the computer that runs your backups. Monitor lets you choose an account already connected on that machine.",
+      "sections": [
+        {
+          "id": "desktop",
+          "title": "Sign in from the desktop app",
+          "steps": [
+            "In the standard Windows client or Linux Desktop, open **Settings → All settings… → Accounts for network folders, servers and cloud drives** as an administrator. On a Mac, open **All settings → Accounts**.",
+            "Choose the service and approve access on the provider’s page in your browser. If the service shows a code, paste it into CUSTOS.",
+            "Open the task’s **Destinations**. Add the cloud drive, select the connected account and choose a folder. CUSTOS creates a `CUSTOS` folder on Google Drive and uses the app folder on Yandex Disk and Dropbox."
+          ],
+          "note": "If your build has no OAuth app for the service, register your own using the GitHub guide at the end of this page. On Windows or Linux, choose **Own applications…** in the sign-in dialog. Google Drive and Yandex Disk require a client ID and app secret. Dropbox requires only the client ID."
+        },
+        {
+          "id": "headless",
+          "title": "Sign in on a headless Linux server",
+          "paragraphs": [
+            "Run the command below for Google Drive. For Yandex Disk, replace `gdrive` with `yadisk`. For Dropbox, use `dropbox`. If you registered an app, first configure it with `sudo custos cloud app gdrive`, using your provider’s name."
+          ],
+          "code": "sudo custos cloud login gdrive",
+          "note": "If you sign in to Google from another machine, first run the SSH command CUSTOS displays on the machine with the browser. Keep that connection open until sign-in finishes. For Yandex Disk and Dropbox, enter the browser code in the terminal. Use `sudo custos cloud list` to see connected accounts."
+        },
+        {
+          "id": "format",
+          "title": "Choose the format and run the task",
+          "paragraphs": [
+            "Choose **ZIP** or **No compression**. If the same task writes to several destinations, choose a format that works with all of them. Cloud drives support full, incremental and differential backups.",
+            "If the service limits individual file sizes, set a ZIP part size. CUSTOS joins the parts during restore. Save the task and run a test backup of a small folder."
+          ]
+        },
+        {
+          "id": "restore",
+          "title": "Verify the backup on another computer",
+          "steps": [
+            "Connect the same account there. In the restore window select **Backups on a server or a cloud drive → Choose…**.",
+            "Select the service, account and backup folder. Find the set for the date you want and restore it to a separate empty folder.",
+            "Open a few recovered files and compare them with the originals."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#cloud-drives-google-drive-yandex-disk-dropbox"
+    }
+  },
+  {
+    "slug": "path-checks",
+    "group": "storage",
+    "ru": {
+      "title": "Проверка имён файлов и длины путей",
+      "summary": "Сокращение имён в копии и возврат исходных при восстановлении.",
+      "intro": "У внешнего диска и сетевой папки могут быть разные ограничения. Проверьте задание до первой записи и выберите, как сохранить документы с длинными именами.",
+      "sections": [
+        {
+          "id": "test",
+          "title": "Проверить каждое назначение",
+          "steps": [
+            "В Windows, macOS или Linux Desktop выделите задание и нажмите **Тест**. В карточке появится результат для каждого назначения. Нажмите **Показать в журнале**, чтобы увидеть подробности.",
+            "Для сетевой папки нажмите **Проверить доступ** в редакторе назначения. Короткие пробы уточняют допустимую длину имени на SMB. Предел длины полного пути на NAS иногда остаётся неизвестным.",
+            "В Monitor откройте задание и найдите **Проверка путей назначения**. Дождитесь результата для текущей версии задания. Подробный список путей доступен в журнале на машине."
+          ]
+        },
+        {
+          "id": "shorten",
+          "title": "Сохранить вложенные папки и длинные имена",
+          "paragraphs": [
+            "Если копируете обычные файлы на диск, USB-накопитель или в сетевую папку, откройте **Назначения** и включите **Сокращать несовместимые имена и пути в копии**. CUSTOS запишет исходные имена в манифест набора. Храните его рядом с файлами.",
+            "В режиме зеркала имена остаются исходными. При необходимости выберите более короткий путь к папке назначения. Для ZIP и 7z достаточно, чтобы хранилище принимало имя самого архива, а папка восстановления поддерживала пути внутри него."
+          ]
+        },
+        {
+          "id": "server",
+          "title": "Проверить задание в терминале Linux",
+          "paragraphs": [
+            "Замените `Документы` на имя или идентификатор своего задания. Первая команда запускает проверку, вторая показывает состояние или последний результат."
+          ],
+          "code": "sudo custos test 'Документы'\ncustos test --status 'Документы'",
+          "note": "Текущую настройку показывает `custos paths 'Документы'`. Включить сокращение можно командой `sudo custos paths 'Документы' --shorten on`. После изменения настроек служба проверит пути заново."
+        },
+        {
+          "id": "recover",
+          "title": "Сверить имена после восстановления",
+          "paragraphs": [
+            "Сделайте пробную копию. Восстановите набор с сокращёнными путями через CUSTOS 1.7.2 или новее в отдельную пустую папку на диске, который поддерживает исходные имена. Сравните вложенность папок, написание имён и регистр букв.",
+            "Для имён Unix с двоеточием или обратной косой чертой используйте файловую копию на подходящем томе либо включите сокращение. При извлечении из архива CUSTOS не сохраняет эти символы в составе имени."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#проверка-имён-и-путей"
+    },
+    "en": {
+      "title": "Check file names and path lengths",
+      "summary": "Shorten names in a backup and recover the originals during restore.",
+      "intro": "A removable drive and a network share can have different limits. Test the task before the first run and choose how to store long file names.",
+      "sections": [
+        {
+          "id": "test",
+          "title": "Test each destination",
+          "steps": [
+            "On Windows, macOS or Linux Desktop, select the task and choose **Test**. The task card shows a result for each destination. Select **Show in journal** to see details.",
+            "For a network share, use **Check access** in the destination editor. Small test files help determine SMB name limits. The full path limit on a NAS can remain unknown.",
+            "In Monitor, open the task and look for **Destination path check**. Wait for a result for the current task revision. The journal on the machine lists the affected paths."
+          ]
+        },
+        {
+          "id": "shorten",
+          "title": "Preserve nested folders and long names",
+          "paragraphs": [
+            "For plain file backups to a local disk, USB drive or network share, open **Destinations** and enable **Shorten incompatible names and paths in the copy**. CUSTOS records the originals in the backup set manifest. Keep that file with the set.",
+            "A mirror preserves the original paths. If needed, choose a shorter destination root. For ZIP and 7z, the backup storage must accept the archive name and the restore folder must support the paths inside it."
+          ]
+        },
+        {
+          "id": "server",
+          "title": "Test a task from the Linux terminal",
+          "paragraphs": [
+            "Replace `Documents` with your own task name or ID. The first command runs a check. The second shows its status or most recent result."
+          ],
+          "code": "sudo custos test 'Documents'\ncustos test --status 'Documents'",
+          "note": "Use `custos paths 'Documents'` to see the current setting. Enable shortening with `sudo custos paths 'Documents' --shorten on`. The service checks paths again when you change the setting."
+        },
+        {
+          "id": "recover",
+          "title": "Check names after a restore",
+          "paragraphs": [
+            "Run a test backup. Use CUSTOS 1.7.2 or newer to restore the set with shortened paths to a separate empty folder on a drive that accepts the original names. Compare the folder structure, spelling and case.",
+            "For Unix names containing a colon or a backslash, use a plain file backup on a suitable volume or enable shortening. Extracting from an archive cannot preserve these characters within file names."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#testing-file-names-and-paths"
+    }
+  },
+  {
+    "slug": "monitor-wall",
+    "group": "monitor",
+    "ru": {
+      "title": "Настенный экран CUSTOS Monitor",
+      "summary": "Сводка и смена страниц с карточками машин на дисплее.",
+      "intro": "Выведите на отдельный монитор или телевизор состояние машин, итоги запусков за сутки и прогноз свободного места.",
+      "sections": [
+        {
+          "id": "open",
+          "title": "Открыть сводку на дисплее",
+          "steps": [
+            "В Monitor откройте **Настройки → Zabbix и настенный экран**. В блоке **Настенный экран** скопируйте ссылку.",
+            "Откройте её в браузере на дисплее. На компьютере с Windows или Linux можно включить полноэкранный режим клавишей F11.",
+            "Проверьте время обновления. Monitor запрашивает новые данные и настройки экрана каждые 30 секунд. Если связь прервётся, вверху появится предупреждение."
+          ],
+          "note": "Ссылка содержит токен и открывает экран без входа. Сохраните её только на нужных устройствах. Если потребуется заменить ссылку, нажмите **Сгенерировать новый токен** и откройте новую ссылку на дисплеях."
+        },
+        {
+          "id": "rotate",
+          "title": "Выбрать страницы и время показа",
+          "paragraphs": [
+            "Для общей картины в поле **Что показывать** выберите **Только дежурный экран**. На нём видны открытые проблемы, запуски за последние сутки и место в хранилищах.",
+            "В режиме **Дежурный экран и парк машин** сводку сменяют страницы с карточками машин. Число карточек зависит от размера экрана. По умолчанию каждая страница видна 10 секунд. Можно выбрать интервал от 5 до 300 секунд."
+          ]
+        },
+        {
+          "id": "access",
+          "title": "Разрешить доступ с выбранных адресов",
+          "paragraphs": [
+            "В поле **Откуда можно** укажите по одному IP-адресу или подсети в строке. Этот список общий для Zabbix и настенных экранов. Если используете Zabbix, включите в него и адрес сервера Zabbix.",
+            "Сохраните настройки и проверьте доступ с каждого дисплея. При пустом списке открыть ссылку с действующим токеном можно с любого адреса."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/server/INSTALL.md#настенный-экран"
+    },
+    "en": {
+      "title": "CUSTOS Monitor wall screen",
+      "summary": "Show the overview and rotate through pages of machine cards.",
+      "intro": "Use a separate monitor or TV to see machine status, the last day’s backup results and storage forecasts.",
+      "sections": [
+        {
+          "id": "open",
+          "title": "Open the overview on a display",
+          "steps": [
+            "In Monitor, open **Settings → Zabbix and wall screen**. Copy the link in the **Wall screen** section.",
+            "Open the link in the browser on your display. On Windows or Linux, press F11 to enter full screen.",
+            "Check the last update time. The display requests new data and settings every 30 seconds. A warning at the top indicates a lost connection."
+          ],
+          "note": "The link contains an access token and opens the screen without signing in. Save it only on intended devices. To replace the link, generate a new token and open the new link on each display."
+        },
+        {
+          "id": "rotate",
+          "title": "Choose what to display and for how long",
+          "paragraphs": [
+            "Under **What to display**, select **Duty overview only** for a steady view of open problems, runs over the last 24 hours and available space.",
+            "In **Duty overview and machine fleet** mode, pages of machine cards follow the overview. Each page fits as many cards as the screen allows. The default interval is 10 seconds per page. You can set it between 5 and 300 seconds."
+          ]
+        },
+        {
+          "id": "access",
+          "title": "Limit access by address",
+          "paragraphs": [
+            "Enter one IP address or subnet per line in the allowed address list. This list applies to both Zabbix and wall screens. Include the Zabbix server address if you use it.",
+            "Save the settings and verify access on each display. An empty list accepts connections from every address with a valid token."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/server/INSTALL.en.md#wall-screen"
     }
   }
 ]

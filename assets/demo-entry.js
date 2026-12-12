@@ -1,31 +1,20 @@
 (() => {
   const workspace = document.getElementById('workspace');
+  if (!workspace) return;
   const picker = document.getElementById('lab-lessons');
-  if (!workspace || !picker) return;
-  const trigger = picker.querySelector('summary');
-
-  function closePicker(returnFocus) {
-    picker.open = false;
-    if (returnFocus) trigger.focus({preventScroll: true});
-  }
-
-  picker.addEventListener('keydown', event => {
-    if (picker.open && event.key === 'Escape') {
-      event.preventDefault();
-      closePicker(true);
-    }
-  });
+  const trigger = document.getElementById('lab-tutorial');
+  trigger.addEventListener('click', () => picker.showModal());
   picker.addEventListener('click', event => {
+    if (event.target === picker) {
+      const area = picker.getBoundingClientRect();
+      if (event.clientX < area.left || event.clientX > area.right ||
+          event.clientY < area.top || event.clientY > area.bottom) picker.close();
+    }
     const option = event.target.closest('button[data-lesson-view]');
     if (!option) return;
-    closePicker(true);
+    picker.close();
     workspace.dispatchEvent(new CustomEvent('custos-lesson', {
       detail: {app: option.dataset.lessonApp, view: option.dataset.lessonView}
     }));
   });
-  function dismissOutside(event) {
-    if (picker.open && !picker.contains(event.target)) closePicker(false);
-  }
-  document.addEventListener('pointerdown', dismissOutside);
-  document.addEventListener('focusin', dismissOutside);
 })();

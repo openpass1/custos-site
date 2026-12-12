@@ -4,6 +4,7 @@
     "group": "platforms",
     "ru": {
       "title": "Установить CUSTOS на Mac",
+      "summary": "Доступ к папкам, пробная копия и управление службой.",
       "intro": "Установите службу, дайте ей доступ к папкам и восстановите пробную копию. После настройки Mac продолжит выполнять расписание с закрытым окном CUSTOS и после выхода пользователя.",
       "sections": [
         {
@@ -49,10 +50,11 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.0/client/README.ru.md#macos"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#macos"
     },
     "en": {
       "title": "Install CUSTOS on a Mac",
+      "summary": "Grant folder access, run a test backup and manage the service.",
       "intro": "Install the service, grant access to your folders and restore a test backup. Once configured, the Mac runs scheduled backups with the CUSTOS window closed and even after you sign out.",
       "sections": [
         {
@@ -98,14 +100,15 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.0/client/README.md#macos"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#macos"
     }
   },
   {
     "slug": "linux-desktop",
     "group": "platforms",
     "ru": {
-      "title": "Установить клиент на рабочий стол Linux",
+      "title": "Установить Linux Desktop",
+      "summary": "Выбор DEB или RPM, установка и первая копия через окно клиента.",
       "intro": "Пакет для рабочего стола устанавливает окно и службу резервного копирования. Подберите пакет по дистрибутиву и процессору, затем проверьте копирование и восстановление под своей учётной записью.",
       "sections": [
         {
@@ -198,14 +201,15 @@
           "bullets": [
             "Локальные задания работают без Monitor. Чтобы отправлять отчёты, скопируйте строку из **Подключение → Клиент с интерфейсом** в Monitor. В клиенте откройте **Настройки → Все настройки… → Сервер мониторинга**, вставьте строку и нажмите **Подключить**. Сравните отпечаток ключа и одобрите машину в Monitor.",
             "В строке состояния зелёный индикатор сервера означает связь с Monitor. Если окно потеряло связь с местной службой, её можно запустить через меню значка CUSTOS в трее. Linux может запросить авторизацию PolicyKit. Без трея проверьте `systemctl status custos.service`.",
-            "У самостоятельного пакетного клиента обновление выбирают в **Все настройки… → Обновления**, затем устанавливают скачанный DEB или RPM менеджером пакетов. Пакетный клиент, управляемый через Monitor, получает обновление окна и службы из общего пакета Linux."
+            "Для самостоятельного обновления откройте **Все настройки… → Обновления** и установите скачанный DEB или RPM менеджером пакетов. При обновлении через Monitor администратор выбирает версию в строке **Linux-агент**. Машина скачает пакет для своей архитектуры с GitHub Releases. Для этого ей нужен доступ по HTTPS."
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/linux/desktop/README.ru.md"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/linux/desktop/README.ru.md"
     },
     "en": {
       "title": "Install the Linux desktop client",
+      "summary": "Choose a DEB or RPM package and run a backup in the desktop app.",
       "intro": "The desktop package installs the graphical client and the backup service. Choose a package for your distribution and processor, then test a backup and restore from your own account.",
       "sections": [
         {
@@ -298,11 +302,11 @@
           "bullets": [
             "Local tasks work independently of Monitor. To send reports, copy the connection string under **Connect → Desktop client** in Monitor. In the client, open **Settings → All settings… → Monitoring server**, paste the string and choose **Connect**. Compare the key fingerprint and approve the machine in Monitor.",
             "The green server indicator in the status bar means that Monitor is online. If the window loses contact with the local service, use the CUSTOS tray menu to start the service. Linux may show a PolicyKit authorization prompt. On desktops without a tray, check `systemctl status custos.service`.",
-            "For a standalone package installation, check **All settings… → Updates** and install the downloaded DEB or RPM with the package manager. A packaged desktop managed by Monitor receives updates to both its window and its service from the shared Linux package."
+            "For a standalone installation, open **All settings… → Updates** and install the downloaded DEB or RPM with your package manager. For updates through Monitor, the administrator selects a release under **Linux agent**. The machine needs HTTPS access to GitHub Releases to download the package for its architecture."
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/linux/desktop/README.md"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/linux/desktop/README.md"
     }
   },
   {
@@ -310,6 +314,7 @@
     "group": "platforms",
     "ru": {
       "title": "Настроить агент на Linux-сервере",
+      "summary": "Служба systemd, подключение к Monitor и проверка снимков.",
       "intro": "На сервере без графического интерфейса systemd запускает службу CUSTOS. Задания можно создавать в Monitor, а с самого сервера — проверить состояние, запустить копию и восстановить файлы на выбранную дату.",
       "sections": [
         {
@@ -360,10 +365,11 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.ru.md#custos-для-linux"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#custos-для-linux"
     },
     "en": {
       "title": "Set up the agent on a headless Linux server",
+      "summary": "Set up the systemd service, connect to Monitor and check snapshots.",
       "intro": "On a server without a desktop, systemd runs the CUSTOS service. Create tasks in Monitor and use the server terminal to check the service, start a backup and restore files from a particular date.",
       "sections": [
         {
@@ -414,7 +420,97 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.md#custos-for-linux"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#custos-for-linux"
+    }
+  },
+  {
+    "slug": "linux-restore",
+    "group": "platforms",
+    "ru": {
+      "title": "Восстановление файлов на Linux через Monitor",
+      "summary": "Восстановление из браузера и выбор своей папки в терминале.",
+      "intro": "Выберите копию в браузере. Агент развернёт её в новой папке на Linux-машине, где выполнялось задание. Данные останутся на этой машине.",
+      "sections": [
+        {
+          "id": "prepare",
+          "title": "Проверить подключение",
+          "paragraphs": [
+            "В разделе **Машины** откройте подтверждённую Linux-машину, которая сейчас на связи. Выберите существующее задание. Для восстановления нужен агент с поддержкой этой команды и включённым разрешением **Разрешить серверу менять задания**.",
+            "Агент использует учётную запись назначения и пароль архива из задания. Если для старого набора нужен другой пароль, восстановите его из терминала."
+          ]
+        },
+        {
+          "id": "restore",
+          "title": "Выбрать набор и посмотреть результат",
+          "steps": [
+            "Откройте **Ещё → Восстановить файлы** и нажмите **Найти доступные копии**.",
+            "Выберите набор за нужную дату и нажмите **Восстановить**. Команда **Запросить состояние** покажет ход работы или результат.",
+            "Сверьте число файлов и путь в Monitor. Откройте указанную папку на Linux-машине с правами администратора. По умолчанию это `/var/lib/custos/restores/<job_id>`. Сравните несколько знакомых документов с исходными."
+          ],
+          "note": "Команда **Остановить восстановление** отправит агенту запрос на остановку. Файлы, которые агент уже записал, останутся в папке."
+        },
+        {
+          "id": "local",
+          "title": "Выбрать свой каталог в терминале",
+          "paragraphs": [
+            "Чтобы задать путь, разовый пароль или режим замены файлов, войдите на Linux-машину. Найдите набор по заданию или по папке с копиями. Например, для диска с копиями от другого компьютера используйте `--from`."
+          ],
+          "code": "sudo custos restore list --from /mnt/backup",
+          "note": "Для пробного восстановления подставьте ID набора из первого столбца вместо `RUN_ID` и выберите пустой каталог вне источника и хранилища."
+        },
+        {
+          "id": "run",
+          "title": "Проверить локальное восстановление",
+          "code": "sudo custos restore start --from /mnt/backup --set RUN_ID --to /srv/restored",
+          "paragraphs": [
+            "По умолчанию агент пропускает существующие файлы. Команда показывает ход восстановления до завершения. В другом терминале можно проверить состояние через `sudo custos restore status`."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#custos-для-linux"
+    },
+    "en": {
+      "title": "Restore files to Linux from Monitor",
+      "summary": "Restore from the browser or specify a directory in the terminal.",
+      "intro": "Choose a backup in the browser. The agent restores it into a new directory on the Linux machine that ran the task. The files stay on that machine.",
+      "sections": [
+        {
+          "id": "prepare",
+          "title": "Check the connection",
+          "paragraphs": [
+            "Under **Machines**, open an approved Linux machine that is online. Select an existing task. The agent must support remote restore and have **Allow the server to change tasks** enabled.",
+            "The agent uses the task’s saved destination account and archive password. Use the terminal if an older set needs a different password."
+          ]
+        },
+        {
+          "id": "restore",
+          "title": "Choose a backup and inspect the result",
+          "steps": [
+            "Choose **More → Restore backup files** and select **Find available backups**.",
+            "Select the backup for the date you want and choose **Restore**. Select **Request status** for progress or the final result.",
+            "Check the file count and output path in Monitor. On the Linux machine, open that directory as an administrator. The default is `/var/lib/custos/restores/<job_id>`. Compare a few familiar documents with the originals."
+          ],
+          "note": "**Stop restore** asks the agent to stop. Files already written remain in the output directory."
+        },
+        {
+          "id": "local",
+          "title": "Choose a custom directory in the terminal",
+          "paragraphs": [
+            "To specify a destination, enter a password for one restore or change how to handle existing files, log in to the Linux machine. Find the set by task or by backup directory. For example, use `--from` on a drive holding backups from another computer."
+          ],
+          "code": "sudo custos restore list --from /mnt/backup",
+          "note": "For a test restore, replace `RUN_ID` with the set ID from the first column and choose an empty directory outside the source and backup storage."
+        },
+        {
+          "id": "run",
+          "title": "Verify the local restore",
+          "code": "sudo custos restore start --from /mnt/backup --set RUN_ID --to /srv/restored",
+          "paragraphs": [
+            "The agent skips existing files by default. The command displays progress until the restore finishes. You can check the current status in a second terminal with `sudo custos restore status`."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#custos-for-linux"
     }
   }
 ]

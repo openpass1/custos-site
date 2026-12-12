@@ -103,7 +103,7 @@
     let restoreSource='task',restoreSourcePath='',restoreMode='original',restoreTarget='C:\\Restore',restoreExisting='skip',restoreSearched=true;
     let bottom = view === "history" ? "runs" : "journal";
     let showCard = !!(view==='tasks' && deepId && localTasks(store.read()).some(q=>q.id===deepId)) || store.read().settings.clientCard!==false;
-    let cardWidth = null, upperHeight = null;
+    let cardWidth = null, upperHeight = null, allColumns = false;
     let menu = "", severity = "all", selectedOnly = false;
     let activeSort = "name", descending = false;
     let journalSelection = new Set(), lastJournalIndex = -1;
@@ -203,20 +203,22 @@
     }
     function scheduleInfo(task) {
       const {text,upcoming}=window.CustosTaskEditor.describeSchedule(task,lang,new Date(),task.enabled?1:0);
-      return {schedule:text,next:task.enabled && upcoming.length?date(upcoming[0].toISOString()):''};
+      const compact=window.CustosTaskEditor.describeSchedule({...task,catchUp:false},lang,new Date(),0).text;
+      return {schedule:text,compact,next:task.enabled && upcoming.length?date(upcoming[0].toISOString()):''};
     }
     function taskState(item,run) {return item.id===activeRun?.id?'running':!item.enabled?'off':run?.status||'empty';}
     function taskView(data) {
       const tasks=localTasks(data), runs=localRuns(data), task=selected(tasks,selectedTask);
       selectedTask=lastTask=task?.id || '';
+      if(view==='tasks')ctx.followTask?.(selectedTask);
       const columns=[['name',t('Задание','Task')],['size',t('Объём','Size')],['type',t('Тип','Type')],['schedule',t('Расписание','Schedule')],['last',t('Последний запуск','Last run')],['result',t('Результат','Result')],['next',t('Следующий запуск','Next run')]];
       const rows=tasks.map(q=>{const r=runs.find(x=>x.taskId===q.id);return {q,r,code:taskState(q,r),name:label(q.name),size:q.size,type:typeText(q.type),...scheduleInfo(q),last:r?.startedAt||'',result:stateLabel(taskState(q,r))};});
       const collate=new Intl.Collator(lang,{numeric:true});
       rows.sort((a,b)=>(activeSort==='size'?a.size-b.size:collate.compare(a[activeSort],b[activeSort]))*(descending?-1:1));
       const heads=columns.map(([key,title])=>'<th scope="col"'+(key===activeSort?' aria-sort="'+(descending?'descending':'ascending')+'"':'')+'><button data-act="sort" data-id="'+key+'">'+s(title)+(key===activeSort?glyph(descending?'arrow_downward':'arrow_upward'):'')+'</button></th>').join('');
       const cell=text=>'<td title="'+s(text)+'">'+s(text)+'</td>';
-      const lines=rows.map(({q,r,code,name,size,type,schedule,next})=>'<tr data-row-id="'+s(q.id)+'" class="'+(q.id===selectedTask?'cw-selected':'')+'"><td><button class="cw-pick" data-act="task" data-id="'+s(q.id)+'" aria-pressed="'+(q.id===selectedTask)+'" title="'+s(name)+'"><i class="cw-state cw-'+s(code)+'">'+glyph(stateIcons[code])+'</i><span>'+s(name)+'</span></button></td>'+cell('≈ '+mb(size))+cell(type)+cell(schedule)+cell(r?date(r.startedAt):'—')+'<td>'+status(code)+'</td>'+cell(next||'—')+'</tr>').join('');
-      return '<div class="cw-upper'+(showCard?'':' cw-nocard')+'"><section class="cw-pane cw-list"><div class="cw-title"><h2>'+s(titles.tasks)+'</h2><span>'+tasks.length+'</span></div><div class="cw-table-scroll"><table class="cw-table"><colgroup>'+[160,116,130,170,150,180,140].map(w=>'<col style="width:'+w+'px">').join('')+'</colgroup><thead><tr>'+heads+'</tr></thead><tbody>'+lines+'</tbody></table></div></section>'+(showCard?'<div class="cw-grip vertical" data-divider="card" role="separator" tabindex="0" aria-orientation="vertical" aria-label="'+s(t('Ширина карточки','Card width'))+'" aria-valuemin="220" aria-valuenow="'+(cardWidth||350)+'"></div><aside class="cw-pane cw-card">'+(task?taskCard(data,task,runs,rows.find(r=>r.q.id===task.id)):empty(t('Выберите задание в списке','Select a task in the list')))+'</aside>':'')+'</div><div class="cw-grip horizontal" data-divider="height" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="'+s(t('Высота списка заданий','Task list height'))+'" aria-valuemin="175" aria-valuemax="540" aria-valuenow="'+(upperHeight||400)+'"></div>';
+      const lines=rows.map(({q,r,code,name,size,type,schedule,compact,next})=>'<tr data-row-id="'+s(q.id)+'" class="'+(q.id===selectedTask?'cw-selected':'')+'"><td><button class="cw-pick" data-act="task" data-id="'+s(q.id)+'" aria-pressed="'+(q.id===selectedTask)+'" title="'+s(name)+'"><i class="cw-state cw-'+s(code)+'">'+glyph(stateIcons[code])+'</i><span>'+s(name)+'</span></button></td>'+cell('≈ '+mb(size))+cell(type)+'<td title="'+s(schedule)+'"><span class="cw-schedule">'+s(schedule)+'</span><span class="cw-compact-schedule">'+s(compact)+'</span></td>'+cell(r?date(r.startedAt):'—')+'<td>'+status(code)+'</td>'+cell(next||'—')+'</tr>').join('');
+      return '<div class="cw-upper'+(showCard?'':' cw-nocard')+'"><section class="cw-pane cw-list"><div class="cw-title"><h2>'+s(titles.tasks)+'</h2><span>'+tasks.length+'</span><button type="button" class="cw-columns" data-act="columns" aria-pressed="'+allColumns+'">'+s(allColumns?t('Компактно','Compact'):t('Все столбцы','All columns'))+'</button></div><div class="cw-table-scroll'+(allColumns?' cw-table-full':'')+'"><table class="cw-table"><colgroup>'+[160,116,130,170,150,180,140].map(w=>'<col style="width:'+w+'px">').join('')+'</colgroup><thead><tr>'+heads+'</tr></thead><tbody>'+lines+'</tbody></table></div></section>'+(showCard?'<div class="cw-grip vertical" data-divider="card" role="separator" tabindex="0" aria-orientation="vertical" aria-label="'+s(t('Ширина карточки','Card width'))+'" aria-valuemin="220" aria-valuenow="'+(cardWidth||350)+'"></div><aside class="cw-pane cw-card">'+(task?taskCard(data,task,runs,rows.find(r=>r.q.id===task.id)):empty(t('Выберите задание в списке','Select a task in the list')))+'</aside>':'')+'</div><div class="cw-grip horizontal" data-divider="height" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="'+s(t('Высота списка заданий','Task list height'))+'" aria-valuemin="175" aria-valuemax="540" aria-valuenow="'+(upperHeight||400)+'"></div>';
     }
     function taskCard(data,q,runs,sched) {
       const run=runs.find(x=>x.taskId===q.id),success=runs.find(x=>x.taskId===q.id && x.status==='success'), code=taskState(q,run);
@@ -238,7 +240,7 @@
       const all=runs.flatMap(r=>logLines(r).map((text,index)=>({r,text,index,kind:index===r.log.length-1?(r.status==='failed'?'error':r.status==='cancelled'?'warning':'info'):'info'})).reverse());
       const lines=all.filter(line=>(!selectedOnly||line.r.taskId===selectedTask)&&(severity==='all'||(severity==='issues'&&line.kind!=='info')||line.kind==='error'));
       function journalRow({r,text,index,kind}) {const id=r.id+'/'+index;return '<button type="button" class="cw-logrow'+(journalSelection.has(id)?' cw-selected':'')+'" data-act="journal-row" data-id="'+s(id)+'" aria-pressed="'+journalSelection.has(id)+'"><time>'+s(date(r.startedAt))+'</time><i class="cw-level '+kind+'">'+glyph(kind+'+fill')+'</i><span><b>'+s(label(r.taskName))+'</b>: '+s(text)+'</span></button>';}
-      function historyRow(r) {const copy=data.copies.find(c=>c.runId===r.id);return '<tr data-run-id="'+s(r.id)+'"><td><button type="button" data-act="run-detail" data-id="'+s(r.id)+'">'+s(date(r.startedAt))+'</button></td><td>'+s(min(r.duration))+'</td><td>'+s(typeText(r.type || data.tasks.find(task=>task.id===r.taskId)?.type || 'full'))+'</td><td>'+s(r.trigger==='manual'?t('Вручную','Manual'):r.trigger==='scheduled'?t('По расписанию','Schedule'):'—')+'</td><td>'+(copy?.files.length??'—')+'</td><td>'+s(mb(r.size))+'</td><td>'+status(r.status)+'</td><td>'+s(logLines(r).at(-1))+'</td></tr>';}
+      function historyRow(r) {const copy=data.copies.find(c=>c.runId===r.id);return '<tr data-run-id="'+s(r.id)+'"><td><button type="button" data-act="run-detail" data-id="'+s(r.id)+'">'+s(date(r.startedAt))+'</button></td><td>'+s(min(r.duration))+'</td><td>'+s(typeText(r.type || data.tasks.find(task=>task.id===r.taskId)?.type || 'full'))+'</td><td>'+s(r.trigger==='manual'?t('Вручную','Manual'):r.trigger==='remote'?t('Из Monitor','From Monitor'):t('По расписанию','Schedule'))+'</td><td>'+(copy?.files.length??'—')+'</td><td>'+s(mb(r.size))+'</td><td>'+status(r.status)+'</td><td>'+s(logLines(r).at(-1))+'</td></tr>';}
       const filters='<div class="cw-filters"><select aria-label="'+s(t('Показать сообщения','Show messages'))+'" id="cl-severity">'+options([['all',t('Все сообщения','All messages')],['issues',t('Предупреждения и ошибки','Warnings and errors')],['error',t('Только ошибки','Errors only')]],severity)+'</select><label><input id="cl-selected-only" type="checkbox"'+(selectedOnly?' checked':'')+'>'+s(t('Только выбранные задания','Only selected tasks'))+'</label><small>'+s(t('Строк: ','Lines: ')+lines.length+' / '+all.length)+'</small></div>';
       const task=localTasks(data).find(q=>q.id===activeRun?.id);
       const journal=lines.length?lines.map(journalRow).join(''):empty(t('Нет сообщений','No messages'));
@@ -439,7 +441,7 @@
       render();
       if(action) [...root.querySelectorAll("button[data-act]")].find(button=>button.dataset.act===action && button.dataset.id===id)?.focus();
     }
-    function startEditor(id,clone=false) {
+    function startEditor(id,clone=false,showSchedule=false) {
       const current=id?localTasks(store.read()).find(task=>task.id===id):null;
       if ((id&&!current) || disposeEditor || activeRun?.id===id) return;
       const isNew=!current||clone;
@@ -447,7 +449,7 @@
       if(clone){delete model.id;model.name=label(model.name)+t(' (копия)',' (copy)');}
       const afterClose=()=>{disposeEditor=null;if(!disposed){render();refocus(isNew?'new':'edit',isNew?'':id);}};
       disposeEditor=window.CustosTaskEditor.open({root,store,t,lang,icon,model,isNew,compressionMemory,onSave:result=>saveTask(result,isNew),onClose:afterClose});
-      if(guide?.step===1 && !isNew && id===guide.taskId) {
+      if(showSchedule || (guide?.step===1 && !isNew && id===guide.taskId)) {
         const editor=document.querySelector('dialog.ce-editor[open]');
         editor?.querySelector('[data-ce-page="schedule"]')?.click();
         editor?.querySelector('[name="times"]')?.focus();
@@ -598,6 +600,7 @@
         case 'theme':case 'colour': store.update(data=>{data.settings[act==='theme'?'clientTheme':'clientColour']=id;});refocus(act,id);break;
         case 'toggle': store.update(data=>{const task=localTasks(data).find(q=>q.id===id);if(task) task.enabled=!task.enabled;});break;
         case 'sort': descending=activeSort===id?!descending:false;activeSort=id;render();refocus('sort',id);break;
+        case 'columns': allColumns=!allColumns;render();refocus('columns');break;
         case 'card': showCard=!showCard;store.update(data=>{data.settings.clientCard=showCard;});refocus('card');break;
         case 'pause': if(activeRun) {activeRun.paused=!activeRun.paused;publishProgress(activeRun);}refocus('pause');break;
         case 'bottom': bottom=id;journalSelection.clear();lastJournalIndex=-1;render();refocus('bottom',id);break;
@@ -733,6 +736,17 @@
       const run=event.target.closest('tr[data-run-id]');
       if(run) runLog(run.dataset.runId);
     }
+    function pairAction(event) {
+      const {taskId,action}=event.detail;
+      if(disposeEditor || dialog || !localTasks(store.read()).some(task=>task.id===taskId))return;
+      selectedTask=taskId;
+      if(action==='run'){
+        bottom='progress';
+        startRun(taskId);
+      }else if(action==='schedule'){
+        startEditor(taskId,false,true);
+      }
+    }
     function startGuide() {
       guide={step:0,done:Array(lessonNames.length).fill(false)};
       notice='';menu='';
@@ -770,6 +784,7 @@
     root.addEventListener('click',click);root.addEventListener('change',change);
     root.addEventListener('dblclick',doubleClick);root.addEventListener('keydown',keyboard);
     root.addEventListener('custos-tutorial',startGuide);
+    root.addEventListener('custos-task-action',pairAction);
     root.addEventListener('input',inputConnection);
     document.addEventListener('pointerdown',dismissMenu);
     root.addEventListener('contextmenu',journalMenu);
@@ -785,6 +800,7 @@
       root.removeEventListener("keydown",keyboard);
       root.removeEventListener("dblclick",doubleClick);
       root.removeEventListener("custos-tutorial",startGuide);
+      root.removeEventListener("custos-task-action",pairAction);
       document.removeEventListener('pointerdown',dismissMenu);
       root.removeEventListener('contextmenu',journalMenu);
       root.removeEventListener('input',inputConnection);
@@ -795,5 +811,5 @@
       dialog?.remove();dialog=null;
     };
   }
-  window.CustosClientLab={mount,reset};
+  window.CustosClientLab={mount,reset,closeTutorial(){guide=null;}};
 })();

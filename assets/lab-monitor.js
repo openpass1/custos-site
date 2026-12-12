@@ -3,57 +3,11 @@
   "use strict";
   const chartUrl=document.currentScript?.src ? new URL("monitor/vendor/chart.umd.min.js",document.currentScript.src).href : "";
   let chartLoader;
-  const DAY = 1440;
-  const DAY_MS = 86400000;
-  const GAP = 10;
-  const HORIZON = 90;
   const LOCAL_MACHINE = "workstation";
+  const {DAY, DAY_MS, HORIZON, minutes, time, localToday, storeHost, paths, rawHosts, starts,
+    scheduled, interval, storageConflict, editable, makeRule, findTask, groupHosts, slots,
+    preparedPrefs, clockValid, remember, setTime, restorable} = window.CustosLabStore.planner;
   const e = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const minutes = value => {
-    const [hour, minute] = String(value).split(":").map(Number);
-    return hour * 60 + minute;
-  };
-  const time = value => {
-    const n = ((Math.round(value) % DAY) + DAY) % DAY;
-    return String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0");
-  };
-  const localToday = () => {
-    const now = new Date();
-    return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY_MS;
-  };
-  const storeHost = task => {
-    const dest = String(task.destination || "").trim();
-    const host = dest.replaceAll("\\", "/").match(/^(?:\/\/|(?:smb|sftp|ftp|https?|s3):\/\/)([^/]+)/i);
-    if (host) return host[1].toLowerCase();
-    const mount = dest.match(/^\/(?:mnt|media)\/[^/]+/);
-    if (mount) return mount[0];
-    return null;
-  };
-  const paths = task => task.destinations?.length ? task.destinations : [task.destination];
-  const rawHosts = task => [...new Set(paths(task).map(destination=>storeHost({destination})).filter(Boolean))];
-  const shared = (a,b) => (a.hosts || rawHosts(a)).some(host=>(b.hosts || rawHosts(b)).includes(host));
-  const starts = task => task.times?.length ? task.times : [task.time];
-  function scheduled(task, day) {
-    if (!task.enabled || task.schedule === "manual") return false;
-    const d = new Date(day * DAY_MS);
-    if (task.schedule === "weekly") return (task.weekdays?.length ? task.weekdays : [task.weekday || 1]).map(Number).includes(d.getUTCDay() || 7);
-    if (task.schedule === "monthly") {
-      const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth()+1, 0)).getUTCDate();
-      return (task.monthdays?.length ? task.monthdays : [task.monthday || 1]).some(n=>d.getUTCDate()===Math.min(n,last));
-    }
-    return task.schedule === "daily" && (!task.weekdays?.length || task.weekdays.map(Number).includes(d.getUTCDay() || 7));
-  }
-  function interval(task, start, day) {
-    return { task, start: day * DAY + start, end: day * DAY + start + Math.max(1, Number(task.duration) || 1) };
-  }
-  function separation(a,b) { return Math.max(a.start-b.end,b.start-a.end); }
-  function sameTask(a,b) { return (a.taskId||a.id)===(b.taskId||b.id); }
-  function storageConflict(a,b) {
-    return !sameTask(a.task,b.task) && shared(a.task,b.task) && separation(a,b)<=GAP;
-  }
-  function conflicts(a,b) {
-    return storageConflict(a,b) || (a.task.machineId===b.task.machineId && separation(a,b)<0);
-  }
   // Also inspect yesterday and tomorrow: a backup and its safety margin can cross midnight.
   function eventsForDay(tasks, day, value) {
     const entries = [];
@@ -64,33 +18,6 @@
     }
     const visible = entries.filter(row => row.start >= day*DAY && row.start < (day+1)*DAY);
     return visible.sort((a,b)=>a.start-b.start).map(row => ({...row, peers:entries.filter(other=>storageConflict(row,other))}));
-  }
-  function editable(state, task) {
-    const m = state.machines.find(machine => machine.id === task.machineId);
-    return !!(m?.online && m.allowRemote && task.enabled && task.schedule !== "manual");
-  }
-  // Precompute recurring dates on which any pair can meet. Candidate testing then
-  // costs a handful of interval comparisons even for a 90-day forecast.
-  function makeRule(tasks, today) {
-    const offsets = new Map();
-    function pair(a,b) {
-      const key = a.id + "|" + b.id;
-      if (!offsets.has(key)) {
-        const possible = new Set();
-        for (let day=today; day<today+HORIZON; day++) {
-          if (!scheduled(a,day)) continue;
-          for (const delta of [-1,0,1]) if (scheduled(b,day+delta)) possible.add(delta);
-          if(possible.size === 3) break;
-        }
-        offsets.set(key, possible);
-      }
-      return offsets.get(key);
-    }
-    return (task,minute,times,others=tasks) => {
-      const a = interval(task,minute,0);
-      return others.some(other => other.id !== task.id && (other.machineId===task.machineId || shared(other,task))
-        && [...pair(task,other)].some(offset => conflicts(a,interval(other,minutes(times(other)),offset))));
-    };
   }
   function nav(t) {
     return [
@@ -159,22 +86,12 @@
     const runDate = run => Date.parse(run.startedAt);
     const orderedRuns = s => [...s.runs].sort((a,b)=>runDate(b)-runDate(a));
     const selectMachines = (s,id,name,all) => '<select id="'+id+'">'+option("",all,name)+s.machines.map(m=>option(m.id,tr(m.name),name)).join("")+'</select>';
-    const findTask = (s,id) => s.tasks.find(q=>q.id===id);
     const findRun = (s,id) => s.runs.find(r=>r.id===id);
-    const groupHosts = (s,q) => rawHosts(q).map(host=>s.settings.storageAliases?.[host] || host);
-    const slots = s => s.tasks.flatMap(task=>starts(task).map((value,index)=>({...task, taskId:task.id,
-      slot:index, id:index ? task.id+"@"+index : task.id, time:value, hosts:groupHosts(s,task)})));
     const backupTasks = s => slots(s).filter(q=>q.enabled && ["daily","weekly","monthly"].includes(q.schedule) && q.hosts.length);
     const scoped = s => backupTasks(s).filter(q=>!ui.storage || q.hosts.includes(ui.storage));
-    const preparedPrefs = s => {
-      const start = minutes(s.settings.windowStart || "22:00");
-      const end = minutes(s.settings.windowEnd || "04:00");
-      return {start,span:((end-start+DAY)%DAY)||DAY};
-    };
     const val = q => ui.draft[q.id] || q.time;
     const changed = (s) => slots(s).filter(q=>ui.draft[q.id] && ui.draft[q.id]!==q.time);
     const stale = q => ui.original[q.id] !== undefined && q.time !== ui.original[q.id];
-    const clockValid=value=>/^([01]\d|2[0-3]):[0-5]\d$/.test(value);
     function problemWithDraft(s,edits) {
       if(ui.windowDraft)return t("Сохраните изменения в «Окне копирования», затем проверьте расписание.","Save the changes under Backup window, then review the schedule.");
       const invalid=Object.keys(ui.invalidTimes||{})[0];
@@ -204,8 +121,13 @@
       else { if(ui.original[q.id]===undefined) ui.original[q.id]=q.time; ui.draft[q.id]=value; }
     };
     const stateCode = r => ({success:"success",failed:"error",cancelled:"aborted"})[r?.status] || "never";
-    const taskState = (s,q) => active(s)?.taskId===q.id ? "running" : q.enabled ? stateCode(orderedRuns(s).find(r=>r.taskId===q.id)) : "disabled";
-    const status = code => chip(msg("status."+code), ({success:"ok",ok:"ok",online:"ok",error:"fail",warning:"warn",running:"info"})[code] || "muted");
+    function taskState(s,q) {
+      if(active(s)?.taskId===q.id) return "running";
+      if(!q.enabled) return "disabled";
+      if(s.issues.some(i=>i.kind==="missed" && i.taskId===q.id && !i.closed)) return "missed";
+      return stateCode(orderedRuns(s).find(r=>r.taskId===q.id));
+    }
+    const status = code => chip(msg("status."+code), ({success:"ok",ok:"ok",online:"ok",error:"fail",missed:"fail",warning:"warn",running:"info"})[code] || "muted");
     const props = entries => '<dl class="props">'+entries.map(([key,html])=>'<dt>'+w(key)+'</dt><dd>'+html+'</dd>').join("")+'</dl>';
     function table(headers, rows, cls="", wrapper="") {
       return '<div class="table-wrap '+wrapper+'"><table class="'+cls+'"><thead><tr>'+headers.map(key=>'<th scope="col">'+w(key)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((html,i)=>'<td data-label="'+w(headers[i])+'">'+html+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
@@ -238,7 +160,13 @@
         const name = machine?tr(machine.name):msg("heatmap.all");
         return '<tr class="'+(machine?"":"heat-total")+'"><th>'+(machine?link("machine",name,machine.id):e(name))+'</th>'+days.map(day=>{
           const matches=s.runs.filter(r=>(!machine||r.machineId===machine.id)&&dayOfRun(r)===day);
-          const kind = !matches.length?"none":matches.some(r=>r.status==="failed")?"error":matches.some(r=>r.status==="cancelled")?"warning":"success";
+          const missed=s.issues.find(i=>i.kind==="missed"&&(!machine || i.machineId===machine.id)&&dayOfRun({startedAt:i.slotAt})===day);
+          const kind = matches.some(r=>r.status==="failed")?"error":missed?"missed":
+            !matches.length?"none":matches.some(r=>r.status==="cancelled")?"warning":"success";
+          if(kind==="missed") {
+            const label=name+" · "+msg("problem.missed",{time:stamp(missed.slotAt)});
+            return '<td>'+routeLink("task/"+missed.taskId,"","heat heat-missed",'title="'+e(label)+'" aria-label="'+e(label)+'"')+'</td>';
+          }
           const title = localeDate(day)+" · "+msg("heatmap."+kind)+(matches.length?" · "+matches.length:"");
           return '<td>'+(matches.length?'<a class="heat heat-'+kind+'" data-action="heat" data-id="'+e((machine?.id||"")+"|"+day)+'" href="#monitor/runs" title="'+e(title)+'" aria-label="'+e(name+' · '+title)+'"></a>':'<span class="heat heat-none" title="'+e(title)+'"></span>')+'</td>';
         }).join("")+'</tr>';
@@ -246,18 +174,19 @@
       return block(msg("heatmap.title",{days:30}),'<div class="table-wrap"><table class="heatmap"><thead><tr><th></th>'+days.map((day,i)=>'<th class="heat-day'+([6,0].includes(new Date(day*DAY_MS).getUTCDay())?" weekend":"")+'" title="'+e(localeDate(day))+'">'+(i%2?new Date(day*DAY_MS).getUTCDate():"")+'</th>').join("")+'</tr></thead><tbody>'+row(null)+s.machines.map(row).join("")+'</tbody></table></div><div class="legend heat-legend">'+["success","warning","missed_offline","missed","error","none"].map(key=>'<span><span class="heat heat-'+key+'"></span> '+w("heatmap."+key)+'</span>').join("")+'</div>');
     }
     function issueMessage(s,i) {
+      if(i.kind==="missed") return msg("problem.missed",{time:stamp(i.slotAt)});
       return tr(findRun(s,i.runId)?.log?.at(-1) || "Connection to storage lost");
     }
     function attention(s,list) {
       if(!list.length) return '<p class="all-good">'+w("dashboard.no_problems")+'</p>';
       return '<ul class="problems">'+list.map(i=>{
         const q=findTask(s,i.taskId), r=findRun(s,i.runId);
-        return '<li class="problem problem-error"><span class="lead lead-bad">'+glyph("error-fill")+'</span><div class="problem-body"><div class="problem-head">'+routeLink("task/"+i.taskId,"<strong>"+e(machineName(s,i.machineId))+"</strong> · "+escapeLabel(q?.name || r?.taskName))+' '+status("error")+'</div><div class="problem-text">'+e(issueMessage(s,i))+'</div></div><div class="problem-since"><span>'+w("problem.since_time",{time:r?stamp(r.startedAt):"—"})+'</span></div></li>';
+        return '<li class="problem problem-error"><span class="lead lead-bad">'+glyph("error-fill")+'</span><div class="problem-body"><div class="problem-head">'+routeLink("task/"+i.taskId,"<strong>"+e(machineName(s,i.machineId))+"</strong> · "+escapeLabel(q?.name || r?.taskName))+' '+status(i.kind==="missed"?"missed":"error")+'</div><div class="problem-text">'+e(issueMessage(s,i))+'</div></div><div class="problem-since"><span>'+w("problem.since_time",{time:stamp(i.openedAt || r?.startedAt)})+'</span></div></li>';
       }).join("")+'</ul>';
     }
     function overview(s) {
       const runs=orderedRuns(s),problem=s.issues.filter(i=>!i.closed),taskCounts={ok:0,bad:0,muted:0};
-      for(const q of s.tasks) {const c=taskState(s,q);taskCounts[c==="success"?"ok":c==="error"?"bad":"muted"]++;}
+      for(const q of s.tasks) {const c=taskState(s,q);taskCounts[c==="success"?"ok":(c==="error"||c==="missed")?"bad":"muted"]++;}
       let x=0;
       const seg=Object.entries(taskCounts).filter(([,n])=>n).map(([kind,n])=>{
         const start=x,width=100*n/s.tasks.length;x+=width;
@@ -306,7 +235,7 @@
         const selected=s.machines.filter(m=>flag(m,ui.machineFilter)&&(!ui.machineGroup || m.groupId===ui.machineGroup) && String(m.name).toLowerCase().includes((ui.machineSearch||"").toLowerCase()));
         const list=table(["agents.col.name","agents.col.status","agents.col.last_seen","agents.col.version","agents.col.tasks"],selected.map(m=>[
           link("machine",tr(m.name),m.id),status(m.online?"online":"offline"),e(lastSeen(m)),e(version(m))+' <span class="note">'+e(m.os)+'</span>',
-          s.tasks.filter(q=>q.machineId===m.id).map(q=>routeLink("task/"+q.id,escapeLabel(q.name),"pill pill-"+(({success:"ok",error:"bad"})[taskState(s,q)]||"muted"))).join(" ")
+          s.tasks.filter(q=>q.machineId===m.id).map(q=>routeLink("task/"+q.id,escapeLabel(q.name),"pill pill-"+(({success:"ok",error:"bad",missed:"bad"})[taskState(s,q)]||"muted"))).join(" ")
         ]),"grid row-links cards");
         return '<div class="page-head"><h1>'+w("agents.title")+'</h1><div class="page-tools">'+routeLink("connect",glyph("plus")+w("agents.action.add"),"button-link primary")+'</div></div><div class="list-tools"><div class="chips">'+chips+'</div><div class="list-tools-end"><input type="search" class="list-search" id="mon-machine-search" placeholder="'+w("agents.search")+'" aria-label="'+w("agents.search")+'" value="'+e(ui.machineSearch||"")+'"><select id="mon-machine-group" aria-label="'+w("agents.filter.group")+'">'+option("",msg("agents.filter.all_groups"),ui.machineGroup)+groups.map(g=>option(g.id,g.name,ui.machineGroup)).join("")+'</select>'+routeLink("tasks",w("tasks.list.link"))+routeLink("groups",w("groups.manage"))+'</div></div><section class="panel">'+(selected.length?list:empty(msg("agents.search.empty")))+'</section><p class="legend note">'+["ok","warning","error","missed","running","missed_offline","stale","never","disabled"].map((k,i)=>'<span class="pill pill-'+["ok","warn","bad","bad","info","muted","warn","muted","muted"][i]+'">'+w("status."+k)+'</span>').join("")+'</p>';
       }
@@ -327,8 +256,7 @@
         const path=String(copy.destination||findTask(s,copy.taskId)?.destination||"");if(!path)continue;
         const key=copy.taskId+"\n"+path;
         if(!groups.has(key)) {
-          const capacity=storeHost({destination:path})==="nas-01"?{total:2097152,free:844800}:
-            machineId==="workstation" && /^[dD]:[\\/]/.test(path)?{total:245760,free:81920}:null;
+          const capacity=store.capacity(machineId,path);
           groups.set(key,{path,taskId:copy.taskId,machineId,taskName:copy.taskName,capacity,sets:[]});
         }
         groups.get(key).sets.push(copy);
@@ -358,9 +286,18 @@
       return null;
     }
     function expectedRuns(s,q,runs) {
-      // Only display slots for which this browser has received a scheduled run.
       const sample=runs.filter(r=>trigger(s,r)==="schedule"&&dayOfRun(r)>=today-29);
-      const values=sample.map(r=>[e(stamp(r.startedAt)),chip(msg("slot.ok"),"ok")+" "+link("run",msg("task.slot.run"),r.id),"—"]);
+      for(const issue of s.issues) {
+        if(issue.kind==="missed" && issue.taskId===q.id && dayOfRun({startedAt:issue.slotAt})>=today-29) {
+          sample.push({startedAt:issue.slotAt,issue});
+        }
+      }
+      const values=sample.sort((a,b)=>runDate(b)-runDate(a)).map(r=>{
+        const i=r.issue;
+        const result=i?chip(msg("slot.missed"),"fail"):chip(msg("slot.ok"),"ok")+" "+link("run",msg("task.slot.run"),r.id);
+        const closed=i?.closedAt?e(stamp(i.closedAt))+" · "+link("run",msg("closed_by.run"),i.closedRunId):"—";
+        return [e(stamp(r.startedAt)),result,closed];
+      });
       return block(msg("task.slots",{days:30}),'<p class="hint">'+w("task.slots.hint")+'</p>'+(values.length?table(["task.slot","task.slot.result","task.slot.closed"],values):empty(msg("task.slots.none"))));
     }
 
@@ -421,7 +358,7 @@
       const m=s.machines.find(x=>x.id===q.machineId), runs=recent(s,q),past=runs.filter(r=>Date.now()-runDate(r)<=90*DAY_MS);
 
       const r=runs[0],canChange=m?.online&&m.allowRemote;
-      return '<p class="crumbs">'+link("nav",msg("agents.title"),"machines")+' › '+link("machine",machineName(s,q.machineId),q.machineId)+'</p><div class="page-head"><h1>'+escapeLabel(q.name)+' '+status(taskState(s,q))+'</h1><div class="page-tools">'+button("run-now",glyph("play")+w("task.action.run"),q.id,"primary",!m?.online)+routeLink("edit/"+m.id+"/"+q.id,glyph("pencil")+w("task.action.edit"),"button-link")+'<details class="dropdown"><summary>'+w("common.more")+glyph("chevron")+'</summary><div class="dropdown-menu">'+button("toggle-task",glyph("power")+w(q.enabled?"task.action.disable":"task.action.enable"),q.id,"menu-item",!canChange)+button("delete-task",glyph("trash")+w("task.action.delete"),q.id,"menu-item danger",!canChange)+'</div></details></div><p class="page-meta"><span>'+escapeLabel(q.source)+' → '+escapeLabel(q.destination)+'</span></p></div>'+block(msg("task.state"),props([
+      return '<p class="crumbs">'+link("nav",msg("agents.title"),"machines")+' › '+link("machine",machineName(s,q.machineId),q.machineId)+'</p><div class="page-head"><h1>'+escapeLabel(q.name)+' '+status(taskState(s,q))+'</h1><div class="page-tools">'+button("run-now",glyph("play")+w("task.action.run"),q.id,"primary",!m?.online||active(s)?.taskId===q.id)+routeLink("edit/"+m.id+"/"+q.id,glyph("pencil")+w("task.action.edit"),"button-link")+'<details class="dropdown"><summary>'+w("common.more")+glyph("chevron")+'</summary><div class="dropdown-menu">'+button("toggle-task",glyph("power")+w(q.enabled?"task.action.disable":"task.action.enable"),q.id,"menu-item",!canChange)+button("delete-task",glyph("trash")+w("task.action.delete"),q.id,"menu-item danger",!canChange)+'</div></details></div><p class="page-meta"><span>'+escapeLabel(q.source)+' → '+paths(q).map(escapeLabel).join(' · ')+'</span></p></div>'+block(msg("task.state"),props([
         ["tasks.col.schedule",e(schedule(q))+' <span class="note">('+w("task.agent_time",{zone})+')</span>'],["tasks.col.next",e(nextRun(q)?.text||"—")],["tasks.col.last_run",r?link("run",stamp(r.startedAt),r.id):"—"],["tasks.col.last_success",e(stamp(runs.find(r=>r.status==="success")?.startedAt))],["tasks.col.revision",e(q.revision || 1)]
       ]))+(active(s)?.taskId===q.id?block(msg("task.now"),progress(s,active(s))):"")+taskCharts(s,past)+block(msg("task.problems"),attention(s,s.issues.filter(i=>i.taskId===q.id&&!i.closed)))+expectedRuns(s,q,runs)+block(msg("agent.runs"),runTable(s,runs,false));
     }
@@ -430,7 +367,9 @@
         if(!items.length) return closed?empty(msg("problems.closed.none")):'<p class="all-good">'+w("dashboard.no_problems")+'</p>';
         return '<ul role="list" class="problem-records">'+items.map(i=>{
           const r=findRun(s,i.runId);
-          return '<li class="problem-record" id="problem-'+e(i.id)+'"><div class="problem-record-main">'+chip(msg("problem.kind.error"),closed?"muted":"fail")+'<p class="problem-record-message">'+e(issueMessage(s,i))+'</p>'+button("delete-issue",w("problems.delete"),i.id,"link danger-link")+'</div><dl class="problem-record-facts"><div><dt>'+w("problems.col.agent")+'</dt><dd>'+link("machine",machineName(s,i.machineId),i.machineId)+'</dd></div><div><dt>'+w("problems.col.task")+'</dt><dd>'+link("task",tr(findTask(s,i.taskId)?.name||r?.taskName),i.taskId)+'</dd></div></dl><dl class="problem-record-facts problem-record-timing"><div><dt>'+w("problems.col.opened")+'</dt><dd>'+(r?link("run",stamp(r.startedAt),r.id):"—")+'</dd></div><div><dt>'+w("problems.col.notify")+'</dt><dd>—</dd></div></dl></li>';
+          return '<li class="problem-record" id="problem-'+e(i.id)+'"><div class="problem-record-main">'+chip(msg(i.kind==="missed"?"problem.kind.missed":"problem.kind.error"),closed?"muted":"fail")+'<p class="problem-record-message">'+e(issueMessage(s,i))+'</p>'+button("delete-issue",w("problems.delete"),i.id,"link danger-link")+'</div><dl class="problem-record-facts"><div><dt>'+w("problems.col.agent")+'</dt><dd>'+link("machine",machineName(s,i.machineId),i.machineId)+'</dd></div><div><dt>'+w("problems.col.task")+'</dt><dd>'+link("task",tr(findTask(s,i.taskId)?.name||r?.taskName),i.taskId)+'</dd></div></dl><dl class="problem-record-facts problem-record-timing"><div><dt>'+w("problems.col.opened")+'</dt><dd>'+(r?link("run",stamp(r.startedAt),r.id):e(stamp(i.openedAt)))+'</dd></div>'+
+            (i.closedAt?'<div><dt>'+w("problems.col.closed")+'</dt><dd>'+e(stamp(i.closedAt))+' · '+link("run",msg("closed_by.run"),i.closedRunId)+'</dd></div>':"")+
+            '<div><dt>'+w("problems.col.notify")+'</dt><dd>—</dd></div></dl></li>';
         }).join("")+'</ul>';
       }
       return '<h1>'+w("nav.problems")+'</h1><p class="hint problems-intro">'+w("problems.hint")+'</p>'+[false,true].map(c=>block(msg(c?"problems.closed.title":"problems.open.title"),records(s.issues.filter(i=>!!i.closed===c),c))).join("");
@@ -722,27 +661,6 @@
       const reason=problemWithDraft(s,edits);
       if(reason)note(reason,true);
       else note(edits.length?t("Время подобрано. Просмотрите черновик.","Times arranged. Review your draft."):t("Это расписание уже подходит для выбранного окна.","This schedule already fits the selected window."));
-    }
-    function remember(draft, changes) {
-      const machines=new Set(changes.map(c=>findTask(draft,c.taskId)?.machineId));
-      const machineId=machines.size===1?[...machines][0]:null;
-      const mark={id:store.id(),at:new Date().toISOString(),scope:machineId?"machine":"bulk",machineId,changes};
-      const items=[mark,...(draft.history||[])];
-      let count=0;
-      draft.history=items.filter(h=>{
-        if(h.scope!==mark.scope || h.machineId!==mark.machineId) return true;
-        count++;
-        return count<=3;
-      });
-    }
-    function setTime(state,change,value) {
-      const q=findTask(state,change.taskId), times=[...starts(q)];
-      times[change.slot||0]=value;
-      q.times=times;
-      q.time=times[0];
-    }
-    function restorable(s,item) {
-      return item?.changes?.length && item.changes.every(c=>{const task=findTask(s,c.taskId);return task && editable(s,task) && starts(task)[c.slot||0]===c.to;});
     }
     function commit() {
       const latest=store.read(), edits=changed(latest);
@@ -1040,6 +958,7 @@
           });return;
         }
         case "run-now":{
+          if(active(s)?.taskId===id)return;
           const runId=store.run(id,"success");if(runId){routeTo("runs/"+runId);return;}break;
         }
         case "month":{const m=new Date(ui.month*DAY_MS);ui.month=Date.UTC(m.getUTCFullYear(),m.getUTCMonth()+Number(id),1)/DAY_MS;ui.day=Math.min(today+HORIZON-1,Math.max(today-30,ui.month));break;}

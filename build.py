@@ -1,12 +1,20 @@
 """Generate the Russian and English static CUSTOS site. Python 3.10+, no dependencies."""
 import argparse
+import hashlib
 import html
 import json
 import os
 import shutil
+from functools import cache
 from pathlib import Path
 
 from handbook import load_guides, render_article, render_library
+
+from landing import SCENES, render_home, render_try
+from practice import practice_meta, render_practice
+from recipes import RECIPES, recipe_meta, render_recipes
+from setup_picker import EDITION_GUIDES as INSTALL_GUIDES, render_picker
+from workspace import render_workspace
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "dist"
@@ -15,19 +23,21 @@ LANGS = ("ru", "en")
 DOWNLOADS = json.loads((ROOT / "content/downloads.json").read_text(encoding="utf-8"))
 GUIDES = load_guides(ROOT / "content" / "manuals", DOWNLOADS)
 GUIDE_BY_SLUG = {guide["slug"]: guide for guide in GUIDES}
-INSTALL_GUIDES = {
-    "windows-x64": "windows-install",
-    "windows-legacy": "windows-install#legacy",
-    "macos-universal": "macos-install",
-    "linux-desktop": "linux-desktop",
-    "linux-headless": "linux-server",
-    "monitor-windows": "monitor-windows",
-    "monitor-linux": "monitor-linux",
-}
 PRODUCTS = ("client", "monitor")
 LAB_ROUTES = (*PRODUCTS, "demo")
-ROUTES = ["", *LAB_ROUTES, "downloads", "guides", "client/practice", "monitor/practice"] + ["guides/" + g["slug"] for g in GUIDES]
+ROUTES = [
+    "", *LAB_ROUTES, "downloads", "try", *SCENES,
+    "recipes", *("recipes/" + slug for slug in RECIPES),
+    "guides", *("guides/" + slug for slug in GUIDE_BY_SLUG),
+]
 esc = html.escape
+
+
+@cache
+def versioned_asset(name):
+    """Keep the rendered markup paired with its scripts and styles after a Pages update."""
+    digest = hashlib.sha256((ROOT / "assets" / name).read_bytes()).hexdigest()[:12]
+    return f"{name}?v={digest}"
 
 
 class Page:
@@ -74,140 +84,6 @@ class Page:
           <div class="viewer-frame" tabindex="0" role="region" aria-label="{esc(alt)}"><img src="{url}" loading="lazy" alt="{esc(alt)}"></div>
         </dialog>'''
 
-    def lab_button(self, app):
-        label = self.t("Открыть демо клиента", "Open client demo") if app == "client" else self.t("Открыть демо Monitor", "Open Monitor demo")
-        return f'<a class="button lab-entry" href="{self.link(app)}">{self.icon("circle-play")}{label}</a>'
-
-    def lesson_controls(self):
-        t = self.t
-        picker_label = t("Выбрать сценарий", "Choose a lesson")
-        groups = (
-            ("client", t("Клиент Windows", "Windows client"), (
-                ("tasks", t("Настроить задание и подключить клиент к Monitor", "Set up a backup task and connect to Monitor")),
-            )),
-            ("monitor", "CUSTOS Monitor", (
-                ("connect", t("Подключить учебную машину", "Connect a sample machine")),
-                ("updates", t("Загрузить пакет обновления", "Download an update package")),
-                ("optimization/calendar", t("Подобрать и применить время запуска", "Arrange and apply backup start times")),
-                ("templates", t("Применить шаблон задания к машине", "Apply a task template to a machine")),
-            )),
-        )
-        options = []
-        for app, heading, lessons in groups:
-            buttons = "".join(
-                f'<button type="button" data-lesson-app="{app}" data-lesson-view="{view}">{esc(label)}</button>'
-                for view, label in lessons
-            )
-            options.append(f'<div class="demo-lesson-group" role="group" aria-labelledby="lessons-{app}"><strong id="lessons-{app}">{esc(heading)}</strong>{buttons}</div>')
-        return f'''<div class="demo-tutorial-split">
-        <button type="button" class="lab-button demo-tutorial" id="lab-tutorial">{self.icon("book-open")}{t("Обучение","Tutorial")}</button>
-        <details id="lab-lessons"><summary aria-label="{picker_label}" title="{picker_label}" aria-controls="lab-lesson-options">
-        {self.icon("chevron-right")}</summary><div id="lab-lesson-options">{"".join(options)}</div></details></div>'''
-
-    def lab(self):
-        t = self.t
-        default = self.route if self.route in PRODUCTS else "client"
-        # Both modules are present on every entry so the portable copy shares its in-memory workspace.
-        return f'''<div class="lab-page" id="workspace" data-default-app="{default}" data-assets="{self.assets}">
-        <div class="demo-toolbar">
-        <h1 class="demo-heading">{t("Демостенд","Demo workspace")}</h1>
-        <nav class="lab-switch" aria-label="{t("Приложения демостенда","Demo applications")}">
-        <a href="{self.link("client")}" data-lab-app="client">{self.icon("laptop")}{t("Клиент Windows","Windows client")}</a>
-        <a href="{self.link("monitor")}" data-lab-app="monitor">{self.icon("panels-top-left")}Monitor</a></nav>
-        <div class="demo-controls">
-        {self.lesson_controls()}
-        <button type="button" class="lab-button lab-reset" id="lab-reset">{self.icon("rotate-ccw")}{t("Сбросить демо","Reset demo")}</button></div></div>
-        <div class="lab-desktop">
-        <div class="lab-frame"><aside class="lab-rail"><p id="lab-product"></p><button id="lab-nav-toggle" type="button" aria-controls="lab-nav" aria-expanded="false">{self.icon("menu")}<span>{t("Разделы","Sections")}</span><strong id="lab-current-section"></strong></button><nav id="lab-nav" aria-label="{t("Разделы приложения","Application sections")}"></nav></aside>
-        <section class="lab-work" aria-labelledby="lab-view-title"><span class="lab-sr" id="lab-view-title">{t("Задания","Tasks")}</span><div id="lab-panel"></div>
-        <noscript><p>{t("Для работы демостенда включите JavaScript в браузере.","Enable JavaScript in your browser to use the demo workspace.")}</p></noscript></section></div></div>
-        <div class="demo-footnote">
-        <p><span>{t("Учебные данные","Sample data")}</span><span id="lab-save-hint"></span></p>
-        <details class="demo-practice"><summary>{t("Короткие упражнения","Quick exercises")}</summary><ul>
-        <li><a href="{self.link("client/practice")}">{t("Восстановить вчерашний файл","Restore yesterday’s file")}</a></li>
-        <li><a href="{self.link("monitor/practice")}">{t("Разнести задания на одном NAS","Reschedule backups on one NAS")}</a></li>
-        </ul></details></div>
-        <p id="lab-announcement" class="lab-sr" role="status" aria-live="polite"></p>
-        <dialog id="lab-reset-dialog" aria-labelledby="lab-reset-title"><h2 id="lab-reset-title">{t("Вернуть исходные демоданные?","Restore the original sample data?")}</h2>
-        <p>{t("Созданные вами задания, запуски и восстановленные файлы исчезнут из демо клиента и Monitor в этом браузере.","This clears the tasks, runs and restored files you created in both demos in this browser.")}</p>
-        <form method="dialog" class="lab-dialog-actions"><button class="lab-button" value="cancel" autofocus>{t("Отмена","Cancel")}</button>
-        <button class="lab-button is-primary" value="reset">{t("Сбросить демо","Reset demo")}</button></form></dialog>
-        </div>'''
-
-    def getting_started(self):
-        slug = "windows-smb-nas"
-        guide = GUIDE_BY_SLUG[slug][self.lang]
-        return f'<a class="guide-row" href="{self.link("guides/"+slug)}">{self.icon("book-open")}<div><h3>{esc(guide["title"])}</h3><p>{esc(guide["intro"])}</p></div></a>'
-
-    def home(self):
-        t = self.t
-        demos = []
-        for route, name, heading, desc, visual in [
-            ("client", t("CUSTOS Клиент","CUSTOS Client"),t("Открыть клиент","Open the client"),t("Создайте задание и восстановите копию на выбранную дату в отдельную папку.","Create a task and restore a dated backup to a separate folder."),"files"),
-            ("monitor","CUSTOS Monitor",t("Открыть Monitor","Open Monitor"),t("Найдите запуск своей машины и разведите задания на одном NAS.","Find your machine’s run and space out backups writing to the same NAS."),"bars")]:
-            art = self.icon("file-spreadsheet") if visual == "files" else "<b></b><b></b><b></b>"
-            demos.append(f'<a class="demo-card" href="{self.link(route)}"><span class="mini {visual}">{art}</span><div><span class="caption">{name}</span><h3>{heading}</h3><p>{desc}</p></div></a>')
-        site_desc=t("Клиент записывает копии прямо в выбранное хранилище. Одно задание может писать в несколько назначений за один запуск.","The agent writes backups directly to your storage. A single task can write to several destinations in the same run.")
-        return f'''
-        <section class="hero"><div class="hero-wrap"><div class="hero-illustration"><img src="{self.assets}archive.webp" alt="" fetchpriority="high"></div>
-        <div class="hero-copy"><div class="platforms">Windows <b>·</b> macOS <b>·</b> Linux</div>
-        <h1>{t("Резервные копии","Backups")}<br><em>{t("на вашем<br> хранилище.","on your<br> own storage.")}</em></h1>
-        <p>{t("Сохраняйте файлы на NAS, диск или в S3. Восстанавливайте нужную версию на выбранную дату.","Back up to a NAS, a drive or S3. Restore the version you need from a date you choose.")}</p>
-        <div class="actions">{self.button(t("Скачать клиент","Download client"),"downloads","hero-button","download")}<a class="hero-link" href="{self.link('client')}">{self.icon("circle-play")}{t("Открыть демостенд","Open demo workspace")}</a></div></div>
-        <div class="license-tag">{t("Открытый код","Open source")} · GPLv3</div></div></section>
-        <section id="demos" class="wrap block"><div class="section-title"><h2>{t("Попробуйте в браузере","Try it in your browser")}</h2><p>{t("Без установки и регистрации","No install or sign-up")}</p></div><div class="demo-grid">{"".join(demos)}</div></section>
-        <section class="lightband"><div class="wrap product"><div class="product-copy"><span class="eyebrow">{t("Клиент","Client")}</span><h2>{t("Одна машина или целый парк","One machine or a whole fleet")}</h2><p>{site_desc}</p>
-        <ul class="feature-list"><li>{self.icon("hard-drive")}{t("Локальный диск, USB, сетевая папка","Local disks, USB drives and SMB shares")}</li><li>{self.icon("cloud")}{t("S3, SFTP, WebDAV и облачные диски","S3, SFTP, WebDAV and cloud drives")}</li><li>{self.icon("history")}{t("Расписание, глубина хранения и проверка копий","Schedules, retention and backup verification")}</li></ul>
-        {self.button(t("Настроить копию на NAS","Set up a NAS backup"),"guides/windows-smb-nas","textlink")}</div>{self.shot("client-main-window",t("Клиент CUSTOS для Windows со списком заданий и их состоянием","CUSTOS for Windows showing backup tasks and their status"))}</div></section>
-        <section class="wrap product reverse"><div class="product-copy"><span class="eyebrow">CUSTOS Monitor</span><h2>{t("Какие копии состоялись за ночь?","Which backups ran last night?")}</h2>
-        <p>{t("Своя панель показывает историю запусков, пропуски и результаты проверок. Календарь помогает увидеть, когда несколько машин одновременно пишут на один NAS.","Your self-hosted dashboard shows completed runs, missed backups and verification results. Its calendar reveals when several machines write to the same NAS.")}</p>
-        <p>{t("Файлы идут в назначение напрямую. Клиенты сами подключаются к Monitor и передают сведения о заданиях.","Files go directly to their destinations. Agents connect to Monitor to report task status.")}</p>
-        {self.button(t("Открыть CUSTOS Monitor","Open CUSTOS Monitor"),"monitor","textlink")}</div>{self.shot("site-dashboard",t("Главная страница Monitor с историей запусков","Monitor dashboard with run history"))}</section>
-        <section class="lightband"><div class="wrap block"><h2>{t("С чего начать","Getting started")}</h2><div class="guide-list">{self.getting_started()}</div></div></section>{self.capabilities()}'''
-
-    def capabilities(self):
-        t = self.t
-        items = [
-            (t("Как хранить несколько поколений копий?","How do I keep older backups?"), t("В клиенте Windows можно ограничить хранение по числу копий или по возрасту, а также выбрать схему GFS с дневными, недельными и месячными копиями. Зависимые копии удаляются наборами.", "On Windows, keep backups by count or age, or use GFS to retain daily, weekly and monthly copies. Dependent backups are removed as a set.")),
-            (t("Можно ли сжать и проверить архив?","Can I compress and verify archives?"),t("Клиент Windows поддерживает ZIP и 7z, шифрование AES-256 и проверку новых и сохранённых копий. Для 7z можно подобрать число потоков и словарь под доступную память.", "The Windows client supports ZIP and 7z, AES-256 encryption, and verification of new and stored backups. You can tune the 7z thread count and dictionary to fit available memory.")),
-            (t("Что с открытыми файлами и базами данных?","What about open files and databases?"),t("На Windows снимок VSS позволяет читать открытые файлы. Для MySQL, MariaDB и PostgreSQL предусмотрены дампы баз. При настройке укажите соответствующий тип источника и проверьте восстановление.", "On Windows, VSS snapshots allow the agent to read open files. Database dumps are available for MySQL, MariaDB and PostgreSQL. Choose the appropriate source type and verify recovery.")),
-            (t("Когда нужен Monitor?","When do I need Monitor?"),t("На Windows, macOS и Linux Desktop задания можно настроить локально. Monitor объединяет результаты машин, может уведомлять через Telegram и почту и позволяет управлять заданиями при наличии разрешения. Для настройки заданий Linux-агента без графической оболочки используется Monitor.", "Set up tasks locally on Windows, macOS and Linux Desktop. Monitor brings machine results together, can alert via Telegram and email, and lets you manage tasks when authorized. Use Monitor to configure tasks on a headless Linux agent."))
-        ]
-        return '<section class="wrap block faq"><h2>'+t("Возможности CUSTOS","What CUSTOS can do")+'</h2>'+''.join('<details><summary>'+q+'</summary><p>'+answer+'</p></details>' for q,answer in items)+'</section>'
-
-    def tour(self):
-        t = self.t
-        return f'''<section class="tour" aria-label="{t("Обучение","Guided tour")}"><div class="tour-start">{self.icon("mouse-pointer-click")}<span>{t("Можно пробовать самостоятельно или пройти сценарий с подсказками.","Explore freely or follow the guided walkthrough.")}</span><button class="outline" id="start-tour">{t("Пройти обучение","Start tutorial")}</button></div><div id="tour-panel" hidden><div class="tour-line"><strong id="tour-count"></strong><button class="textlink" id="end-tour">{t("Выйти из обучения","Exit tutorial")}</button></div><p id="tour-copy" aria-live="polite"></p><button class="outline" id="finish-tour" hidden>{t("Завершить","Finish")}</button></div></section>'''
-
-    def demo(self, client):
-        t = self.t
-        title = t("Верните вчерашний файл.","Recover yesterday’s file.") if client else t("Три машины. Один NAS.","Three machines. One NAS.")
-        desc = t("В этом упражнении в каждой копии одна смета. Сравните суммы, выберите вчерашнюю копию и восстановите её в другую папку.","Each backup in this exercise contains one estimate. Compare the totals, choose yesterday’s backup and restore it to a separate folder.") if client else t("Два задания пишут одновременно. Передвиньте одно из них, оставив между запусками десять минут после окончания предыдущего.","Two backups overlap. Move a task to leave ten minutes between the end of one backup and the start of the next.")
-        bar = t("Восстановление копии","Restore a backup") if client else t("Подбор времени","Schedule planner")
-        product = t("CUSTOS Клиент","CUSTOS Client") if client else "CUSTOS Monitor"
-        return f'''<div class="wrap inner"><div class="intro"><span class="eyebrow">{product}</span><h1>{title}</h1><p>{desc}</p><div class="lab-product-entry">{self.lab_button("client" if client else "monitor")}<small>{t("Полное демо с сохранением в браузере","Full demo, saved in your browser")}</small></div></div>{self.tour()}
-        <section class="window" id="demo" data-demo="{'client' if client else 'monitor'}"><div class="windowbar"><span>{self.icon("history" if client else "calendar-range")}{bar}</span><span class="sample">{t("Демоданные","Sample data")}</span></div>{self.client() if client else self.monitor()}</section>
-        <div class="below"><a class="textlink" href="{self.link('monitor' if client else 'client')}">{t("Демо Monitor","Try Monitor") if client else t("Демо клиента","Try the client")}</a>{self.button(t("Скачать CUSTOS","Download CUSTOS"),"downloads","textlink","download")}</div></div>'''
-
-    def client(self):
-        t = self.t
-        versions = "".join(f'<button data-version="{i}" aria-pressed="{str(i==0).lower()}">{self.icon("history")}<span>{day}<small>{when} · 09:00</small></span></button>' for i,(day,when) in enumerate(zip(t(["3 декабря","2 декабря","1 декабря"],["3 December","2 December","1 December"]),t(["Сегодня","Вчера","Вторник"],["Today","Yesterday","Tuesday"]))))
-        return f'''<div class="recovery"><aside><h3>{t("Копии на NAS","Backups on NAS")}</h3><div class="versions">{versions}</div></aside><div class="file">
-        <p class="crumb">{self.icon("folders")}{t("Документы / Тендер","Documents / Tender")}</p>
-        <div class="dochead"><span class="docmark">{self.icon("file-spreadsheet")}</span><div><h2>{t("Смета.xlsx","Estimate.xlsx")}</h2><p id="version-date">09:00</p></div></div>
-        <table class="estimate"><caption>{t("Сводка сметы","Estimate summary")}</caption><thead><tr><th>{t("Статья","Item")}</th><th>{t("Сумма, ₽","Amount, ₽")}</th></tr></thead><tbody><tr><td>{t("Материалы","Materials")}</td><td id="materials">184 500</td></tr><tr><td>{t("Работа","Labour")}</td><td id="labour">76 000</td></tr></tbody><tfoot><tr><th>{t("Итого","Total")}</th><td id="total">260 500</td></tr></tfoot></table>
-        <button class="button" id="restore">{self.icon("folder-output")}{t("Восстановить в другую папку","Restore to another folder")}</button><div id="recovered" aria-live="polite"></div></div></div>'''
-
-    def monitor(self):
-        t = self.t
-        machines = t(["Бухгалтерия","Проектный отдел","Файловый сервер"],["Accounts","Design team","File server"])
-        tasks = t(["Документы","Чертежи","Общие папки"],["Documents","Drawings","Shared folders"])
-        rows = "".join(f'<div class="machine"><div class="machine-name"><strong>{m}</strong><small>{tasks[i]}</small></div><div class="lane"><span class="bar" aria-hidden="true"></span><input type="range" min="0" max="{360-duration}" value="{start}" step="5" aria-label="{m}"></div></div>' for i,(m,duration,start) in enumerate(zip(machines,[90,60,50],[60,105,230])))
-        return f'''<div class="planner"><div class="planner-head"><div class="storage">{self.icon("server")}<span>NAS-01<small>{t("Ночное окно","Backup window")} · 22:00–04:00</small></span></div><button class="outline" id="arrange">{self.icon("wand-sparkles")}{t("Расставить","Arrange tasks")}</button></div>
-        <div class="ruler"><span></span><div><span>22:00</span><span>00:00</span><span>02:00</span><span>04:00</span></div></div>{rows}
-        <div class="planner-status"><span id="overlap" role="status"></span><button class="textlink" id="reset">{self.icon("rotate-ccw")}{t("Сбросить","Reset")}</button></div>
-        <div class="apply-line"><button class="button" id="apply" disabled>{t("Применить в демо","Apply in demo")}</button><span id="saved" aria-live="polite"></span><button class="textlink" id="undo" hidden>{t("Отменить","Undo")}</button></div></div>'''
-
     def downloads(self):
         t = self.t
         groups = []
@@ -226,7 +102,17 @@ class Page:
                 variants.append(f'<article class="download-row" id="{esc(v["id"])}"><div><h3>{esc(v["label"][self.lang])}</h3><a class="release" href="{esc(v["releaseUrl"])}">v{esc(v["version"])}</a></div><div class="package-list">{"".join(files)}<div class="package-meta"><a href="{esc(install_url)}">{t("Установка","Installation")}</a><a href="{esc(v["checksumsUrl"])}">SHA256SUMS</a></div></div></article>')
             groups.append(f'<section class="group" id="{group["id"]}"><h2>{esc(group["label"][self.lang])}</h2>{"".join(variants)}</section>')
         jump="".join(f'<a href="#{g["id"]}">{esc(g["label"][self.lang])}</a>' for g in DOWNLOADS["groups"])
-        return f'<div class="wrap inner"><div class="intro"><span class="eyebrow">CUSTOS</span><h1>{t("Скачать CUSTOS","Download CUSTOS")}</h1><p>{t("Выберите агент для компьютера или Monitor для своего сервера. Все файлы ведут на стабильные выпуски GitHub.","Choose an agent for your computer or Monitor for your server. Files come from stable GitHub releases.")}</p></div><nav class="jump" aria-label="{t("Платформы","Platforms")}">{jump}</nav>{"".join(groups)}</div>'
+        return f'''<div class="wrap downloads inner">
+        <div class="intro"><h1>{t("Скачать CUSTOS","Download CUSTOS")}</h1>
+          <p>{t("Выберите подходящие компоненты или откройте полный список сборок. Установщики хранятся на GitHub.",
+            "Find the components you need or browse all releases. Installers are hosted on GitHub.")}</p></div>
+        {render_picker(self, DOWNLOADS)}
+        <h2 id="packages">{t("Все сборки", "All downloads")}</h2>
+        <nav class="jump" aria-label="{t("Платформы","Platforms")}">{jump}</nav>{"".join(groups)}
+        <p class="download-note">{t("Перед установкой можно проверить контрольную сумму файла.",
+        "You can verify the file checksum before installing.")}
+        <a href="{REPO}/blob/main/{t('README.ru.md#проверка-скачанного-файла','README.md')}">{t("Как проверить файл", "How to verify a download")}</a>
+        · <a href="{REPO}/blob/main/CODE_SIGNING.md">{t("Подпись кода","Code signing")}</a></p></div>'''
 
     def handbook_page(self):
         if self.route == "guides":
@@ -246,59 +132,134 @@ class Page:
             return render_library(self, GUIDES) + f'<script type="application/json" id="guide-index">{payload}</script>'
         return render_article(self, GUIDE_BY_SLUG[self.route.split("/")[1]], GUIDES)
 
+    def meta(self):
+        t = self.t
+        route = self.route
+        if route in SCENES:
+            return (*practice_meta(self), SCENES[route][0])
+        if route.startswith("guides/"):
+            article = GUIDE_BY_SLUG[route.split("/")[1]][self.lang]
+            return article["title"], article["intro"], "guides"
+        if route.startswith("recipes"):
+            image = "recipes" if route == "recipes" else route.split("/")[1]
+            return (*recipe_meta(self), image)
+        return {
+            "": (t("Бесплатное резервное копирование для Windows, macOS и Linux", "Free backup software for Windows, macOS and Linux"),
+                 t("Копии файлов и баз данных на дисках, сетевых ресурсах, серверах и в облаке. Попробуйте CUSTOS и панель Monitor на учебных данных.",
+                   "Back up files and databases to local drives, network shares, servers and the cloud. Try CUSTOS and its self-hosted dashboard with sample data."), "home"),
+            "try": (t("Попробовать CUSTOS в браузере", "Try CUSTOS in your browser"),
+                    t("Практические сценарии, демо клиента Windows и панели CUSTOS Monitor. Настройте расписание, сделайте копии и восстановите файлы.",
+                      "Explore the Windows client and CUSTOS Monitor with interactive examples. Schedule backups, run tasks and restore files."), "try"),
+            "guides": (t("Руководства","Guides"),
+                       t("Как установить CUSTOS, настроить и проверить резервные копии, восстановить файлы и управлять заданиями в Monitor.",
+                         "Install CUSTOS, configure and verify backups, recover files and manage tasks in Monitor."), "guides"),
+            "downloads": (t("Скачать CUSTOS", "Download CUSTOS"),
+                          t("Подберите программу для своих компьютеров и серверов. Стабильные выпуски, контрольные суммы и шаги установки.",
+                            "Find the right packages for your computers and servers. Stable releases, checksums and installation steps."), "downloads"),
+            "client": (t("Демо клиента для Windows", "Windows client demo"),
+                       t("Создайте задание, запустите копирование и восстановите файлы в демо клиента CUSTOS для Windows.",
+                         "Create a task, run a backup and restore files in the CUSTOS Windows client demo."), "client"),
+            "monitor": (t("Демо CUSTOS Monitor", "CUSTOS Monitor demo"),
+                        t("Посмотрите отчёты и подберите время записи на общее хранилище в учебной панели CUSTOS Monitor.",
+                          "Review machine reports and reschedule backups to shared storage in CUSTOS Monitor."), "monitor"),
+            "demo": (t("Демостенд клиента и Monitor", "Client and Monitor demo workspace"),
+                     t("Настройте задание и проследите за его выполнением в клиенте и Monitor.",
+                       "Set up a backup and follow the same task in the client and Monitor."), "try"),
+        }[route]
+
+    def header(self):
+        t, icon = self.t, self.icon
+        other = "en" if self.lang == "ru" else "ru"
+        compact = self.route in LAB_ROUTES
+        nav = []
+        current = "try" if self.route in SCENES else self.route.split("/")[0]
+        for key, label in [
+            ("", t("Возможности", "Features")),
+            ("try", t("Попробовать", "Try CUSTOS")),
+            ("recipes", t("Примеры", "Examples")),
+            ("guides", t("Руководства", "Guides")),
+        ]:
+            if compact and key != "try":
+                continue
+            active = ' aria-current="page"' if key == current and key else ""
+            link = self.link(key) if key else self.link() + "#features"
+            if compact:
+                label = icon("arrow-left") + t("Все сценарии", "All scenarios")
+            nav.append(f'<a href="{link}"{active}>{label}</a>')
+        menu = "" if compact else f'''
+          <button type="button" class="site-tool menu-trigger" aria-expanded="false" aria-controls="site-nav"
+           aria-label="{t("Меню", "Menu")}">{icon("menu")}{icon("x")}</button>'''
+        github = "" if compact else f'<a class="site-tool" href="{REPO}" title="GitHub" aria-label="GitHub">{icon("github")}</a>'
+        return f'''<a class="skip" href="#main">{t("К содержанию","Skip to content")}</a>
+        <header class="site-head{' compact' if compact else ''}"><div class="wrap site-bar">
+        {self.brand()}
+        <nav id="site-nav" aria-label="{t("Разделы сайта","Site navigation")}">{"".join(nav)}</nav>
+        <div class="site-tools">{github}
+          <button class="site-tool theme-switch" aria-label="{t("Тёмная тема","Dark theme")}" title="{t("Сменить тему","Switch theme")}" type="button" aria-pressed="false">{icon("moon")}{icon("sun")}</button>
+          <a class="site-tool locale" lang="{other}" hreflang="{other}" aria-label="{t("English","Русский")}" href="{self.link(self.route, other)}">{other.upper()}</a>
+          {self.button(t("Скачать","Download"), "downloads", "nav-dl", "download")}{menu}
+        </div></div></header>'''
+
+    def brand(self):
+        return f'<a class="site-brand" href="{self.link()}"><img src="{self.assets}custos.svg" width="32" height="32" alt="">CUSTOS</a>'
+
+    def footer(self):
+        t = self.t
+        return f'''<footer class="site-footer"><div class="wrap foot">{self.brand()}
+            <div class="site-links">
+              <a href="{self.link('guides')}">{t("Руководства","Guides")}</a>
+              <a href="{REPO}/blob/main/PRIVACY.md{t('#по-русски','')}">{t("Конфиденциальность","Privacy")}</a>
+              <a href="{REPO}/blob/main/LICENSE">GPLv3</a>
+              <a href="{REPO}/releases">{t("Выпуски","Releases")}</a>
+              <a href="{REPO}/issues">{t("Обратная связь","Feedback")}</a>
+              <a href="{REPO}">{self.icon("github")} GitHub</a>
+            </div></div></footer>'''
+
     def render(self, site_url):
         t = self.t
-        labels = {"":t("Обзор","Overview"),"client":t("Клиент","Client"),"monitor":"Monitor","guides":t("Руководства","Guides"),"downloads":t("Скачать","Downloads")}
-        titles = {"":t("Резервное копирование для Windows, macOS и Linux","Backup for Windows, macOS and Linux"),"monitor":t("Демостенд CUSTOS Monitor","CUSTOS Monitor demo"),"client":t("Демостенд клиента для Windows","Windows client demo"),"guides":labels["guides"],"downloads":labels["downloads"]}
-        descriptions = {"":t("Копируйте файлы на своё хранилище. Попробуйте клиент CUSTOS и панель Monitor онлайн.","Back up files to your own storage. Explore the CUSTOS client and self-hosted Monitor in your browser."),"client":t("Создайте задание, запустите копирование и восстановите набор файлов в демоверсии клиента CUSTOS для Windows.","Create a task, run a sample backup and restore the backup set in the Windows client demo."),"monitor":t("Откройте отчёты машин и подберите время записи на общий NAS в учебной панели CUSTOS Monitor.","Review machine reports and reschedule backups to a shared NAS in the CUSTOS Monitor demo."),"downloads":t("Стабильные установщики клиентов CUSTOS и Monitor с контрольными суммами.","Stable CUSTOS backup agent and Monitor installers with checksums."),"guides":t("Как установить CUSTOS, настроить и проверить резервные копии, восстановить файлы и управлять заданиями в Monitor.", "Install CUSTOS, configure and verify backups, recover files and manage tasks in Monitor.")}
-        titles["client/practice"] = t("Упражнение по восстановлению файла","File recovery exercise")
-        titles["monitor/practice"] = t("Упражнение по подбору времени","Backup scheduling exercise")
-        descriptions["client/practice"] = t("Восстановите вчерашнюю копию в отдельную папку и сверьте сумму в смете.","Restore yesterday’s backup to a separate sample folder and check the estimate.")
-        descriptions["monitor/practice"] = t("Разведите задания трёх машин на одном NAS.","Reschedule backups from three machines sharing one NAS.")
-        titles["demo"] = t("Демостенд клиента и Monitor","Client and Monitor demo workspace")
-        descriptions["demo"] = t("Задайте время копирования, восстановите копию и подключите учебный клиент к Monitor. Проверьте новое расписание задания в обоих приложениях.","Schedule a backup, restore a copy and connect the sample client to Monitor. Check the same task’s schedule in both apps.")
-        for g in GUIDES:
-            titles["guides/"+g["slug"]]=g[self.lang]["title"]
-            descriptions["guides/"+g["slug"]]=g[self.lang]["intro"]
-        title=esc(titles[self.route])+" · CUSTOS"
-        desc=esc(descriptions[self.route])
-        def canonical(lang):
-            return site_url.rstrip("/")+"/"+lang+"/"+(self.route+"/" if self.route else "")
-        meta=""
+        name, summary, image = self.meta()
+        title = esc(name) + " · CUSTOS"
+        desc = esc(summary.replace("**", "").replace("`", ""))
+        canonical = lambda lang: site_url.rstrip("/") + "/" + lang + "/" + (self.route + "/" if self.route else "")
+        meta = '<meta name="robots" content="noindex">'
         if site_url:
-            meta=f'<link rel="canonical" href="{esc(canonical(self.lang))}"><meta property="og:url" content="{esc(canonical(self.lang))}"><meta property="og:image" content="{esc(site_url.rstrip("/")+"/assets/archive.webp")}">'
-            meta+="".join(f'<link rel="alternate" hreflang="{lang}" href="{esc(canonical(lang))}">' for lang in LANGS)
-        nav=[]
-        for route in ["","client","monitor","guides"]:
-            current = ' aria-current="page"' if route == self.route.split("/")[0] else ""
-            product = f' data-site-product="{route}"' if route in PRODUCTS else ""
-            nav.append(f'<a href="{self.link(route)}"{current}{product}>{labels[route]}</a>')
-        other = "en" if self.lang=="ru" else "ru"
+            cover = esc(f'{site_url.rstrip("/")}/assets/social/{image}-{self.lang}.png')
+            meta = f'''<link rel="canonical" href="{esc(canonical(self.lang))}">
+            <meta property="og:url" content="{esc(canonical(self.lang))}">
+            <meta property="og:image" content="{cover}">
+            <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+            <meta property="og:image:alt" content="{title}"><meta name="twitter:card" content="summary_large_image">'''
+            meta += "".join(f'<link rel="alternate" hreflang="{lang}" href="{esc(canonical(lang))}">' for lang in LANGS)
+
+        styles, scripts = ["style"], ["site"]
+        model = ["lab-store", "practice-store"]
         if not self.route:
-            body = self.home()
+            body = render_home(self)
+            styles.append("landing")
+            scripts += model + ["home", "gallery"]
+        elif self.route == "try":
+            body = render_try(self)
+            styles.append("landing")
+        elif self.route in SCENES:
+            body = render_practice(self)
+            styles.append("practice")
+            scripts += model + ["demos"]
         elif self.route == "downloads":
             body = self.downloads()
+            styles.append("setup-picker")
+            scripts.append("setup-picker")
+        elif self.route.startswith("recipes"):
+            body = render_recipes(self)
+            styles.append("recipes")
         elif self.route in LAB_ROUTES:
-            body = self.lab()
-        elif self.route.endswith("/practice"):
-            body = self.demo(self.route == "client/practice")
-        else:
-            body = self.handbook_page()
-        scripts = ["gallery.js"] if not self.route else ["demos.js"] if self.route.endswith("/practice") else []
-        extra_css = ""
-        if self.route.split("/")[0] == "guides":
-            scripts = ["handbook.js"]
-            if self.route in ("guides/compression-verification", "guides/restore-files"):
-                scripts.append("gallery.js")
-            extra_css = f'<link rel="stylesheet" href="{self.assets}handbook.css">'
-        if self.route in LAB_ROUTES:
-            scripts = ["lab-store.js", f"monitor-locale-{self.lang}.js", "lab-client-material.js",
-                       "lab-task-editor.js", "lab-client.js", "lab-monitor.js", "lab-management-release.js",
-                       "lab-management.js", "lab-monitor-fields.js", "lab-monitor-frame.js", "lab-shell.js", "demo-entry.js"]
-            styles = ["lab", "monitor-release", "lab-product-shell", "lab-client", "lab-task-editor",
-                      "lab-monitor", "lab-management", "demo-entry"]
-            extra_css = "".join(f'<link rel="stylesheet" href="{self.assets}{name}.css">' for name in styles)
-            symbols = "".join(f'<template id="lab-icon-{path.stem}">{self.icon(path.stem)}</template>' for path in sorted((ROOT/"assets/icons").glob("*.svg")))
+            body = render_workspace(self)
+            scripts += ["lab-store", f"monitor-locale-{self.lang}", "lab-client-material",
+                        "lab-task-editor", "lab-client", "lab-monitor", "lab-management-release",
+                        "lab-management", "lab-monitor-fields", "lab-monitor-frame", "lab-shell", "demo-entry"]
+            styles += ["lab", "monitor-release", "lab-product-shell", "lab-client", "lab-task-editor",
+                       "lab-monitor", "lab-management", "demo-entry"]
+            symbols = "".join(f'<template id="lab-icon-{path.stem}">{self.icon(path.stem)}</template>'
+                              for path in sorted((ROOT / "assets/icons").glob("*.svg")))
             # Local files cannot load an external SVG symbol sheet consistently across browsers.
             monitor_icons = (ROOT / "assets/monitor/icons.svg").read_text(encoding="utf-8")
             symbols += monitor_icons.replace("<svg ", '<svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden" ', 1)
@@ -307,17 +268,31 @@ class Page:
                      files=[dict(name=f["name"], url=f["url"]) for f in v["files"]])
                 for group in DOWNLOADS["groups"] for v in group["variants"]
             ]
-            payload = json.dumps(catalog,ensure_ascii=False).replace("<", chr(92) + "u003c")
+            payload = json.dumps(catalog, ensure_ascii=False).replace("<", chr(92) + "u003c")
             body += symbols + f'<script id="lab-catalog" type="application/json">{payload}</script>'
-        script_tags = "".join(f'<script src="{self.assets}{name}" defer></script>' for name in scripts)
-        doc = self.link("guides")
+        else:
+            body = self.handbook_page()
+            styles.append("handbook")
+            scripts += ["handbook", "gallery"]
+        if (self.route in SCENES or self.route.startswith("recipes/")) and not self.offline:
+            body += f'''<div class="wrap share-row"><button type="button" class="textlink" data-share>
+                {self.icon("copy")}{t("Скопировать ссылку", "Copy link")}</button>
+                <span role="status"></span><input aria-label="{t("Ссылка", "Link")}" type="text" readonly hidden></div>'''
+        def asset(name):
+            return self.assets + (versioned_asset(name) if site_url else name)
+
+        sheets = "".join(f'<link rel="stylesheet" href="{asset(key + ".css")}">' for key in styles)
+        tags = "".join(f'<script src="{asset(key + ".js")}" defer></script>' for key in scripts)
         return f'''<!doctype html>
-<html lang="{self.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title}</title><meta name="description" content="{desc}"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">{meta}<meta name="theme-color" content="#0a1020"><link rel="icon" href="{self.assets}custos.svg"><link rel="stylesheet" href="{self.assets}style.css">{extra_css}</head>
-<body><a class="skip" href="#main">{t("К содержанию","Skip to content")}</a><header><div class="wrap top"><a class="brand" href="{self.link()}"><img src="{self.assets}custos.svg" width="31" height="31" alt="">CUSTOS</a>
-<nav aria-label="{t("Разделы сайта","Site navigation")}">{"".join(nav)}</nav><div class="top-end"><a class="locale" lang="{other}" hreflang="{other}" aria-label="{t("English","Русский")}" href="{self.link(self.route,other)}">{other.upper()}</a>{self.button(t("Скачать","Download"),"downloads","nav-dl","download")}</div></div></header>
-<main id="main">{body}</main>
-<footer><div class="wrap foot"><a class="brand" href="{self.link()}"><img src="{self.assets}custos.svg" width="23" height="23" alt="">CUSTOS</a><div><a href="{doc}">{t("Документация","Documentation")}</a><a href="{REPO}/blob/main/PRIVACY.md">{t("Конфиденциальность","Privacy")}</a><a href="{REPO}">GitHub</a></div></div></footer>
-{script_tags}</body></html>'''
+<html lang="{self.lang}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title><meta name="description" content="{desc}">
+<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="CUSTOS">
+<meta property="og:locale" content="{t('ru_RU','en_US')}">{meta}
+<meta name="theme-color" content="#ffffff"><link rel="icon" href="{self.assets}custos.svg">
+<script src="{asset("theme.js")}"></script>{sheets}{tags}</head>
+<body>{self.header()}<main id="main">{body}</main>{self.footer()}</body></html>'''
 
 
 def build(base, output=OUT, offline=False):

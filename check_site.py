@@ -1,5 +1,6 @@
 """Validate generated pages, local links, fragment IDs, translations and assets."""
 import argparse
+import struct
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -7,6 +8,12 @@ from xml.etree import ElementTree
 
 from build import GUIDES, LANGS, OUT, ROUTES
 from handbook import GROUPS
+
+# These deep links are handled by the two lab routers, without a DOM id.
+LAB_LINKS = {
+    'client/restore', 'client/tasks/office-docs', 'monitor/task/shares',
+    'monitor/task/office-docs', 'monitor/optimization/planner', 'monitor/machines/files/storage',
+}
 
 
 class PageLinks(HTMLParser):
@@ -17,6 +24,8 @@ class PageLinks(HTMLParser):
         self.headings = 0
         self.lang = ""
         self.title = False
+        self.canonical = ''
+        self.cover = ''
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
@@ -24,6 +33,10 @@ class PageLinks(HTMLParser):
             self.lang = values.get('lang')
         if tag == 'title':
             self.title = True
+        if tag == 'link' and values.get('rel') == 'canonical':
+            self.canonical = values['href']
+        if tag == 'meta' and values.get('property') == 'og:image':
+            self.cover = values['content']
         if tag == 'h1':
             self.headings += 1
         if 'id' in values:
@@ -52,11 +65,23 @@ def check(root=OUT):
         root / lang / route / 'index.html' for lang in LANGS for route in ROUTES
     }
     assert parsed.keys() == expected_pages, sorted(set(parsed) ^ expected_pages)
+    sitemap = root / 'sitemap.xml'
+    canonical_urls = set()
     for lang in LANGS:
         for route in ROUTES:
             page = root / lang / route / 'index.html'
             p = parsed[page.resolve()]
             assert p.headings == 1 and p.lang == lang, page
+            if sitemap.exists():
+                suffix = '/' + page.parent.relative_to(root).as_posix() + '/'
+                assert p.canonical.endswith(suffix), page
+                canonical_urls.add(p.canonical)
+                base = p.canonical.removesuffix(suffix)
+                filename = p.cover.rsplit('/', 1)[-1]
+                assert p.cover == f'{base}/assets/social/{filename}' and filename.endswith(f'-{lang}.png'), page
+                with (root / 'assets/social' / filename).open('rb') as image:
+                    header = image.read(24)
+                    assert header.startswith(b'\x89PNG\r\n\x1a\n') and struct.unpack('>II', header[16:]) == (1200, 630), p.cover
     for page, data in parsed.items():
         for ref in data.refs:
             u = urlsplit(ref)
@@ -67,11 +92,15 @@ def check(root=OUT):
                 target = target / 'index.html'
             assert target.is_relative_to(root) and target.is_file(), (page,ref)
             if u.fragment and target in parsed:
-                assert unquote(u.fragment) in parsed[target].ids, (page,ref)
-    sitemap=root/'sitemap.xml'
+                fragment = unquote(u.fragment)
+                app = fragment.partition('/')[0]
+                lab_route = (fragment in LAB_LINKS and target.parent.name == app
+                             and target.parent.parent in {root / lang for lang in LANGS})
+                assert fragment in parsed[target].ids or lab_route, (page,ref)
     if sitemap.exists():
         urls=ElementTree.parse(sitemap).findall('{*}url')
         assert len(urls)==len(ROUTES)*len(LANGS)
+        assert {url.findtext('{*}loc') for url in urls} == canonical_urls
     print(f'{len(parsed)} pages checked in {len(LANGS)} languages, {len(GUIDES)} guides per language.')
 
 

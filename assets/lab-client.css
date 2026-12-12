@@ -174,3 +174,120 @@
 .cw-monitor-review del { color: var(--cw-soft); }
 .cw-monitor-state .cl-glyph { color: var(--cw-accent); }
 .cw-settings label[for=cl-connection-line], .cw-settings #cl-connection-line { width: min(100%, 36rem); }
+
+/* The desktop table still has every column. On narrower panes, show name,
+   schedule and status first and let the visitor opt into the full table. */
+.cw-list { container:cw-list / inline-size; }
+.cw-columns {
+  display:none; margin-left:auto; background:none; border:0; color:var(--cw-accent);
+  padding:4px 6px; border-radius:6px; min-height:32px;
+}
+.cw-columns:hover { background:var(--cw-select); }
+@container cw-list (max-width:1045px) {
+  .cw-columns { display:block; }
+  .cw-table-scroll:not(.cw-table-full) .cw-table { min-width:0; }
+  .cw-table-scroll:not(.cw-table-full) colgroup,
+  .cw-table-scroll:not(.cw-table-full) tr > :nth-child(2),
+  .cw-table-scroll:not(.cw-table-full) tr > :nth-child(7) { display:none; }
+  .cw-table-scroll:not(.cw-table-full) tr > :first-child { width:26%; }
+  .cw-table-scroll:not(.cw-table-full) tr > :nth-child(4) { width:24%; }
+  .cw-table-scroll:not(.cw-table-full) tr > :nth-child(6) { width:150px; border-radius:0 18px 18px 0; }
+}
+@container cw-list (max-width:775px) {
+  .cw-table-scroll:not(.cw-table-full) tr > :nth-child(3) { display:none; }
+  .cw-table-scroll:not(.cw-table-full) tr > :first-child { width:29%; }
+}
+@container cw-list (max-width:645px) {
+  .cw-table-scroll:not(.cw-table-full) tr > :nth-child(5) { display:none; }
+  .cw-table-scroll:not(.cw-table-full) tr > :first-child { width:36%; }
+  .cw-table-scroll:not(.cw-table-full) tr > :nth-child(4) { width:auto; }
+}
+@container cw-list (max-width:500px) {
+  .cw-table-scroll:not(.cw-table-full) .cw-table thead { display:none; }
+  .cw-table-scroll:not(.cw-table-full) .cw-table tbody { display:grid; }
+  .cw-table-scroll:not(.cw-table-full) tr {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+    padding:6px 8px; border-radius:12px;
+  }
+  .cw-table-scroll:not(.cw-table-full) tr.cw-selected { background:var(--cw-select); }
+  .cw-table-scroll:not(.cw-table-full) tr > td:is(:first-child,:nth-child(4),:nth-child(6)) {
+    width:auto; padding:0; height:auto; border:0; border-radius:0; align-self:center;
+  }
+  .cw-table-scroll:not(.cw-table-full) tr > td:nth-child(4) {
+    grid-column:1/-1; grid-row:2; margin-left:28px; font-size:.78rem;
+    color:var(--cw-soft); white-space:normal;
+  }
+  .cw-table-scroll:not(.cw-table-full) .cw-pick { font-size:.88rem; gap:7px; }
+  .cw-table-scroll:not(.cw-table-full) .cw-pick span { white-space:normal; overflow-wrap:anywhere; }
+  .cw-table-scroll:not(.cw-table-full) .cw-tag { font-size:.71rem; padding:3px 6px; }
+  .cw-table-scroll:not(.cw-table-full) .cw-tag .cl-glyph { display:none; }
+}
+@container (max-width:700px) {
+  .cw-title { padding:2px 6px; }
+  .cw-list { max-height:380px; }
+  .cw-columns { min-height:40px; }
+  .cw-list, .cw-bottom, .cw-card { border-radius:14px; }
+  .cw-bottom { height:290px; }
+  .cw-toolbar .cw-tool { flex-shrink:0; }
+  .cw-toolbar .cw-pop.cw-more { position:static; }
+  .cw-pop.cw-more .cw-menu { right:0; max-height:58dvh; overflow:auto; min-width:min(100%,225px); }
+  .cl-work .cw-menu button { min-height:41px; }
+  .cw-toolbar .cw-tool:not(:disabled) { min-height:44px; }
+  .cw-toolbar .cw-fab { height:42px; }
+  .cw-filters { padding:4px; }
+  .cw-filters label, .cl-work .cw-filters select { min-height:32px; }
+  .cw-filters label { display:grid; align-items:center; }
+  .cw-logrow {
+    height:auto; min-height:44px; grid-template-columns:20px minmax(0,1fr); align-items:start;
+    gap:2px; padding:5px 8px;
+  }
+  .cw-logrow time { grid-column:2; font-size:.75rem; }
+  .cw-logrow .cw-level { grid-column:1; grid-row:1; }
+  .cw-logrow span { grid-column:2; white-space:normal; overflow-wrap:anywhere; }
+  .cw-statusbar { padding:8px 4px; }
+  .cw-statusbar span { min-width:0; overflow-wrap:anywhere; }
+  .cw-statusbar .cl-glyph { flex:none; }
+  .cw-secondary .cw-form, .cw-secondary .cw-form > * { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+  .cw-secondary .cw-form > select, .cw-secondary .cw-form > input { margin-left:0; width:100%; }
+  .cw-tabs > button .cl-glyph { display:none; }
+  .cl-work .cw-tabs > button { min-height:42px; padding-inline:7px; }
+}
+@container (max-width:500px) {
+  .cw-toolbar > .cw-tool[data-act=stop], .cw-toolbar > .cw-tool[data-act=pause] { display:none; }
+  .cw-tabs { justify-content:space-between; }
+  .cl-work .cw-tabs > button { padding-inline:4px; }
+  .cw-filters label, .cl-work .cw-filters select { padding-inline:4px; }
+  .cw-toolbar .cw-fab { margin-right:4px; }
+  .cl-work .cw-fab .cw-tool { padding-inline:8px; gap:3px; }
+}
+@container (max-width:360px) {
+  .cw-toolbar .cw-tool[data-act=card], .cw-toolbar .cw-tool[data-act=settings-menu] { font-size:0; gap:0; }
+  .cw-toolbar .cw-tool[data-act=card] span, .cw-toolbar .cw-tool[data-act=settings-menu] span { min-width:30px; }
+  .cw-toolbar .cw-tool { padding-inline:0; }
+  .cl-work .cw-tabs > button { font-size:.75rem; }
+  .cw-filters { gap:3px; }
+}
+@media(max-width:540px) {
+  .cl-work { padding:0 6px; }
+  .cl-work .cl-tourbox { margin-inline:-6px; }
+}
+.cw-compact-schedule { display:none; }
+.cw-card header { background:transparent; border:0; }
+@container cw-list (max-width:1045px) {
+  .cw-table-scroll:not(.cw-table-full) .cw-schedule { display:none; }
+  .cw-table-scroll:not(.cw-table-full) .cw-compact-schedule { display:inline; }
+}
+@container (min-width:701px) and (max-width:1250px) {
+  .cw-toolbar .cw-tool { width:auto; padding-inline:6px; min-width:52px; }
+  .cw-toolbar .cw-menu .cw-tool { padding-inline:10px; }
+}
+@container (min-width:701px) and (max-width:780px) {
+  .cw-toolbar > .cw-tool[data-act=stop], .cw-toolbar > .cw-tool[data-act=pause] { display:none; }
+}
+@container (max-width:700px) {
+  .cw-toolbar > .cw-tool, .cw-toolbar > .cw-pop > .cw-tool { width:auto; padding-inline:4px; }
+}
+@container (max-width:320px) {
+  .cl-work .cw-fab .cw-tool { font-size:0; gap:0; }
+  .cw-toolbar > .cw-tool, .cw-toolbar > .cw-pop > .cw-tool { padding-inline:1px; }
+}

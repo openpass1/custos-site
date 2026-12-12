@@ -32,6 +32,141 @@
     titleEl.textContent=text;
     document.title=text+' · '+titles[app]+' · CUSTOS';
   }
+  // Read each side independently. An offline Monitor sees the last report,
+  // while a disconnected workstation is absent from it altogether.
+  const pair=document.getElementById('lab-pair'), taskList=document.getElementById('pair-task');
+  const pairToggle=document.getElementById('lab-pair-toggle');
+  const edit=document.getElementById('pair-edit'), run=document.getElementById('pair-run');
+  const pairSummary=document.getElementById('pair-summary');
+  const panels=[...pair.querySelectorAll('[data-pair-app]')];
+  const previousSlots=new Map(), changedSlots=new Map();
+  let paired=false, taskId='office-docs', pendingAction;
+  const clock=new Intl.DateTimeFormat(lang,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  function scheduleLabel(task) {
+    if(!task.enabled)return t('Отключено','Disabled');
+    if(task.schedule==='manual')return t('Вручную','Manual');
+    if(task.schedule==='interval')return task.interval+' '+t('мин','min');
+    return (task.times?.length?task.times:[task.time]).join(', ') || '—';
+  }
+  function pairResult(latest,task,active) {
+    if(!task)return t('Нет отчёта','No report');
+    if(active?.taskId===task.id){
+      const stage=active.paused?t('Пауза','Paused'):({
+        scan:t('Подсчёт файлов','Scanning'),copy:t('Копирование','Copying'),verify:t('Проверка','Verifying')
+      })[active.step] || t('Выполняется','Running');
+      return stage+' · '+active.percent+'%';
+    }
+    if(!latest)return t('Ещё не запускалось','Never run');
+    const status={
+      success:latest.verified?t('Проверено','Verified'):t('Успешно','Successful'),
+      failed:t('Ошибка','Failed'),cancelled:t('Прервано','Cancelled')
+    }[latest.status] || store.label(latest.status);
+    return status+' · '+clock.format(new Date(latest.startedAt));
+  }
+  function drawPair(){
+    if(!paired)return;
+    const local=store.read(), remote=monitorStore.read();
+    const tasks=local.tasks.filter(q=>q.machineId==='workstation');
+    const machine=local.machines.find(m=>m.id==='workstation');
+    const task=tasks.find(q=>q.id===taskId) || tasks[0];
+    const active=store.activeRun();
+    taskId=task?.id || '';
+    // Keep select focus and open pickers through live progress updates.
+    if(tasks.length!==taskList.length || tasks.some((q,i)=>
+      taskList.options[i].value!==q.id || taskList.options[i].textContent!==store.label(q.name))){
+      taskList.replaceChildren(...tasks.map(q=>new Option(store.label(q.name),q.id)));
+    }
+    taskList.value=taskId;
+    taskList.disabled=!task;
+    edit.disabled=!task || active?.taskId===taskId;
+    run.disabled=!task || Boolean(active);
+    const summary=[];
+    for(const panel of panels){
+      const target=panel.dataset.pairApp;
+      const isMonitor=target==='monitor';
+      const source=isMonitor?remote:local;
+      const item=source.tasks.find(q=>q.id===taskId);
+      const linked=machine?.connected && machine.online;
+      const current=isMonitor && !linked?null:active;
+      const running=current?.taskId===taskId;
+      const key=target+'/'+taskId;
+      const schedule=panel.querySelector('.pair-schedule');
+      const status=panel.querySelector('.pair-result');
+      const progress=panel.querySelector('progress');
+      const slot=item?scheduleLabel(item):'—';
+      const before=previousSlots.get(key);
+      if(item && before && before!==slot)changedSlots.set(key,before);
+      if(item)previousSlots.set(key,slot);
+      const change=changedSlots.get(key);
+      schedule.textContent=change && item?change+' → '+slot:slot;
+      schedule.title=t('Расписание','Schedule')+' · '+schedule.textContent;
+      progress.hidden=!running;
+      if(running)progress.value=current.percent;
+      const latest=source.runs.find(r=>r.taskId===taskId);
+      let text=pairResult(latest,item,current);
+      if(isMonitor && !linked)text=machine?.connected?t('Нет связи','Offline'):t('Подключить','Connect');
+      if(!task)text=t('Нет заданий','No tasks');
+      status.textContent=text;
+      panel.dataset.status=(isMonitor && !linked)?'offline':running?'running':latest?.status || 'idle';
+      panel.setAttribute('aria-current',String(target===app));
+      summary.push((isMonitor?'Monitor':'OFFICE-PC')+' '+schedule.textContent+', '+text);
+    }
+    const description=summary.join('. ');
+    if(pairSummary.textContent!==description)pairSummary.textContent=description;
+  }
+  function togglePair(value){
+    paired=value;
+    pairToggle.setAttribute('aria-pressed',String(value));
+    pair.hidden=!value;
+    drawPair();
+  }
+  function followTask(id){
+    if(!id || id===taskId)return;
+    taskId=id;
+    drawPair();
+  }
+  function showTask(target){
+    const connected=store.read().machines.find(m=>m.id==='workstation')?.connected;
+    let next=home[target];
+    if(target==='monitor' && !connected)next='connect';
+    else if(taskId)next=(target==='monitor'?'task/':'tasks/')+taskId;
+    if(app===target && view===next)render(true);else go(target,next);
+  }
+  pairToggle.addEventListener('click',()=>{
+    const url=new URL(location.href);
+    if(paired)url.searchParams.delete('pair');else url.searchParams.set('pair','1');
+    // Keep an open form and its draft intact when changing the display mode.
+    if(location.protocol!=='file:'){
+      history.replaceState(null,'',url);
+      renderedURL=location.href;
+    }
+    if(locale){
+      const alt=new URL(locale.href);
+      alt.search=url.search;
+      locale.href=alt.href;
+    }
+    togglePair(!paired);
+  });
+  taskList.addEventListener('change',()=>{
+    taskId=taskList.value;
+    showTask(app);
+  });
+  for(const panel of panels)panel.addEventListener('click',()=>showTask(panel.dataset.pairApp));
+  function applyClientAction(){
+    if(!pendingAction || app!=='client' || view.split('/')[0]!=='tasks')return;
+    const detail=pendingAction;
+    pendingAction=null;
+    root.dispatchEvent(new CustomEvent('custos-task-action',{detail}));
+  }
+  function clientAction(action){
+    if(!taskId)return;
+    pendingAction={action,taskId};
+    // In a portable file:// build the new view mounts on the next hashchange.
+    if(app!=='client' || view.split('/')[0]!=='tasks')showTask('client');
+    else applyClientAction();
+  }
+  edit.addEventListener('click',()=>clientAction('schedule'));
+  run.addEventListener('click',()=>clientAction('run'));
   function route() {
     const [hashApp,...parts]=location.hash.slice(1).split('/');
     const query=new URLSearchParams(location.search).get('app');
@@ -61,6 +196,11 @@
     if(typeof frameCleanup==='function')frameCleanup();
     frameCleanup=null; cleanup=null; navHandler=null;
     [app,view]=route();
+    if(first || location.protocol!=='file:')togglePair(new URLSearchParams(location.search).get('pair')==='1');
+    if(app==='monitor' && view.startsWith('task/')){
+      const task=store.read().tasks.find(q=>q.id===view.split('/')[1]);
+      if(task?.machineId==='workstation')followTask(task.id);
+    }
     const startEnrollment=course?.newEnrollment && app==='monitor' && view==='connect';
     if(startEnrollment){
       // Disconnect between mounts so the previous machine page never renders
@@ -84,7 +224,7 @@
       locale.href=other.href;
     }
     const ctx={root,lang,t,catalog,store:app==='client'?store:monitorStore,icon,course:courseApi,
-      msg:frame.msg,monitorIcon:frame.icon,go,open:go,title,announce,
+      msg:frame.msg,monitorIcon:frame.icon,go,open:go,title,announce,followTask,
       setNav(items,active,handler){navHandler=handler;}};
     if(app==='client') {
       host.className='lab-frame client-frame';
@@ -101,6 +241,8 @@
     document.getElementById('lab-save-hint').textContent=store.persistent() && location.protocol!=='file:'
       ?t('Сохраняется в этом браузере','Saved in this browser')
       :t('Изменения доступны в этом окне','Changes stay in this window');
+    drawPair();
+    applyClientAction();
     const startedLesson=activateLesson();
     drawCourse();
     if(startEnrollment){
@@ -118,7 +260,11 @@
     const a=event.target.closest('a');
     if(!a)return;
     const target=a.dataset.labApp || a.dataset.siteProduct;
-    if(target){event.preventDefault();go(target);return;}
+    if(target){
+      event.preventDefault();
+      if(paired && a.dataset.labApp)showTask(target);else go(target);
+      return;
+    }
     if(!host.contains(a) || !a.getAttribute('href')?.startsWith('#monitor/'))return;
     const next=a.hash.slice('#monitor/'.length);
     event.preventDefault();
@@ -280,18 +426,16 @@
   workspace.addEventListener('custos-lesson', e=>{
     const {app:target,view:next}=e.detail;
     if(!Object.hasOwn(home,target))return;
-    if(target==='monitor' && ['connect','updates'].includes(next)){beginCourse(next);return;}
+    if(target==='monitor' && ['connect','updates','course'].includes(next)){
+      window.CustosClientLab.closeTutorial();
+      beginCourse(next==='course'?'full':next);
+      return;
+    }
     endCourse();
+    window.CustosClientLab.closeTutorial();
     window.CustosMonitorLab.closeTutorial?.();
     startLesson(target,next);
   });
-  trainer.addEventListener('click',()=>{
-    if(app==='monitor'){beginCourse();return;}
-    endCourse();
-    window.CustosMonitorLab.closeTutorial?.();
-    startLesson('client','tasks');
-  });
-
   reset.addEventListener('click',()=>dialog.showModal());
   dialog.addEventListener('click',e=>{
     if(e.target!==dialog)return;
@@ -308,10 +452,12 @@
   store.subscribe(()=>{
     const next=store.read().generation;
     if(next===generation){
+      drawPair();
       if(course?.phase==='updates' && course.savedPackageVersion!==savedWindowsPackage()?.version)drawCourse();
       return;
     }
     generation=next;
+    previousSlots.clear();changedSlots.clear();taskId='office-docs';
     endCourse();requestedLesson=null;
     window.CustosClientLab.reset();
     window.CustosMonitorLab.reset();

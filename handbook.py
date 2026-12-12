@@ -27,8 +27,21 @@ FIGURES = {
     ),
 }
 EXERCISES = {
-    "restore-files": ("client/practice", "Восстановить вчерашний файл", "Restore yesterday’s file"),
-    "monitor-optimization": ("monitor/practice", "Разнести задания на одном NAS", "Reschedule backups on one NAS"),
+    ("restore-files", "destination"): ("client/practice", "Вернуть прошлую версию заметок", "Restore an earlier version of the notes"),
+    ("storage-destinations", "choose"): ("try/storage", "Сделать копию в двух местах", "Back up to two places"),
+    ("monitor-optimization", "arrange"): ("monitor/practice", "Распределить задания на одном NAS", "Space out backups to one NAS"),
+    ("monitor-operations", "missed"): ("try/missed", "Проверить пропущенный запуск", "Review a missed backup"),
+    ("monitor-operations", "volume"): ("try/volume", "Сравнить содержимое копий", "Compare backup contents"),
+    ("monitor-operations", "space"): ("try/space", "Оценить свободное место", "Estimate how long storage will last"),
+}
+SEE_ALSO = {
+    ("windows-install", "first-check"): ("move-tasks", "Перенести задания с прежнего компьютера", "Bring tasks over from the old computer"),
+    ("windows-smb-nas", "share"): ("path-checks", "Проверить длину путей на NAS", "Check path lengths on the NAS"),
+    ("backup-schedule", "times"): ("monitor-optimization", "Разнести задания в календаре Monitor", "Space out tasks in Monitor’s calendar"),
+    ("restore-files", "find"): ("cloud-drives", "Найти копии на облачном диске", "Find backups on a cloud drive"),
+    ("storage-destinations", "cloud"): ("cloud-drives", "Подключить Google Диск, Яндекс Диск или Dropbox", "Connect Google Drive, Yandex Disk or Dropbox"),
+    ("linux-server", "restore"): ("linux-restore", "Запустить восстановление из Monitor", "Start a restore from Monitor"),
+    ("connect-machines", "approve"): ("monitor-wall", "Вывести сводку на настенный экран", "Set up a wall screen"),
 }
 INSTALLERS = {
     ("windows-install", "edition"): ("windows-x64", "Скачать клиент для Windows", "Download the Windows client"),
@@ -106,15 +119,14 @@ def render_library(page, guides):
         name = escape(group_name(page, group))
         shortcuts.append(
             f'<li><a href="#group-{group}" data-guide-group-link="{group}" data-tone="{group}">'
-            f'{page.icon(icon)}<span>{name}</span></a></li>'
+            f'{page.icon(icon)}<span>{name}</span><small data-guide-count>{len(chapters)}</small></a></li>'
         )
         entries = []
         for chapter in chapters:
-            headings = " ".join(section["title"] for section in chapter["sections"])
             entries.append(
-                f'<li data-guide-item="{escape(chapter["slug"])}" data-guide-keywords="{escape(headings)}">'
+                f'<li data-guide-item="{escape(chapter["slug"])}">'
                 f'<a class="hb-entry" data-guide-link href="{guide_link(page, chapter)}"><div>'
-                f'<h3>{inline(chapter["title"])}</h3><p>{inline(chapter["intro"])}</p>'
+                f'<h3>{inline(chapter["title"])}</h3><p>{inline(chapter.get("summary", chapter["intro"]))}</p>'
                 f'<span class="hb-match" data-guide-match hidden></span></div>{page.icon("chevron-right")}</a></li>'
             )
         collections.append(
@@ -124,42 +136,56 @@ def render_library(page, guides):
             f'<ul class="hb-entries">{"".join(entries)}</ul></section>'
         )
 
-    query_label = t("Найти руководство", "Find a guide")
+    query_label = t("Поиск по руководствам", "Search guides")
     return f'''<div class="hb hb-library">
         <div class="hb-band"><div class="wrap hb-library-head">
             <div><h1>{t("Руководства","Guides")}</h1>
-            <p>{t("Как настроить резервное копирование, восстановить файлы и следить за заданиями в CUSTOS Monitor.",
-            "Set up backups, recover your files and track tasks in CUSTOS Monitor.")}</p></div>
+            <p>{t("От первой копии на внешний диск до восстановления файлов и настройки CUSTOS Monitor.",
+            "Make your first backup to an external drive, restore files and set up CUSTOS Monitor.")}</p></div>
             <form class="hb-search" role="search" data-guide-search hidden>
                 <label for="guide-query">{query_label}</label>
                 <div class="hb-search-field"><span class="hb-glass" aria-hidden="true"></span>
-                <input id="guide-query" name="q" type="search" placeholder="{t("Например, восстановление","Try “restore”")}" autocomplete="off">
+                <input id="guide-query" name="q" type="search" placeholder="{t("Например, облачный диск","Try “cloud drive”")}" autocomplete="off">
                 <button type="button" class="hb-clear" data-guide-clear hidden aria-label="{t("Очистить поиск","Clear search")}">×</button></div>
                 <p class="hb-result" data-guide-results role="status" aria-live="polite"></p>
             </form>
         </div></div>
         <div class="wrap hb-library-body">
-            <nav class="hb-group-nav" aria-label="{t("Разделы руководства","Guide categories")}">
-                <h2>{t("Разделы","Categories")}</h2><ul>{"".join(shortcuts)}</ul>
-            </nav>
+            <aside class="hb-sidebar">
+                <nav class="hb-group-nav" aria-label="{t("Разделы руководства","Guide categories")}">
+                    <h2>{t("Разделы","Categories")}</h2><ul>{"".join(shortcuts)}</ul>
+                </nav>
+                <nav class="hb-tools" aria-label="{t("С чего начать","Getting started")}">
+                    <a href="{page.link('downloads')}#setup">{page.icon("download")}{t("Подобрать установщик","Choose an installer")}</a>
+                    <a href="{page.link('recipes')}">{page.icon("book-open")}{t("Примеры настройки","Setup examples")}</a>
+                    <a href="{page.link('try')}">{page.icon("circle-play")}{t("Попробовать в браузере","Try in your browser")}</a>
+                </nav>
+            </aside>
             <div class="hb-catalog">{"".join(collections)}</div>
         </div></div>'''
 
 
-def section_body(section):
+def section_body(page, section):
     content = [f"<p>{inline(text)}</p>" for text in section.get("paragraphs", [])]
     for key, tag in (("steps", "ol"), ("bullets", "ul")):
         if items := section.get(key):
             rows = "".join(f"<li>{inline(item)}</li>" for item in items)
             content.append(f'<{tag} class="hb-{key}">{rows}</{tag}>')
     if command := section.get("code"):
-        content.append(f'<pre class="hb-command" tabindex="0"><code>{escape(command)}</code></pre>')
+        content.append(
+            f'<div class="hb-snippet"><pre class="hb-command" tabindex="0"><code>{escape(command)}</code></pre>'
+            f'<button type="button" data-guide-copy hidden>{page.icon("copy")}'
+            f'<span aria-live="polite">{page.t("Скопировать", "Copy")}</span></button></div>'
+        )
     if table := section.get("table"):
         head = "".join(f'<th scope="col">{inline(item)}</th>' for item in table["headers"])
         rows = []
         for row in table["rows"]:
-            values = "".join(f"<td>{inline(cell)}</td>" for cell in row)
-            rows.append(f"<tr>{values}</tr>")
+            cells = []
+            for label, cell in zip(table["headers"], row, strict=True):
+                compact = f'<span class="hb-cell-label" aria-hidden="true">{inline(label)}</span>'
+                cells.append(f"<td>{compact}{inline(cell)}</td>")
+            rows.append(f'<tr>{"".join(cells)}</tr>')
         content.append(
             f'<div class="hb-table" role="region" aria-labelledby="{escape(section["id"])}" tabindex="0">'
             f'<table><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
@@ -192,10 +218,24 @@ def render_article(page, guide, guides):
             variant, ru, en = package
             url = escape(page.link("downloads")) + "#" + variant
             installer = f'<p><a class="hb-package" href="{url}">{page.icon("download")}{t(ru, en)}</a></p>'
+        practice = ""
+        if lesson := EXERCISES.get(key):
+            route, ru, en = lesson
+            practice = (
+                f'<div class="hb-exercise"><a href="{escape(page.link(route))}">{page.icon("circle-play")}'
+                f'<span><small>{t("Попробовать в браузере", "Try in your browser")}</small>'
+                f'<strong>{t(ru, en)}</strong></span>{page.icon("chevron-right")}</a></div>'
+            )
+        related = ""
+        if reference := SEE_ALSO.get(key):
+            slug, ru, en = reference
+            url = escape(page.link("guides/" + slug))
+            related = f'<p><a class="hb-package" href="{url}">{page.icon("book-open")}{t(ru, en)}</a></p>'
         toc.append(f'<li><a href="#{anchor}">{title}</a></li>')
         sections.append(
             f'<section class="hb-section" data-handbook-section="{anchor}" aria-labelledby="{anchor}">'
-            f'<h2 id="{anchor}">{title}</h2>{section_body(section)}{figure}{installer}</section>'
+            f'<h2 id="{anchor}"><a href="#{anchor}">{title}</a></h2>'
+            f'{section_body(page, section)}{figure}{installer}{related}{practice}</section>'
         )
     toc_list = f'<ul>{"".join(toc)}</ul>'
     toc_label = t("На этой странице", "On this page")
@@ -221,14 +261,6 @@ def render_article(page, guide, guides):
     if parsed.scheme != "https" or parsed.netloc != "github.com":
         raise ValueError(f'Unsupported source URL for {guide["slug"]}')
     source_label = t("Исходное руководство на GitHub", "Source manual on GitHub")
-    exercise = ""
-    if lesson := EXERCISES.get(guide["slug"]):
-        route, ru, en = lesson
-        exercise = (
-            f'<div class="hb-exercise"><a href="{escape(page.link(route))}">{page.icon("circle-play")}'
-            f'<span><small>{t("Упражнение", "Exercise")}</small><strong>{t(ru, en)}</strong></span>'
-            f'{page.icon("chevron-right")}</a></div>'
-        )
     return f'''<div class="hb hb-reader" data-tone="{group}"><div class="wrap">
         <nav class="hb-crumb" aria-label="{t("Навигация по руководству","Breadcrumb")}">
             <a href="{index_url}">{t("Руководства","Guides")}</a>{page.icon("chevron-right")}
@@ -240,7 +272,7 @@ def render_article(page, guide, guides):
             </div>
             <aside class="hb-outline">{chapter_nav}</aside>
             <article class="hb-content" aria-label="{escape(content["title"])}">
-                {"".join(sections)}{exercise}
+                {"".join(sections)}
                 <div class="hb-source"><a href="{escape(source)}">{page.icon("github")}{source_label}</a></div>
                 <nav class="hb-related" aria-label="{t("Соседние главы","Adjacent chapters")}">{"".join(neighbors)}</nav>
             </article>

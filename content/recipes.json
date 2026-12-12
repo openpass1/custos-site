@@ -1,0 +1,182 @@
+{
+  "usb-nas": {
+    "icon": "hard-drive",
+    "demo": "client/practice",
+    "guides": ["windows-smb-nas#share", "restore-files"],
+    "related": "cloud-backup",
+    "ru": {
+      "title": "Резервная копия на USB-диск и NAS",
+      "intro": "Сохраните папку с компьютера Windows на флешку и в сетевую папку за один запуск. CUSTOS найдёт флешку по метке, даже если буква диска изменится.",
+      "steps": [
+        ["Выберите папку для пробы", "В клиенте CUSTOS нажмите **Создать**. Оставьте тип копии **Полная**. В разделе **Источники** добавьте небольшую папку, например `C:\\Notes`, с несколькими текстовыми файлами."],
+        ["Укажите USB-диск", "Подключите диск. Откройте **Назначения → Добавить → USB-диск**. Выберите метку тома и укажите папку на диске без буквы, например `Backup\\Notes`."],
+        ["Добавьте сетевую папку", "Вторым назначением выберите **Сетевая папка**. Введите путь к папке на NAS, например `\\\\nas\\backups\\pc01`. Укажите учётную запись с правом записи и нажмите **Проверить доступ**."],
+        ["Запустите копирование", "Выберите **Только вручную** в расписании, сохраните задание и нажмите **Запустить**. В **Истории запусков** откройте журнал и проверьте результат для каждого назначения."]
+      ],
+      "check": "Нажмите **Восстановить**, выберите своё задание и нажмите **Найти копии**. Восстановите набор с флешки и с NAS в две разные пустые папки вне источника. Откройте один и тот же файл в обеих папках и сравните с оригиналом.",
+      "practice": "Найдите запись про липы в одной из версий Notes.txt и восстановите файл в другую папку."
+    },
+    "en": {
+      "title": "Back up to a USB drive and a NAS",
+      "intro": "Save a Windows folder to a USB drive and a network share in one run. CUSTOS finds the drive by its volume label even if the drive letter changes.",
+      "steps": [
+        ["Choose a test folder", "In the CUSTOS client, select **Create**. Keep the **Full** backup type. Under **Sources**, add a small folder such as `C:\\Notes` with a few text files."],
+        ["Select the USB drive", "Plug in the drive. Open **Destinations → Add → USB disk**. Select the volume label and enter a folder on that drive without the drive letter, such as `Backup\\Notes`."],
+        ["Add the network share", "Choose **Network folder** as your second destination. Enter the path on the NAS, such as `\\\\nas\\backups\\pc01`. Select an account with write access and click **Check access**."],
+        ["Run the backup", "Set the schedule to **Only by hand**, save the task and select **Run**. Open the log in **Run history** and check the result for each destination."]
+      ],
+      "check": "Select **Restore**, choose your task and click **Find backups**. Restore each copy to a separate empty folder outside the source. Open the same file from both folders and compare it with the original.",
+      "practice": "Find the entry about linden trees in an earlier version of Notes.txt and restore it to a separate folder."
+    }
+  },
+  "cloud-backup": {
+    "icon": "cloud",
+    "demo": "try/storage",
+    "guides": ["cloud-drives#desktop", "compression-verification#password", "cloud-drives#restore"],
+    "related": "usb-nas",
+    "ru": {
+      "title": "Копия на диске и в облаке",
+      "intro": "Добавьте Google Диск, Яндекс Диск или Dropbox к заданию CUSTOS на Windows. Вторая копия будет доступна и с другого компьютера.",
+      "steps": [
+        ["Подготовьте задание", "В стандартном клиенте Windows создайте задание для папки с документами. Первым назначением выберите папку на отдельном диске. Версия Legacy не поддерживает облачные диски."],
+        ["Подключите облачный диск", "В **Назначениях** добавьте нужный сервис. Нажмите **Подключить…** с правами администратора. Если в сборке нет приложения для вашего сервиса, сначала зарегистрируйте своё у провайдера. Войдите в аккаунт в браузере и разрешите доступ к папке приложения."],
+        ["Выберите общий формат", "Оставьте тип копии **Полная**. В разделе **Сжатие и проверка** выберите ZIP или запись без сжатия. Облачные диски не поддерживают 7z и зеркало. Если задали пароль архива, сохраните его отдельно."],
+        ["Проверьте оба назначения", "Запустите задание. В журнале найдите результаты записи на диск и в облако. Если загрузка прервалась, проверьте, какая копия сохранилась, и повторите запуск после восстановления связи."]
+      ],
+      "check": "В клиенте откройте **Восстановить → Копии на сервере или в облаке → Указать…**. Выберите сервис, аккаунт и папку. Восстановите набор в пустую папку и откройте документ. На другом компьютере сначала подключите тот же аккаунт.",
+      "practice": "Добавьте второй диск к сетевой папке и запустите задание для обоих хранилищ."
+    },
+    "en": {
+      "title": "Keep a local copy and a cloud backup",
+      "intro": "Add Google Drive, Yandex Disk or Dropbox to a Windows backup task in CUSTOS. Keep one copy close at hand and access the second from another computer.",
+      "steps": [
+        ["Set up a task", "Use the standard Windows client. The Legacy edition does not support cloud drives. Create a task for your documents and set a folder on a separate disk as the first destination."],
+        ["Connect a cloud drive", "Under **Destinations**, add your provider. Select **Connect…** as an administrator. If your build has no app for that service, register your own with the provider first. Sign in through the browser and allow access to the app folder."],
+        ["Pick a compatible format", "Keep the **Full** backup type. Under **Compression and checks**, choose ZIP or no compression. Cloud drives do not support 7z or mirroring. If you set an archive password, keep it in a separate safe place."],
+        ["Check both destinations", "Run the task. Look for both the local result and the upload result in the run log. If the connection dropped, check which copy succeeded and run the task again when you’re back online."]
+      ],
+      "check": "Open **Restore → Backups on a server or a cloud drive → Choose…** and select the provider, account and folder. Restore the set to an empty folder and open a document. On a different computer, first connect the same cloud account.",
+      "practice": "Add a second drive alongside the network share and run a backup to both destinations."
+    }
+  },
+  "cobian-backup": {
+    "icon": "folder-output",
+    "demo": "client",
+    "guides": ["windows-install", "backup-schedule", "restore-files"],
+    "related": "usb-nas",
+    "ru": {
+      "title": "Как перенести задания из Cobian Backup 11",
+      "intro": "Импортируйте MainList.lst в клиент CUSTOS для Windows. Задания останутся отключёнными, пока вы проверяете расписание и пути к файлам.",
+      "steps": [
+        ["Найдите список заданий", "Обычно Cobian Backup 11 хранит файл `MainList.lst` в папке `C:\\Program Files (x86)\\Cobian Backup 11\\DB`. Сохраните копию файла и оставьте прежние резервные копии на месте."],
+        ["Импортируйте одно задание", "В CUSTOS нажмите стрелку рядом с кнопкой **Создать**. Выберите **Импорт из Cobian Backup…** и укажите файл. Отметьте одно задание и прочитайте замечания к нему. Для сетевых папок укажите пароль нужной учётной записи. Нажмите **Импортировать**."],
+        ["Проверьте настройки", "Нажмите **Изменить**. Сверьте источники, фильтры, тип копии, папку назначения и расписание. Для зашифрованных архивов заново задайте пароль в разделе **Сжатие и проверка**. Команды до и после копирования CUSTOS сохраняет в комментарии. Перенесите нужные команды в раздел **События**."],
+        ["Переключите расписание", "Убедитесь, что задание в Cobian завершилось. Отключите его там, затем включите соответствующее задание в CUSTOS и запустите вручную. Сверьте в журнале путь назначения и число файлов."]
+      ],
+      "check": "Восстановите первую копию CUSTOS в отдельную пустую папку и откройте несколько файлов. Дождитесь ближайшего запуска по расписанию и проверьте его итог, прежде чем переносить остальные задания.",
+      "practice": "Откройте задание в демоверсии клиента и найдите источники, назначения и расписание."
+    },
+    "en": {
+      "title": "Import tasks from Cobian Backup 11",
+      "intro": "Open MainList.lst in the CUSTOS Windows client. Imported tasks stay disabled while you review their schedules and file paths.",
+      "steps": [
+        ["Find the task list", "Cobian Backup 11 usually stores `MainList.lst` in `C:\\Program Files (x86)\\Cobian Backup 11\\DB`. Make a copy of the file and keep your existing backups in place."],
+        ["Import one task", "In CUSTOS, select the arrow next to **Create**, then choose **Import from Cobian Backup…** and open the file. Select one task and read its import notes. For network shares, enter the password for the relevant account. Select **Import**."],
+        ["Review the settings", "Select **Edit** and compare the sources, filters, backup type, destination folder and schedule. For encrypted archives, set the password again under **Compression and checks**. CUSTOS copies any commands that run before or after a backup into the task comment. Recreate the ones you need under **Events**."],
+        ["Switch schedules", "Wait for any active run in Cobian to finish. Disable that task in Cobian, then enable it in CUSTOS and start a manual run. Check the destination path and file count in the log."]
+      ],
+      "check": "Restore the first CUSTOS backup to a separate empty folder and open several files. Wait for the next scheduled run and verify the result before moving the rest of your tasks.",
+      "practice": "Open a sample task in the client demo and find its sources, destinations and schedule."
+    }
+  },
+  "telegram-alerts": {
+    "icon": "bell",
+    "demo": "try/missed",
+    "guides": ["monitor-operations#notifications", "connect-machines#approve"],
+    "related": "self-hosted-monitor",
+    "ru": {
+      "title": "Уведомления о пропущенных копиях в Telegram",
+      "intro": "Если компьютер был на связи, а задание так и не запустилось вовремя, CUSTOS Monitor может сообщить об этом в Telegram.",
+      "steps": [
+        ["Проверьте расписание", "Выберите включённое задание на подтверждённой машине в Monitor. Проверьте время старта и допустимое опоздание запуска в настройках панели. Для проверки пропусков и отправки уведомлений должны работать фоновые задачи Monitor."],
+        ["Создайте бота", "В Telegram отправьте `@BotFather` команду `/newbot` и сохраните токен в защищённом месте. Для личных уведомлений откройте чат с новым ботом и отправьте `/start`."],
+        ["Укажите чат", "В ответе метода `getUpdates` Telegram Bot API найдите `chat.id` для вашего сообщения. Скопируйте число вместе со знаком. В своей панели откройте **Настройки → Telegram и почта** и укажите токен и Chat ID."],
+        ["Отправьте тест", "Сохраните настройки с отправкой тестового сообщения. Проверьте, что оно пришло в нужный чат. Monitor отправляет уведомление при открытии проблемы. Повторные пропуски по той же открытой проблеме не вызывают новых сообщений."]
+      ],
+      "check": "При пропуске откройте **Проблемы**, сверьте машину и время, затем запустите задание. После успешного запуска проверьте свежую копию и запись в **Закрытых**. Пропуски на машинах без связи Monitor показывает отдельно, без такого уведомления.",
+      "practice": "Найдите пропущенный ночной запуск и проверьте итог повторного копирования."
+    },
+    "en": {
+      "title": "Telegram alerts for missed backups",
+      "intro": "If a computer was online but a scheduled backup never started, CUSTOS Monitor can send you a Telegram alert.",
+      "steps": [
+        ["Check the schedule", "In Monitor, pick an enabled, scheduled task on an approved machine. Check its start time and the allowed start delay in Monitor settings. Monitor’s background jobs must be running to detect missed backups and send alerts."],
+        ["Create a bot", "Send `/newbot` to `@BotFather` on Telegram and store the token securely. For personal alerts, open a chat with the new bot and send `/start`."],
+        ["Choose the chat", "In the response from the Telegram Bot API’s `getUpdates` method, find `chat.id` for your message. Copy the number including its sign. In your own Monitor, open **Settings → Telegram and email** and enter the token and Chat ID."],
+        ["Send a test", "Save the settings and send a test message. Check that it reached the right chat. Monitor sends an alert when a problem opens. Further missed runs for the same open problem do not trigger repeat messages."]
+      ],
+      "check": "When a run is missed, open **Problems**, check the machine and time, then start the task. After a successful run, check the fresh backup and the entry under **Closed**. Monitor lists missed runs on offline machines separately, without this alert.",
+      "practice": "Find a missed overnight run and check the result after starting the task again."
+    }
+  },
+  "self-hosted-monitor": {
+    "icon": "network",
+    "demo": "monitor/practice",
+    "guides": ["monitor-windows", "monitor-linux", "connect-machines", "monitor-optimization#arrange"],
+    "related": "telegram-alerts",
+    "ru": {
+      "title": "Единая панель для Windows, macOS и Linux",
+      "intro": "Установите CUSTOS Monitor в своей сети. Агенты будут писать копии прямо в выбранные хранилища и передавать в панель сведения о заданиях и запусках.",
+      "steps": [
+        ["Выберите компьютер для Monitor", "Подойдёт постоянно включённая машина с Windows 10 или 11 x64 либо сервер Linux. При установке на Windows выберите доступ из локальной сети. Откройте панель с другого компьютера и проверьте, что адрес доступен."],
+        ["Подключите первый компьютер", "В Monitor скопируйте строку из раздела **Подключение**. На Windows, macOS или Linux Desktop вставьте её в клиенте в разделе **Настройки → Все настройки… → Сервер мониторинга**. Нажмите **Подключить**."],
+        ["Добавьте Linux-сервер без графической оболочки", "В разделе **Обновления** сохраните ZIP-пакет агента Linux и выберите версию для раздачи. Получите команду в разделе **Подключение** и выполните её на нужном сервере с правами администратора."],
+        ["Подтвердите машины", "В разделе **Машины** сверьте отпечатки ключей с теми, которые показывают агенты. Подтвердите каждую машину. Для Linux-сервера без графической оболочки создайте задание в Monitor. На рабочих станциях его можно создать и локально."]
+      ],
+      "check": "Запустите небольшое задание на каждой машине. В разделе **Запуски** сверьте имя машины, время и результат. Если несколько машин пишут на один NAS, откройте **Оптимизация → Календарь нагрузки** и проверьте пересечения.",
+      "practice": "Подберите время для трёх компьютеров, которые пишут копии на один NAS."
+    },
+    "en": {
+      "title": "One dashboard for Windows, macOS and Linux",
+      "intro": "Host CUSTOS Monitor on your network. Agents write backups directly to your chosen storage and report tasks and runs to the dashboard.",
+      "steps": [
+        ["Choose a host for Monitor", "Use an always-on Windows 10 or 11 x64 machine or a Linux server. In the Windows installer, allow access from the local network. Open the dashboard from another computer to check the address."],
+        ["Connect a desktop computer", "In Monitor, copy the connection string from **Connect**. On Windows, macOS or Linux Desktop, paste it into the client under **Settings → All settings… → Monitoring server**. Select **Connect**."],
+        ["Add a headless Linux server", "Under **Updates**, save the Linux agent ZIP package and choose the version to deploy. Copy the command from **Connect** and run it with administrator privileges on the intended server."],
+        ["Approve each machine", "Under **Machines**, compare the key fingerprints with those shown by the agents. Approve each machine. Create the headless server’s task in Monitor. On desktop computers, you can also create tasks locally."]
+      ],
+      "check": "Run a small backup on each machine. Under **Runs**, check the machine name, time and result. If several machines share one NAS, open the load calendar under **Optimization** to check for overlapping runs.",
+      "practice": "Schedule backups for three computers sharing the same NAS."
+    }
+  },
+  "database-dumps": {
+    "icon": "database",
+    "demo": "try/volume",
+    "guides": ["database-backups", "linux-ssh-source", "restore-files#destination"],
+    "related": "self-hosted-monitor",
+    "ru": {
+      "title": "Резервные копии MySQL, MariaDB и PostgreSQL",
+      "intro": "Настройте выгрузку базы в SQL-файл через клиент CUSTOS для Windows. Проверьте результат на отдельном тестовом сервере.",
+      "steps": [
+        ["Найдите сервер базы данных", "В редакторе задания откройте **Базы данных → Добавить → Найти…**. Выберите работающий сервер, сверьте адрес и порт. Проверьте путь к папке с утилитами выгрузки для вашей СУБД."],
+        ["Выберите базы", "Введите данные учётной записи и нажмите **Проверить подключение**. Отметьте нужные базы. Чтобы автоматически включать новые, выберите **Все базы**. Исключите рабочий каталог данных СУБД из файловых источников."],
+        ["Выполните копирование", "Укажите хранилище, сохраните и запустите задание. Даже при инкрементальном копировании файлов каждая выбранная база выгружается целиком. В журнале проверьте результат выгрузки каждой базы."],
+        ["Извлеките файлы", "Восстановите успешную копию в отдельную пустую папку. Откройте каталог `db`. В нём будут файлы `.sql` и инструкция `README.txt`. Загрузку SQL в СУБД вы выполняете отдельно."]
+      ],
+      "check": "Подготовьте отдельный тестовый сервер с той же СУБД. Сверьте адрес подключения и выполните команды из `db\\README.txt` в `cmd`. Проверьте знакомую запись в восстановленной таблице и выполните обычный запрос под тестовой учётной записью.",
+      "practice": "Измените фильтр папки и посмотрите, как Monitor замечает сокращение числа файлов."
+    },
+    "en": {
+      "title": "Back up MySQL, MariaDB and PostgreSQL",
+      "intro": "Use the Windows client to save a database as a SQL dump. Check that you can load the dump on a separate test server.",
+      "steps": [
+        ["Find the database server", "In the CUSTOS task editor, open **Databases → Add → Find…**. Select the running server and check the address and port. Verify the path to the folder containing the dump tools for your database engine."],
+        ["Choose the databases", "Enter the account details and select **Test connection**. Select the databases to include. Choose **All databases** to include new ones automatically. Exclude the database server’s live data directory from your file sources."],
+        ["Run the backup", "Choose storage, save the task and run it. CUSTOS takes a full dump of each selected database even when file backups are incremental. Check the run log for the result of each dump."],
+        ["Extract the files", "Restore a successful backup to a separate empty folder. Open the `db` directory to find the `.sql` files and instructions in `README.txt`. Loading the SQL into the database server is a separate step."]
+      ],
+      "check": "Set up an isolated test server with the same database engine. Check its address and run the commands from `db\\README.txt` in `cmd`. Look up a known record in the restored table and run a typical query using a test account.",
+      "practice": "Change a folder’s file filter and see how Monitor detects a drop in the file count."
+    }
+  }
+}

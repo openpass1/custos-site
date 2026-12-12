@@ -4,6 +4,7 @@
     "group": "monitor",
     "ru": {
       "title": "Установить Monitor на Windows",
+      "summary": "Установка через EXE, доступ из локальной сети и проверка служб.",
       "intro": "Разверните Monitor на компьютере с Windows 10 или 11 x64. Один EXE устанавливает сайт, базу и фоновые службы даже в сети без интернета.",
       "sections": [
         {
@@ -51,10 +52,11 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/packaging/windows-monitor/README.md#установка"
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/packaging/windows-monitor/README.md#установка"
     },
     "en": {
       "title": "Install Monitor on Windows",
+      "summary": "Use the EXE installer, set up network access and check the services.",
       "intro": "Set up Monitor on a Windows 10 or 11 x64 computer. One installer supplies the website, database and background services, including on an offline network.",
       "sections": [
         {
@@ -102,7 +104,7 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/packaging/windows-monitor/README.md"
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/packaging/windows-monitor/README.md"
     }
   },
   {
@@ -110,6 +112,7 @@
     "group": "monitor",
     "ru": {
       "title": "Установить Monitor на Linux",
+      "summary": "Установка на чистый сервер или на готовый сайт с nginx.",
       "intro": "На чистом сервере установщик настраивает веб-сервер, PHP, базу и обслуживание. Если у вас уже есть CloudPanel или собственный nginx, сайт можно разместить рядом с другими приложениями.",
       "sections": [
         {
@@ -163,10 +166,11 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/server/INSTALL.md"
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/server/INSTALL.md"
     },
     "en": {
       "title": "Install Monitor on Linux",
+      "summary": "Use the installer on a fresh server or set up an existing nginx host.",
       "intro": "On a clean server, the installer provisions the web server, PHP, database and maintenance jobs. On an existing CloudPanel or nginx host, you can deploy Monitor alongside other sites.",
       "sections": [
         {
@@ -220,7 +224,7 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/server/INSTALL.en.md"
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/server/INSTALL.en.md"
     }
   },
   {
@@ -228,6 +232,7 @@
     "group": "monitor",
     "ru": {
       "title": "Подключить машину и получить первый отчёт",
+      "summary": "Подтверждение в панели и права на изменение заданий.",
       "intro": "Клиент сам выходит на связь с Monitor и забирает предназначенные ему команды. Для первого подключения понадобятся доступ с машины к адресу сайта и подтверждение администратора в панели.",
       "sections": [
         {
@@ -270,10 +275,11 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/client/README.ru.md"
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/client/README.ru.md"
     },
     "en": {
       "title": "Connect a machine and see its first report",
+      "summary": "Approve the machine and choose who can edit tasks.",
       "intro": "The client contacts Monitor and picks up commands for its machine. To register the first time, it needs to reach the site and an administrator needs to approve the machine in Monitor.",
       "sections": [
         {
@@ -316,7 +322,7 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/client/README.md"
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/client/README.md"
     }
   },
   {
@@ -324,6 +330,7 @@
     "group": "monitor",
     "ru": {
       "title": "Обновить Monitor и раздать пакеты клиентам",
+      "summary": "Каналы выпусков, обновление машин и хранение установщиков.",
       "intro": "В разделе «Обновления» есть две отдельные операции. Сначала можно обновить саму панель. Для обновления машин нужно сохранить пакет нужной платформы, выбрать версию для раздачи и отправить команду клиентам.",
       "sections": [
         {
@@ -374,10 +381,11 @@
           "note": "Если вы уже заменили файлы вручную и в журнале появились ошибки об отсутствующих таблицах, проверьте резервную копию базы. Выполните под пользователем сайта из каталога `server` команду `php8.4 bin/migrate.php` для установленной версии. После успешной миграции вновь откройте главную страницу."
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/server/INSTALL.md"
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/server/INSTALL.md"
     },
     "en": {
       "title": "Update Monitor and deploy client packages",
+      "summary": "Choose a release channel, update machines and store installers.",
       "intro": "The Updates page handles two independent jobs. You can upgrade the dashboard itself. To update machines, save a package for their platform, choose the deployment version and send the command to the clients.",
       "sections": [
         {
@@ -428,7 +436,7 @@
           "note": "If you already replaced the files manually and the log reports missing tables, verify your database backup. From `server`, run `php8.4 bin/migrate.php` as the site user for the installed version. Open Home again once migrations have succeeded."
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.2/server/INSTALL.en.md"
+      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/server/INSTALL.en.md"
     }
   }
 ]

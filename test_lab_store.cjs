@@ -4,9 +4,9 @@ const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { runInNewContext } = require('node:vm');
 
-const source = readFileSync(join(__dirname, 'assets/lab-store.js'), 'utf8');
+const source = ['lab-store.js','practice-store.js'].map(file=>readFileSync(join(__dirname,'assets',file),'utf8')).join('\n');
 
-function createTab({lang = 'en', page = 'demo/', project = '/project', contents = new Map(), storageBlocked = false} = {}) {
+function createTab({lang = 'en', page = 'demo/', project = '/project', contents = new Map(), storageBlocked = false, practice = false, globals = {}, isolated = false} = {}) {
   const localStorage = {
     getItem(key) {
       if (storageBlocked) throw new Error('Storage disabled');
@@ -16,9 +16,9 @@ function createTab({lang = 'en', page = 'demo/', project = '/project', contents 
   };
   const window = new EventTarget();
   runInNewContext(source, {
-    window, localStorage, TextEncoder, location: {pathname: project + '/' + lang + '/' + page}
+    window, localStorage, TextEncoder, ...globals, location: {pathname: project + '/' + lang + '/' + page}
   });
-  return window.CustosLabStore.create(lang);
+  return practice ? window.CustosPracticeStore.create(lang,{isolated}) : window.CustosLabStore.create(lang,{isolated});
 }
 
 test('the client filter determines which file versions can be recovered', () => {
@@ -41,10 +41,13 @@ test('the client filter determines which file versions can be recovered', () => 
   assert.equal(store.read().copies.length, before);
 });
 
-test('Monitor first receives the workstation and its existing runs after explicit enrollment', () => {
+test('training disconnects the initial workstation and re-enrolls it with existing runs', () => {
   const contents = new Map();
   const store = createTab({contents});
   const workstation = state => state.machines.find(machine => machine.id === 'workstation');
+  assert.equal(store.monitorRead().machines.length, 3);
+  assert.equal(workstation(store.read()).online, true);
+  store.disconnectWorkstation();
   assert.equal(workstation(store.read()).connected, false);
   assert.equal(workstation(store.read()).online, false);
   const localRun = store.run('office-docs', 'success', {local:true});
@@ -187,7 +190,7 @@ test('a saved copy uses the selected sample folders and the two filter lists', (
   const runId = store.run('office-docs', 'success', {local: true});
   const copy = store.read().copies.find(item => item.runId === runId);
   const names = Array.from(copy.files, file => file.path.split(/[\\/]/).pop()).sort();
-  assert.deepEqual(names, ['Estimate.csv', 'Ledger.csv', 'Summary.txt']);
+  assert.deepEqual(names, ['Ledger.csv', 'Plan.csv', 'Summary.txt']);
 });
 
 test('turning off subfolders skips nested files only for the chosen source', () => {
@@ -200,7 +203,7 @@ test('turning off subfolders skips nested files only for the chosen source', () 
   });
   const runId = store.run('office-docs', 'success', {local:true});
   const files = store.read().copies.find(item => item.runId === runId).files;
-  assert.ok(files.some(file => file.path.endsWith('Estimate.csv')));
+  assert.ok(files.some(file => file.path.endsWith('Plan.csv')));
   assert.ok(!files.some(file => file.path.endsWith('Invoices/Invoice.csv')));
   assert.ok(files.some(file => file.path.endsWith('Reports/Summary.txt')));
 });
@@ -230,4 +233,196 @@ test('client task card and editor preview use the same local schedule slots', ()
   const thursday = new Date(2026, 11, 3, 10, 0);
   assert.equal(describeSchedule(interval,'en',thursday).upcoming[0].getTime(),new Date(2026, 11, 3, 10, 40).getTime());
   assert.equal(describeSchedule({schedule:'manual'},'en',friday).upcoming.length,0);
+});
+
+test('home, exercises and lab use one project-local fleet and keep the original browser key', () => {
+  const contents = new Map();
+  const home = createTab({contents,lang:'ru',page:'',practice:true});
+  assert.ok(contents.has('custos-demo:v1:/project'));
+  const restored = home.restore(home.notes()[1].copyId);
+  for (const page of ['client/practice/','monitor/practice/index.html','try/missed/','index.html','try/', 'monitor/', 'client/']) {
+    const listing = createTab({contents,page}).read();
+    assert.equal(listing.restored[0].id,restored.id,page);
+  }
+  assert.equal(createTab({project:'/elsewhere',contents}).read().restored.length,0);
+});
+
+test('three park notes are real sample files and downloading a restored note keeps its bytes', async () => {
+  let blob, clicked = false;
+  const anchor = {click(){clicked=true;},remove(){}};
+  const globals = {document:{createElement:()=>anchor,body:{appendChild(){}}},Blob,
+    URL:{createObjectURL(value){blob=value;return 'blob:test';},revokeObjectURL(){}},setTimeout:f=>f()};
+  const contents = new Map();
+  const app = createTab({lang:'ru',practice:true,contents,globals});
+  const versions = app.notes();
+  assert.equal(versions.length,3);
+  assert.equal(new Set(versions.map(q=>q.content)).size,3);
+  assert.match(versions[1].content,/три липы/);
+  const item = app.restore(versions[1].copyId);
+  assert.equal(app.restore(versions[1].copyId).id,item.id);
+  assert.ok(item.folder.startsWith('C:\\RestoreTest\\'));
+  assert.equal(app.download(item.id),true);
+  assert.ok(clicked);
+  assert.equal(anchor.download,'Notes.txt');
+  assert.equal(await blob.text(),item.content);
+  assert.equal(item.size,blob.size);
+  assert.equal(app.download('absent'),false);
+  assert.equal(app.restore('absent'),null);
+  const other = createTab({practice:true,contents});
+  assert.match(other.notes()[1].content,/three lindens/);
+  assert.equal(other.store.read().restored[0].content,item.content);
+  assert.equal(other.notes()[1].copyId,item.copyId);
+  assert.notEqual(other.restore(item.copyId).folder,item.folder);
+});
+
+test('a missed online slot has no run and only a successful run resolves it in the full Monitor', () => {
+  const contents = new Map();
+  const app = createTab({practice:true,contents,page:'try/missed/'});
+  const monitor = createTab({contents,page:'monitor/'});
+  const missed = app.missed();
+  assert.equal(missed.online,true);
+  assert.equal(missed.machine,'FILES-01');
+  assert.equal(missed.time,'01:50');
+  assert.equal(missed.closed,false);
+  assert.equal(monitor.read().runs.some(r=>r.taskId==='shares' && r.startedAt===missed.slotAt),false);
+  monitor.run('shares','failed');
+  assert.equal(app.missed().closed,false);
+  const run = monitor.run('shares');
+  assert.equal(app.missed().closed,true);
+  assert.equal(app.missed().slotAt,missed.slotAt);
+  assert.equal(app.retry().id,run);
+  assert.equal(monitor.read().issues.find(i=>i.kind==='missed').closedRunId,run);
+  monitor.reset();
+  assert.equal(app.retry().verified,true);
+  assert.equal(monitor.read().issues.find(i=>i.kind==='missed').closed,true);
+});
+
+test('a short NAS plan uses Monitor history, leaves more than ten minutes and supports undo', () => {
+  const contents = new Map();
+  const app = createTab({practice:true,contents,page:'monitor/practice/'});
+  const client = createTab({contents,page:'client/'});
+  const planned = app.plan();
+  assert.equal(planned.rows.length,3);
+  assert.equal(planned.neighbors.length,3);
+  assert.equal(planned.canApply,true);
+  assert.equal(app.plan({}).valid,false);
+  const positions = Object.fromEntries(planned.rows.map(q=>[q.taskId,q.to]));
+  // The invoice task ends at 22:18. A 10-minute margin is still a conflict.
+  assert.equal(app.applyPlan({...positions,'office-docs':'22:28'}),null);
+  assert.equal(app.plan({...positions,'office-docs':'22:29'}).valid,true);
+  assert.equal(app.plan({...positions,cad:'00:10'}).valid,false);
+  assert.equal(app.plan({...positions,cad:'00:11'}).valid,true);
+  assert.equal(app.applyPlan({...positions,shares:'03:55'}),null);
+  assert.equal(app.applyPlan({...positions,shares:'99:61'}),null);
+  const applied = app.applyPlan();
+  assert.equal(applied.canUndo,true);
+  assert.equal(applied.applied,true);
+  const state = client.read();
+  assert.equal(state.history.length,1);
+  assert.equal(state.history[0].scope,'bulk');
+  for(const row of planned.rows) assert.equal(state.tasks.find(q=>q.id===row.taskId).time,row.to);
+  assert.equal(app.undoPlan().applied,false);
+  assert.equal(client.read().history.length,0);
+  assert.equal(client.read().tasks.find(q=>q.id==='office-docs').time,'23:00');
+});
+
+test('a local schedule edit after an exercise cannot be overwritten by undo', () => {
+  const app = createTab({practice:true});
+  app.applyPlan();
+  app.store.update(s=>{
+    const task = s.tasks.find(q=>q.id==='office-docs');
+    task.time='18:42';
+    task.times=['18:42'];
+  });
+  assert.equal(app.undoPlan(),null);
+  assert.equal(app.store.read().tasks.find(q=>q.id==='office-docs').time,'18:42');
+  app.store.disconnectWorkstation();
+  assert.equal(app.plan().canApply,false);
+  assert.equal(app.applyPlan(),null);
+});
+
+test('a local run writes to two destinations once and never replaces an existing custom target', () => {
+  const app = createTab({practice:true,storageBlocked:true});
+  const run = app.duplicate();
+  assert.equal(run.destinations.length,2);
+  assert.equal(run.destinations[1],app.duplicatePath());
+  const state = app.store.monitorRead();
+  const copies = state.copies.filter(c=>c.runId===run.id);
+  assert.equal(copies.length,2);
+  assert.equal(copies[0].files.length,copies[1].files.length);
+  assert.equal(app.store.capacity('workstation',app.duplicatePath()).free,81920);
+  assert.equal(app.store.capacity('files',run.destinations[0]).free,844800);
+  assert.equal(app.duplicate().destinations.length,2);
+  assert.equal(app.notes().length,3);
+  app.store.update(s=>{s.tasks.find(q=>q.id==='office-docs').destinations[1]='D:\\Custom';});
+  assert.equal(app.duplicate(),null);
+  assert.equal(app.store.read().tasks.find(q=>q.id==='office-docs').destinations[1],'D:\\Custom');
+});
+
+test('upgrading a previous visitor preserves edits, restores, enrollment and existing reports', () => {
+  const contents = new Map();
+  const old = createTab({contents});
+  old.disconnectWorkstation();
+  const receipt = old.run('shares');
+  old.update(state=>{
+    delete state.practiceRevision;
+    state.issues = [];
+    state.tasks.find(q=>q.id==='office-docs').time = '20:01';
+    state.restored.push({id:'mine',path:'Notes.txt',content:'Prior restore'});
+    for (const copy of state.copies.filter(c=>c.taskId==='office-docs')) {
+      copy.files = [{path:'Estimate.csv',content:'Sample'},{path:'Notes.txt',content:'Deliver the approved estimate to the project office.\n'}];
+    }
+  });
+  const practice = createTab({contents,practice:true,page:'client/practice/'});
+  assert.equal(practice.notes().length,3);
+  assert.match(practice.notes()[1].content,/lindens/);
+  const updated = practice.store.read();
+  assert.ok(updated.runs.some(run=>run.id===receipt));
+  assert.equal(updated.tasks.find(q=>q.id==='office-docs').time,'20:01');
+  assert.equal(updated.restored[0].content,'Prior restore');
+  assert.equal(practice.missed(),null);
+  assert.ok(!practice.store.monitorRead().machines.some(m=>m.id==='workstation'));
+});
+
+test('Monitor links a missed heatmap cell to the task, then a completed slot to the actual run', () => {
+  const app = createTab({practice:true});
+  const body = Object.assign(new EventTarget(),{querySelector(){return null;}});
+  const window = {};
+  const code = ['lab-monitor.js','monitor-locale-en.js'].map(file=>readFileSync(join(__dirname,'assets',file),'utf8')).join('\n');
+  runInNewContext(source+'\n'+code,{window,TextEncoder,clearTimeout,document:{createElement:()=>body}});
+  const ctx = {
+    root:Object.assign(new EventTarget(),{replaceChildren(){}}),store:app.store,lang:'en',
+    t:(ru,en)=>en,msg:key=>window.CustosMonitorLocale[key],monitorIcon:()=>'',setNav(){},title(){}
+  };
+  function render(route) {
+    const unmount = window.CustosMonitorLab.mount(ctx,route);
+    unmount();
+    return body.innerHTML;
+  }
+  app.store.setActiveRun({taskId:'office-docs',machineId:'workstation',step:'copy',percent:50});
+  assert.match(render('task/office-docs'),/data-action="run-now" data-id="office-docs" disabled/);
+  app.store.setActiveRun(null);
+  assert.match(render('overview'),/href="#monitor\/task\/shares" class="heat heat-missed"/);
+  const receipt = app.retry();
+  const expected = 'href="#monitor/runs/'+receipt.id+'" class="" >'+ctx.msg('closed_by.run');
+  for (const route of ['task/shares','problems']) assert.ok(render(route).includes(expected),route);
+  assert.match(render('overview'),/heat heat-missed/);
+  assert.ok(app.applyPlan());
+  assert.ok(render('optimization/settings').includes('23:00 → 22:30'));
+});
+
+test('an isolated exercise does not open, overwrite or subscribe to the visitor’s existing demo', () => {
+  const contents = new Map();
+  const prior = createTab({contents});
+  prior.disconnectWorkstation();
+  const previous = [...contents.values()][0];
+  const isolated = createTab({practice:true,isolated:true,contents});
+  assert.equal(isolated.store.persistent(),false);
+  assert.equal(isolated.store.monitorRead().machines.length,3);
+  assert.ok(isolated.applyPlan());
+  assert.ok(isolated.retry());
+  assert.ok(isolated.restore(isolated.notes()[1].copyId));
+  isolated.store.reset();
+  assert.equal([...contents.values()][0],previous);
+  assert.equal(prior.monitorRead().machines.length,2);
 });

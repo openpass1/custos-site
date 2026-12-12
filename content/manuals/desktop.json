@@ -4,6 +4,7 @@
     "group": "client",
     "ru": {
       "title": "Установка клиента Windows",
+      "summary": "Выбор версии, установка службы и первая копия на USB-диск.",
       "intro": "Копированием занимается служба Windows. В окне CUSTOS вы настраиваете задания и смотрите результаты. Для автономной машины достаточно установить клиент.",
       "sections": [
         {
@@ -32,16 +33,20 @@
         },
         {
           "id": "first-check",
-          "title": "Проверьте выполнение задания",
-          "paragraphs": [
-            "Для первого запуска возьмите небольшую папку с несколькими знакомыми файлами. Выберите полную копию и ручной запуск. Когда задание закончится, дважды щёлкните строку в **Истории запусков**. В журнале сверьте источник, назначение и итог. Затем восстановите копию в отдельную папку."
+          "title": "Сделайте пробную копию на внешний диск",
+          "steps": [
+            "Подключите USB-диск и нажмите **Создать**. Назовите задание и оставьте тип **Полная**. На странице **Источники** добавьте небольшую папку с документами.",
+            "В **Назначениях** нажмите **Добавить** и выберите **USB-диск**. Укажите метку тома и папку без буквы диска, например `Backup\\Office`. CUSTOS найдёт диск по метке, даже если его буква изменится. Для второго внутреннего диска подойдёт **Локальная папка**.",
+            "На странице **Расписание** выберите **Только вручную**. Сохраните задание, выделите его и нажмите **Запустить**. Дождитесь окончания и дважды щёлкните строку в **Истории запусков**. В журнале сверьте источник, назначение и итог.",
+            "Нажмите **Восстановить**, выберите задание и нажмите **Найти копии**. Восстановите набор в отдельную пустую папку и откройте несколько документов."
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.ru.md#windows"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#windows"
     },
     "en": {
       "title": "Install the Windows client",
+      "summary": "Choose a version, install the service and back up to a USB drive.",
       "intro": "The Windows service runs your backups. The CUSTOS window is where you configure tasks and review results. A standalone machine only needs the client.",
       "sections": [
         {
@@ -70,20 +75,24 @@
         },
         {
           "id": "first-check",
-          "title": "Check that a task can run",
-          "paragraphs": [
-            "For your first run, choose a small folder with a few familiar files. Select a full backup and manual scheduling. When it finishes, double-click the entry in **Run history**. Check the source, destination and final result in the run log. Then try restoring the backup to a separate folder."
+          "title": "Make a test backup to an external drive",
+          "steps": [
+            "Connect a USB drive and select **Create**. Name the task and keep the **Full** backup type. Under **Sources**, add a small folder of documents.",
+            "In **Destinations**, select **Add** and choose **USB disk**. Pick the volume label and enter a folder without the drive letter, such as `Backup\\Office`. CUSTOS can still find the drive by its label if its letter changes. For a second internal disk, choose **Local folder**.",
+            "Under **Schedule**, choose **Manual only**. Save the task, select it and choose **Run**. When it finishes, double-click the entry in **Run history**. Check the source, destination and final result in the run log.",
+            "Choose **Restore**, select the task and choose **Find backups**. Restore the set to a separate empty folder and open a few documents."
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.md#windows"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#windows"
     }
   },
   {
     "slug": "windows-smb-nas",
     "group": "client",
     "ru": {
-      "title": "Первая копия Windows на NAS по SMB",
+      "title": "Первая копия папки Windows на NAS",
+      "summary": "Доступ к сетевой папке и восстановление нескольких документов.",
       "intro": "Создадим полную копию небольшой папки на сетевом хранилище и восстановим её в другое место. Для пробы подойдут несколько знакомых документов, которые можно открыть и сравнить.",
       "sections": [
         {
@@ -125,10 +134,11 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.ru.md#первое-тестовое-восстановление-в-windows"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#первое-тестовое-восстановление-в-windows"
     },
     "en": {
       "title": "Back up a Windows folder to an SMB share",
+      "summary": "Connect a network share and restore a few documents.",
       "intro": "Create a full backup of a small folder on network storage, then restore it somewhere else. Use a few familiar documents that you can open and compare.",
       "sections": [
         {
@@ -170,7 +180,7 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.md#test-your-first-restore-on-windows"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#test-your-first-restore-on-windows"
     }
   },
   {
@@ -178,6 +188,7 @@
     "group": "client",
     "ru": {
       "title": "Тип копии, расписание и хранение",
+      "summary": "Полные копии, цепочки изменений и срок хранения версий.",
       "intro": "Эти три настройки отвечают на разные вопросы. Что записывается за один запуск? Когда появится следующая полная копия? Из каких наборов вы сможете восстановиться через неделю?",
       "sections": [
         {
@@ -243,10 +254,11 @@
           "note": "Если запуск завершился ошибкой, очистка пропускается. Последняя успешная полная копия сохраняется. Эти правила полезно проверить, если старые наборы пока остаются на диске."
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.ru.md#тип-копии-и-объём-источников"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#тип-копии-и-объём-источников"
     },
     "en": {
       "title": "Choose a backup type, schedule and retention",
+      "summary": "Plan full and partial backups and decide which versions to keep.",
       "intro": "Three settings determine what each run writes, when the next full backup is made and which sets you can still restore a week later.",
       "sections": [
         {
@@ -312,7 +324,7 @@
           "note": "A failed run skips cleanup, and the most recent successful full backup is retained. Check these rules if older sets are still present at the destination."
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.md#backup-type-and-source-size"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#backup-type-and-source-size"
     }
   },
   {
@@ -320,6 +332,7 @@
     "group": "client",
     "ru": {
       "title": "Сжатие 7-Zip и проверка копий",
+      "summary": "Формат архива, расход памяти, проверка данных и пароль.",
       "intro": "Уровень сжатия влияет на размер архива и нагрузку на машину. Проверка читает уже записанные данные. Оба параметра находятся на странице «Сжатие и проверка» задания.",
       "sections": [
         {
@@ -371,10 +384,11 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.ru.md#сжатие-7-zip"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#сжатие-7-zip"
     },
     "en": {
       "title": "Set up 7-Zip compression and verify backups",
+      "summary": "Choose a format, estimate memory use and set an archive password.",
       "intro": "The compression level affects archive size and the load on the machine. Verification reads the data back after it has been written. Both are configured under Compression and checks in the task editor.",
       "sections": [
         {
@@ -426,7 +440,7 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.md#7-zip-compression"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#7-zip-compression"
     }
   },
   {
@@ -434,6 +448,7 @@
     "group": "client",
     "ru": {
       "title": "Восстановление файлов на выбранную дату",
+      "summary": "Поиск нужной версии и проверка файлов в отдельной папке.",
       "intro": "Если нужно вернуть вчерашние документы или проверить пригодность архива, начните с пустой папки. В ней можно изучить восстановленный набор до любых изменений в рабочих файлах.",
       "sections": [
         {
@@ -463,10 +478,11 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.ru.md#первое-тестовое-восстановление-в-windows"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#первое-тестовое-восстановление-в-windows"
     },
     "en": {
       "title": "Restore files from a particular date",
+      "summary": "Find an earlier version and check the files in a separate folder.",
       "intro": "When you need yesterday’s documents or want to test an archive, start with an empty folder. It lets you inspect the recovered set before changing your working files.",
       "sections": [
         {
@@ -496,7 +512,7 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.md#test-your-first-restore-on-windows"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#test-your-first-restore-on-windows"
     }
   },
   {
@@ -504,6 +520,7 @@
     "group": "client",
     "ru": {
       "title": "Журнал, история запусков и диагностика",
+      "summary": "Состояние службы, связь с Monitor и подробный отчёт о запуске.",
       "intro": "Красный результат задания, остановленная служба и пропавшая связь с Monitor требуют разных проверок. Начните со строки состояния, а затем откройте журнал конкретного запуска.",
       "sections": [
         {
@@ -533,10 +550,11 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.ru.md#копирование-и-диагностика-запуска"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#копирование-и-диагностика-запуска"
     },
     "en": {
       "title": "Read the logs and diagnose a run",
+      "summary": "Check the service, the Monitor connection and a run report.",
       "intro": "A failed task, a stopped service and a missing Monitor connection call for different checks. Start with the status bar, then open the log for the affected run.",
       "sections": [
         {
@@ -566,7 +584,83 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/7bacda649108f64fa4cc7d13fc49c14e6b4ea7b8/client/README.md#copy-and-diagnose-a-run"
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#copy-and-diagnose-a-run"
+    }
+  },
+  {
+    "slug": "move-tasks",
+    "group": "client",
+    "ru": {
+      "title": "Перенос заданий на другой компьютер",
+      "summary": "Экспорт в JSON, шифрование паролей и проверка после импорта.",
+      "intro": "В Windows можно перенести задания и учётные записи через файл JSON. После импорта CUSTOS узнает прежние копии по идентификатору задания.",
+      "sections": [
+        {
+          "id": "export",
+          "title": "Сохранить настройки на старом компьютере",
+          "steps": [
+            "Откройте CUSTOS с правами администратора. Нажмите стрелку рядом с **Создать** и выберите **Экспорт заданий в файл…**.",
+            "Отметьте нужные задания. Связанные с ними учётные записи программа добавит сама. Если остальные учётные записи переносить не нужно, снимите соответствующую отметку.",
+            "По умолчанию в файле будут только настройки и имена учётных записей. Чтобы перенести также пароли, ключи SSH и токены облачных дисков, отметьте **Включить в файл пароли и ключи…**. Укажите пароль экспорта длиной от восьми символов.",
+            "Нажмите **Сохранить…** и перенесите файл JSON на новый компьютер."
+          ],
+          "note": "Пароль экспорта защищает секреты в JSON. Для чтения зашифрованных копий нужен пароль архива. Сохраните его отдельно."
+        },
+        {
+          "id": "import",
+          "title": "Открыть файл на новой машине",
+          "steps": [
+            "Установите CUSTOS. В меню рядом с **Создать** выберите **Импорт заданий из файла…** и укажите файл через **Обзор…**.",
+            "Если при экспорте вы включили шифрование, введите пароль экспорта. Можно выбрать **Без паролей из файла** и заполнить недостающие данные вручную.",
+            "Просмотрите список. Задания с уже знакомыми CUSTOS идентификаторами по умолчанию не отмечены. Если отметить такое задание, версия из файла заменит местную."
+          ]
+        },
+        {
+          "id": "check",
+          "title": "Проверить источники и расписание",
+          "paragraphs": [
+            "Сверьте пути, в том числе с переменной `%USERPROFILE%`, проверьте доступ к назначениям. Если не хватает пароля, ключа или токена, задание останется отключённым. В колонке **Что проверить** указано, как завершить настройку.",
+            "Если обе машины ещё работают, оставьте расписание только на одной из них. После импорта CUSTOS сохраняет правила очистки прежних копий. Для первого полного запуска на новой машине предусмотрите место в хранилище."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#перенос-заданий-экспорт-и-импорт"
+    },
+    "en": {
+      "title": "Move tasks to another computer",
+      "summary": "Export to JSON, encrypt credentials and check imported tasks.",
+      "intro": "On Windows, export tasks and accounts to a JSON file. The new installation can find earlier backups because each task keeps its ID.",
+      "sections": [
+        {
+          "id": "export",
+          "title": "Export the settings on the old computer",
+          "steps": [
+            "Open CUSTOS as an administrator. Use the arrow beside **Create** and choose **Export tasks to a file…**.",
+            "Select the tasks to move. CUSTOS automatically includes the accounts they use. Clear the extra accounts option if you only need the selected tasks and their accounts.",
+            "By default the file contains settings and account names. To include passwords, SSH keys and cloud tokens, select the option to encrypt passwords and keys. Choose an export password of at least eight characters.",
+            "Choose **Save…** and transfer the JSON file to the new computer."
+          ],
+          "note": "The export password protects the secrets inside the JSON file. Keep the archive password separately so you can still open existing encrypted backups."
+        },
+        {
+          "id": "import",
+          "title": "Open the file on the new machine",
+          "steps": [
+            "Install CUSTOS. Open the menu beside **Create**, choose **Import tasks from a file…** and use **Browse…** to select the file.",
+            "If you encrypted the credentials, enter the export password. You can also choose **Without passwords from the file** and fill in missing credentials manually.",
+            "Review the list. CUSTOS leaves existing task IDs unchecked. Checking one replaces the local task with the version in the file."
+          ]
+        },
+        {
+          "id": "check",
+          "title": "Check the sources and schedule",
+          "paragraphs": [
+            "Check source paths, especially those containing `%USERPROFILE%`, and test access to each destination. Tasks with missing passwords, keys or tokens stay disabled. Follow the prompts under **What to check** to finish setup.",
+            "If both machines are still running, keep the schedule active on only one. Retention rules still apply to existing backups. Allow room for the first full backup on the new machine."
+          ]
+        }
+      ],
+      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#moving-tasks-export-and-import"
     }
   }
 ]
