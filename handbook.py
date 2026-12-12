@@ -30,12 +30,12 @@ LESSON_LINKS = {
     ("windows-install", "first-check"): ("backup", "Создать первое задание", "Create your first task"),
     ("connect-machines", "desktop"): ("connect", "Подключить OFFICE-PC к Monitor", "Connect OFFICE-PC to Monitor"),
     ("monitor-updates", "deploy"): ("updates", "Обновить клиент OFFICE-PC", "Update the OFFICE-PC client"),
-    ("restore-files", "destination"): ("restore", "Вернуть прошлую версию заметок", "Restore an earlier version of the notes"),
+    ("restore-files", "destination"): ("restore", "Восстановить копию и проверить Notes.txt", "Restore a backup and check Notes.txt"),
     ("storage-destinations", "choose"): ("storage", "Сделать копию в двух местах", "Back up to two places"),
     ("monitor-optimization", "arrange"): ("planner", "Распределить задания на одном NAS", "Space out backups to one NAS"),
     ("monitor-operations", "missed"): ("missed", "Проверить пропущенный запуск", "Review a missed backup"),
     ("monitor-operations", "volume"): ("volume", "Сравнить объёмы копий", "Compare backup sizes"),
-    ("monitor-operations", "space"): ("space", "Оценить свободное место", "Estimate how long storage will last"),
+    ("monitor-operations", "space"): ("space", "Проверить свободное место на диске", "Check free disk space"),
 }
 SEE_ALSO = {
     ("windows-install", "first-check"): ("move-tasks", "Перенести задания с прежнего компьютера", "Bring tasks over from the old computer"),

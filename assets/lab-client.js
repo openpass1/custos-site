@@ -321,13 +321,20 @@
       const destinations=[...new Set(copies.map(c=>c.destination))];
       if(!restoreSourcePath) restoreSourcePath=destinations[0] || '';
       const versions=copies.filter(c=>restoreSource==='task'?c.taskId===restoreTask:c.destination===restoreSourcePath);
+      const showPath = new Set(versions.map(c=>c.destination)).size > 1;
+      const versionLabel = c => date(c.date)+' · '+label(c.taskName)+' · '+t('файлов: ','files: ')+c.files.length+
+        (showPath && c.destination ? ' · '+c.destination : '');
       const copy=selected(versions,selectedCopy);selectedCopy=lastCopy=copy?.id||'';
       const radio=(name,value,text,on,disabled=false)=>'<label class="cw-choice"><input type="radio" name="'+name+'" value="'+value+'"'+(on?' checked':'')+(disabled?' disabled':'')+'>'+s(text)+'</label>';
       const inactive=t('Внешнее подключение недоступно на учебном стенде','External connections are unavailable in the demo');
       const recovered=data.restored.filter(x=>!x.machineId||x.machineId===localMachine);
       const files=recovered.length?'<details class="cw-recovered"><summary>'+s(t('Файлы в учебной папке','Files in the demo folder'))+'</summary>'+recovered.map(x=>'<button data-act="view-file" data-id="'+s(x.id)+'">'+glyph('description')+s(x.folder+'\\'+x.path)+'</button>').join('')+'</details>':'';
       return '<div class="cw-form">'+radio('restore-from','task',t('Копии задания:','Backups of the task:'),restoreSource==='task')+select('versions-task',ids.map(id=>[id,taskName(data,id)]),restoreTask,restoreSource==='task'?'':'disabled')+radio('restore-from','folder',t('Копии в папке:','Backups in the folder:'),restoreSource==='folder')+select('restore-source-path',destinations.map(path=>[path,path]),restoreSourcePath,restoreSource==='folder'?'':'disabled')+'<div title="'+s(inactive)+'">'+radio('restore-from','cloud',t('Копии на сервере или в облаке:','Backups on a server or a cloud drive:'),false,true)+'</div><label class="cw-setting">'+s(t('Пароль архивов','Archive password'))+'<input type="password" disabled autocomplete="off" placeholder="'+s(t('Учебные копии без пароля','Sample backups have no password'))+'"></label>'+btn('search-backups',t('Найти копии','Find backups'),{icon:'folder-open'})+
-        (restoreSearched ? '<p class="cw-found">'+s(copy?t('Найдено копий: ','Backups found: ')+versions.length+t('. Выберите дату, на которую восстановить.','. Choose the date to restore.'):t('Копий здесь не найдено.','No backups found here.'))+'</p>'+versions.map(c=>radio('restore-version',s(c.id),date(c.date)+' · '+label(c.taskName)+' · '+t('файлов: ','files: ')+c.files.length,c.id===selectedCopy)).join(''):'')+
+        (restoreSearched ? '<p class="cw-found">'+s(copy?t('Найдено копий: ','Backups found: ')+versions.length+
+          (showPath ? t('. Выберите дату и место хранения копии.','. Choose the backup date and location.')
+            : t('. Выберите дату, на которую восстановить.','. Choose the date to restore.'))
+          :t('Копий здесь не найдено.','No backups found here.'))+'</p>'+
+          versions.map(c=>radio('restore-version',c.id,versionLabel(c),c.id===selectedCopy)).join(''):'')+
         (restoreSearched && copy ? '<h3>'+s(t('Куда восстановить','Restore to'))+'</h3>'+radio('restore-to','original',t('В исходные места (откуда файлы копировались)','The original places (where the files were copied from)'),restoreMode==='original')+radio('restore-to','folder',t('В другую папку:','Another folder:'),restoreMode==='folder')+input('restore-target',restoreTarget,'maxlength="220"'+(restoreMode==='folder'?'':' disabled'))+'<label class="cw-setting">'+s(t('Если файл уже есть','If a file already exists'))+select('existing',[["skip",t('Пропустить','Skip')],["overwrite",t('Заменить','Overwrite')],["older",t('Заменить более старый','Replace if older')]],restoreExisting)+'</label>':'')+
         files+'<div class="cw-form-foot">'+btn('restore-file',t('Восстановить','Restore'),{primary:true,disabled:!restoreSearched||!copy})+btn('main',t('Закрыть','Close'))+'</div></div>';
     }
@@ -550,11 +557,13 @@
       const task=data.tasks.find(q=>q.id===copy.taskId);
       const folder=restoreMode==='folder'?restoreTarget:(task?.source||copy.source||store.sources()[0]);
       const title=t('Восстановить копию?','Restore the backup?');
-      showDialog(title,'<p>'+s(label(copy.taskName)+' · '+date(copy.date))+'</p>'+kv([[t('Куда восстановить','Restore to'),folder],[t('Файлов','Files'),copy.files.length]]),btn('close',t('Отмена','Cancel'))+btn('do-restore',t('Восстановить','Restore'),{primary:true}));
+      const details = [[t('Куда восстановить','Restore to'),folder],[t('Файлов','Files'),copy.files.length]];
+      if(copy.destination) details.unshift([t('Откуда восстановить','Restore from'),copy.destination]);
+      showDialog(title,'<p>'+s(label(copy.taskName)+' · '+date(copy.date))+'</p>'+kv(details),btn('close',t('Отмена','Cancel'))+btn('do-restore',t('Восстановить','Restore'),{primary:true}));
     }
     function commitRestore() {
       // Copy the exact bytes shown in this language. The writable storage draft
-      // contains untranslated samples, while read() resolves the park notes.
+      // contains untranslated samples, while read() resolves the sample texts.
       const copy=localCopies(store.read()).find(c=>c.id===selectedCopy);
       const result=store.update(data=>{
         if(!copy) return null;

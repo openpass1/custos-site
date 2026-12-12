@@ -119,8 +119,8 @@
       {
         ...machines,
         title:t('Машины в Monitor','Machines in Monitor'),
-        text:t('Откройте плитку «Машины». OFFICE-PC пока работает самостоятельно.',
-               'Open the “Machines” tile. OFFICE-PC is still running on its own.'),
+        text:t('Подключим OFFICE-PC к Monitor и запустим копирование удалённо. Откройте «Машины».',
+               'We’ll connect OFFICE-PC to Monitor and start a backup remotely. Open “Machines”.'),
         done:() => machines.done() || at('connect') || !!desktop()
       },
       {
@@ -271,8 +271,8 @@
     const queued = (state=store.read()) => installed(state) || (targeted && assignment(state)?.status==='assigned');
     const storedFile = () => page('.catalog-files [data-mg="delete-package"][data-id="windows-x64"]')?.closest('.catalog-files');
     const download = () => [page('[data-form="save-package"][data-id="windows-x64"] [type="submit"]'),
-      t('В строке Windows нажмите «Скачать на сервер». В учебном каталоге сохранится пакет '+pkg.version+'.',
-        'Choose “Download to server” in the Windows row. The practice catalog will store package '+pkg.version+'.')];
+      t('В разделе «Пакеты обновлений» найдите Windows и версию '+pkg.version+'. В этой строке нажмите «Скачать на сервер».',
+        'Under “Update packages”, find Windows version '+pkg.version+' and choose “Download to server” in that row.')];
     const stored = () => !saved() ? download() : [storedFile()?.closest('details').querySelector('summary'),
       t('Раскройте «Сохранённые файлы» под таблицей. Найдите Windows и версию '+pkg.version+'.',
         'Expand “Stored files” below the table. Look for Windows and version '+pkg.version+'.')];
@@ -310,8 +310,8 @@
     return [
       {
         title:t('Версии на машинах','Versions on machines'),
-        text:t('В блоке «Версии на машинах» откройте «Обновления». Здесь можно выбрать пакет для клиента.',
-               'Open “Updates” under “Versions on machines” to choose a client package.'),
+        text:t('В этом уроке OFFICE-PC уже подключён к Monitor. В блоке «Версии на машинах» откройте «Обновления».',
+               'In this lesson, OFFICE-PC is already connected to Monitor. Open “Updates” under “Versions on machines”.'),
         target:() => find('overview','.dash-side a[href="#monitor/updates"]'),
         done:() => !!page('.package-catalog'),
         recover:back('overview')
@@ -319,8 +319,8 @@
       {
         title:t('Пакет для Windows','Windows package'),
         text:() => download()[1],
-        hint:t('На настоящем сервере установщики можно сохранить вместе с обновлением.',
-               'A real server can also store installers alongside the update.'),
+        hint:t('Стенд имитирует обновление. Файлы на вашем компьютере не изменятся.',
+               'The demo simulates the update. Files on your computer will stay unchanged.'),
         target:() => download()[0],
         done:() => saved() && !!storedFile(),
         recover:back('updates')

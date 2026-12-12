@@ -14,7 +14,7 @@
         ["Запустите копирование", "Выберите **Только вручную** в расписании, сохраните задание и нажмите **Запустить**. В **Истории запусков** откройте журнал и проверьте результат для каждого назначения."]
       ],
       "check": "Нажмите **Восстановить**, выберите своё задание и нажмите **Найти копии**. Восстановите набор с флешки и с NAS в две разные пустые папки вне источника. Откройте один и тот же файл в обеих папках и сравните с оригиналом.",
-      "practice": "Найдите запись про липы в одной из версий Notes.txt и восстановите файл в другую папку."
+      "practice": "Восстановите копию проекта парка в отдельную папку. Откройте Notes.txt и найдите строку о посадке деревьев."
     },
     "en": {
       "title": "Back up to a USB drive and a NAS",
@@ -26,7 +26,7 @@
         ["Run the backup", "Set the schedule to **Only by hand**, save the task and select **Run**. Open the log in **Run history** and check the result for each destination."]
       ],
       "check": "Select **Restore**, choose your task and click **Find backups**. Restore each copy to a separate empty folder outside the source. Open the same file from both folders and compare it with the original.",
-      "practice": "Find the entry about linden trees in an earlier version of Notes.txt and restore it to a separate folder."
+      "practice": "Restore a backup of the park project to a separate folder. Open Notes.txt and find the line about planting trees."
     }
   },
   "cloud-backup": {
@@ -44,7 +44,7 @@
         ["Проверьте оба назначения", "Запустите задание. В журнале найдите результаты записи на диск и в облако. Если загрузка прервалась, проверьте, какая копия сохранилась, и повторите запуск после восстановления связи."]
       ],
       "check": "В клиенте откройте **Восстановить → Копии на сервере или в облаке → Указать…**. Выберите сервис, аккаунт и папку. Восстановите набор в пустую папку и откройте документ. На другом компьютере сначала подключите тот же аккаунт.",
-      "practice": "Добавьте второй диск к сетевой папке и запустите задание для обоих хранилищ."
+      "practice": "В учебном примере копии уже сохраняются в сетевую папку. Добавьте диск и проверьте оба пути в журнале запуска."
     },
     "en": {
       "title": "Keep a local copy and a cloud backup",
@@ -56,7 +56,7 @@
         ["Check both destinations", "Run the task. Look for both the local result and the upload result in the run log. If the connection dropped, check which copy succeeded and run the task again when you’re back online."]
       ],
       "check": "Open **Restore → Backups on a server or a cloud drive → Choose…** and select the provider, account and folder. Restore the set to an empty folder and open a document. On a different computer, first connect the same cloud account.",
-      "practice": "Add a second drive alongside the network share and run a backup to both destinations."
+      "practice": "The sample task already backs up to a network share. Add a drive and check both paths in the run log."
     }
   },
   "cobian-backup": {
@@ -134,7 +134,7 @@
         ["Подтвердите машины", "В разделе **Машины** сверьте отпечатки ключей с теми, которые показывают агенты. Подтвердите каждую машину. Для Linux-сервера без графической оболочки создайте задание в Monitor. На рабочих станциях его можно создать и локально."]
       ],
       "check": "Запустите небольшое задание на каждой машине. В разделе **Запуски** сверьте имя машины, время и результат. Если несколько машин пишут на один NAS, откройте **Оптимизация → Календарь нагрузки** и проверьте пересечения.",
-      "practice": "Подключите OFFICE-PC к Monitor и проследите за запуском из панели."
+      "practice": "Подключите OFFICE-PC к Monitor, запустите копирование удалённо и проверьте результат в журнале клиента."
     },
     "en": {
       "title": "One dashboard for Windows, macOS and Linux",
@@ -146,7 +146,7 @@
         ["Approve each machine", "Under **Machines**, compare the key fingerprints with those shown by the agents. Approve each machine. Create the headless server’s task in Monitor. On desktop computers, you can also create tasks locally."]
       ],
       "check": "Run a small backup on each machine. Under **Runs**, check the machine name, time and result. If several machines share one NAS, open the load calendar under **Optimization** to check for overlapping runs.",
-      "practice": "Connect OFFICE-PC to Monitor and follow a backup started from the dashboard."
+      "practice": "Connect OFFICE-PC to Monitor, start a backup remotely and check the result in the client log."
     }
   },
   "database-dumps": {

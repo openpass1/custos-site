@@ -78,6 +78,7 @@ module.exports = async function testStorageTraining(page, root, lang) {
   await click(8,'[data-act=bottom][data-id=runs]');
   const log = '.cw-history [data-act=run-detail]';
   const latest = await step(9,log);
+  assert.ok((await page.locator('.coach-text').innerText()).includes(await latest.innerText()));
   const row = latest.locator('xpath=ancestor::tr');
   assert.match(await row.textContent(),local(/Вручную/,/Manual/));
   assert.equal(await row.locator('.cw-success').count(),1);
@@ -106,4 +107,21 @@ module.exports = async function testStorageTraining(page, root, lang) {
   assert.equal(await workspace.getAttribute('data-training-complete'),null);
   await click(11,close);
   await page.locator('#workspace[data-training-complete]').waitFor();
+
+  // Two backups from one run must be distinguishable even with matching dates and task names.
+  await toolbar('restore');
+  const versions = page.locator('label:has([name=restore-version])').filter({hasText:'777'});
+  await versions.first().waitFor();
+  assert.equal(await versions.count(),2);
+  for (const path of [share,disk]) {
+    const option = versions.filter({hasText:path});
+    assert.equal(await option.count(),1);
+    await option.click();
+    await page.locator('[data-act=restore-file]').click();
+    assert.ok((await page.locator('.cl-dialog[open]').innerText()).includes(path));
+    const choose = page.locator('[data-coach-action=choose]');
+    await choose.waitFor({state:'hidden'});
+    await page.locator('.cl-dialog-foot [data-act=close]').click();
+    await choose.waitFor({state:'visible'});
+  }
 };

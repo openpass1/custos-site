@@ -231,7 +231,7 @@ window.CustosMonitorLocale = {
   "status.cancelled": "cancelled",
   "dashboard.title": "Home",
   "dashboard.machines": "Machines",
-  "dashboard.machines.online": "on line of all",
+  "dashboard.machines.online": "online",
   "dashboard.machines.pending": "awaiting approval: {n}",
   "dashboard.tasks": "Tasks",
   "dashboard.tasks.note": "ok {ok}, with warnings {warning}, errors {error}, missed {missed}, running {running}",

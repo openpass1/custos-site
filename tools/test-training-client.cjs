@@ -119,9 +119,16 @@ module.exports = async function testClientTraining(page, root, lang) {
 
   await begin('restore','tasks/office-docs');
   assert.ok(!(await page.locator('.cw-table').textContent()).includes(project));
+  // The goal must be clear even when Restore is hidden in the More menu.
+  const prompt = page.locator('.coach-text');
+  await step(1,'.cw-toolbar button');
+  assert.match(await prompt.innerText(),local(/Notes\.txt.*парке.*посадке деревьев/,/park.*Notes\.txt.*planting trees/));
   if (!await page.locator('.cw-toolbar > [data-act=restore]').isVisible()) await click(1,'[data-act=more]');
-  await click(1,'[data-act=restore]');
+  const restore = await step(1,'[data-act=restore]');
+  assert.ok((await prompt.innerText()).includes(await restore.getAttribute('title')));
+  await restore.click();
   const version = await step(2,'label:has([name=restore-version])');
+  assert.ok((await prompt.innerText()).includes((await version.innerText()).split(' · ')[0]));
   assert.ok(await version.locator('input').evaluate(input=>!input.checked));
   await version.click();
   await click(3,'label:has([name=restore-to][value=folder])');
@@ -132,6 +139,7 @@ module.exports = async function testClientTraining(page, root, lang) {
   await (await step(4,'#cl-restore-target')).fill('C:\\Restore\\777');
   await click(4,'[data-act=restore-file]');
   await step(5,'[data-act=do-restore]');
+  assert.ok((await page.locator('.cl-dialog[open]').innerText()).includes('\\\\NAS-01\\Backup\\Office'));
   // Cancelling should lead to the same review again without applying the restore.
   await page.locator('.cl-dialog-foot [data-act=close]').click();
   await click(4,'[data-act=restore-file]');
@@ -140,6 +148,7 @@ module.exports = async function testClientTraining(page, root, lang) {
   await step(7,'[data-act=view-file]');
   await page.locator('.cw-recovered [data-act=view-file]:not([data-coach-target])').first().press('Enter');
   await step(7,'.cl-dialog-foot [data-act=close]');
+  assert.match(await page.locator('.cl-copy-preview pre').textContent(),local(/Пруд,3/,/Pond,3/));
   assert.match(await page.locator('.coach-text').innerText(),/Notes\.txt/);
   await click(7,'.cl-dialog-foot [data-act=close]');
   await click(6,'.cw-recovered summary');
@@ -147,6 +156,7 @@ module.exports = async function testClientTraining(page, root, lang) {
   await step(8,'.cl-dialog-foot [data-act=close]');
   const preview = await page.locator('.cl-copy-preview pre').textContent();
   assert.match(preview,local(/Посадить три липы у пруда/,/Plant three lindens by the pond/));
+  assert.ok((await prompt.innerText()).includes(preview.trim().split('\n').at(-1).replace(/\.$/,'')));
   const [file] = await Promise.all([
     page.waitForEvent('download'), page.locator('[data-act=download-file]').click()
   ]);

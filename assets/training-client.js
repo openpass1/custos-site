@@ -52,12 +52,14 @@
       t('Закройте это окно, чтобы продолжить урок.', 'Close this window to continue the lesson.'));
   }
 
-  function toolbar(ctx, id, action, title, text, hint) {
+  function toolbar(ctx, id, action, title, goal) {
     const buttons = [...ctx.root.querySelectorAll('.cw-toolbar [data-act="'+action+'"]')];
-    const visibleButton = buttons.find(visible);
-    if (visibleButton) return ask(id, visibleButton, title, text, hint);
-    return ask(id, ctx.root.querySelector('.cw-toolbar [data-act=more]'), title,
-      ctx.t('Откройте меню «Ещё» на панели инструментов.', 'Open the More menu on the toolbar.'));
+    const button = buttons.find(visible);
+    const target = button || ctx.root.querySelector('.cw-toolbar [data-act=more]');
+    const actionText = button
+      ? ctx.t('Нажмите «'+button.title+'».', 'Choose “'+button.title+'”.')
+      : ctx.t('Откройте меню «Ещё».', 'Open the More menu.');
+    return ask(id, target, title, goal+' '+actionText);
   }
 
   function backup(ctx) {
@@ -220,8 +222,8 @@
       if (ctx.view.split('/')[0]==='restore' || ctx.view.startsWith('settings')) return closeOther(ctx);
       if (!task) return modal ? closeOther(ctx) : ask('create',query('[data-act=new]'),
         t('Первая копия','First backup'),
-        t('Нажмите «Создать». Настроим ежедневную копию проекта парка на другой диск.',
-          'Choose Create to set up a daily backup of the park project on another drive.'));
+        t('Нажмите «Создать». Настроим ежедневное копирование папки с проектом парка.',
+          'Choose Create to set up a daily backup of the park project folder.'));
       const latest = data.runs.find(r=>r.taskId===task.id && r.trigger==='manual');
       const run = latest?.status==='success' && latest.verified && task.destinations.every(path=>
         data.copies.some(c=>c.runId===latest.id && c.destination===path && c.files.some(f=>f.path.endsWith('Notes.txt')))) ? latest : null;
@@ -246,7 +248,7 @@
         active ? t('Выберите текущее задание в списке.', 'Select the active task in the list.')
                : t('Выберите в списке «'+store.label(task.name)+'».', 'Select “'+store.label(task.name)+'” in the list.'));
       if (active?.paused) return toolbar(ctx,'','pause',t('Продолжить','Resume'),
-        t('Продолжите приостановленное копирование.', 'Resume the paused backup.'));
+        t('Копирование приостановлено.', 'The backup is paused.'));
       const progress = query('.cw-more .cw-menu') || query('.cw-progress progress') || selected;
       if (active && active.taskId!==task.id) return ask('',progress,
         t('Другой запуск','Another task is running'),
@@ -255,7 +257,7 @@
       if (active) return ask('wait',progress,t('Запись и проверка','Writing and checking'),
         t('Дождитесь окончания копирования. Затем откроем журнал.', 'Wait for the backup to finish. Then we’ll check the log.'));
       if (missing(task)) return toolbar(ctx,'','edit',t('Дополнить задание','Finish the setup'),
-        t('Нажмите «Изменить», чтобы закончить настройку.', 'Choose Edit to finish setting up the task.'));
+        t('Настройка задания ещё не закончена.', 'This task still needs a few settings.'));
       if (!run) return ask('run',byId(root,'run',task.id),t('Пробный запуск','First run'),
         latest?.status==='cancelled' ? t('Копирование остановлено. Нажмите «Запустить», чтобы повторить попытку.',
           'The backup was stopped. Choose Run to try again.')
@@ -282,17 +284,18 @@
     function next() {
       const modal = query('.cl-dialog[open]');
       if (document.querySelector('.ce-editor[open]') || ctx.view.startsWith('settings')) return closeOther(ctx);
+      const data = store.read();
+      const office = data.tasks.find(q=>q.id===task);
       if (!ctx.view.startsWith('restore')) {
         if (modal) return closeOther(ctx);
         const row = byId(root,'task',task);
-        if (row && row.getAttribute('aria-pressed')!=='true') return ask('',row,t('Рабочие документы','Office documents'),
-          t('Выберите задание «Рабочие документы».', 'Select the Office documents task.'));
-        return toolbar(ctx,'open','restore',t('Прежняя версия','An earlier version'),
-          t('Откройте восстановление. В последней версии Notes.txt нет записи про липы.',
-            'Open Restore. The latest Notes.txt is missing the note about linden trees.'));
+        const name = store.label(office?.name);
+        if (row && row.getAttribute('aria-pressed')!=='true') return ask('',row,t('Задание проекта','Project task'),
+          t('Выберите задание «'+name+'».', 'Select the “'+name+'” task.'));
+        return toolbar(ctx,'open','restore',t('Вернуть удалённую строку','Recover a deleted line'),
+          t('В файле Notes.txt с планом работ в парке пропала строка о посадке деревьев.',
+            'The park project’s Notes.txt is missing a line about planting trees.'));
       }
-      const data = store.read();
-      const office = data.tasks.find(q=>q.id===task);
       const copy = data.copies.find(c=>c.taskId===task && c.files.some(f=>f.path==='Notes.txt' && f.noteVersion===1));
       if (!copy) return ask('',null,t('Копии проекта','Project backups'),
         t('Откройте копии рабочих документов.', 'Open the office document backups.'));
@@ -310,10 +313,9 @@
                 'Close the preview and open Notes.txt from '+restored.folder+'.'));
           }
           viewed = true;
-          return ask('check',modal.querySelector('.cl-dialog-foot [data-act=close]'),t('Запись на месте','The note is back'),
-            t('Сверьте строку «Посадить три липы у пруда.» и закройте просмотр.',
-              'Check for “Plant three lindens by the pond.” and close the preview.'),
-            t('При желании можно скачать учебный файл.', 'You can also download the sample file.'));
+          return ask('check',modal.querySelector('.cl-dialog-foot [data-act=close]'),t('Проверка Notes.txt','Check Notes.txt'),
+            t('Найдите строку «Посадить три липы у пруда» и нажмите «Закрыть».',
+              'Find “Plant three lindens by the pond.” and choose “Close”.'));
         }
         if (viewed) return complete;
         if (!query('.cw-recovered')?.open) return ask('files',query('.cw-recovered summary'),
@@ -346,11 +348,11 @@
       if (!version) return ask('',query('[data-act=search-backups]'),t('Поиск копий','Search for backups'),
         t('Нажмите «Найти копии», чтобы открыть список версий.', 'Choose Find backups to see the available versions.'));
       if (!version.checked) return ask('version',label(version),t('Копия с заметкой','Backup with the note'),
-        t('Выберите копию от '+date+'. В этот день в проект добавили запись о липах.',
-          'Select the backup from '+date+'. That day the park notes mentioned linden trees.'));
+        t('Выберите копию от '+date+'. В ней ещё есть строка о посадке деревьев.',
+          'Select the backup from '+date+'. It still contains the line about planting trees.'));
       if (!folder?.checked) return ask('folder',label(folder),t('Отдельная папка','A separate folder'),
-        t('Выберите «В другую папку». Текущие файлы проекта останутся на месте.',
-          'Choose Another folder to keep the current project files in place.'));
+        t('Выберите «В другую папку», чтобы восстановить весь проект и сохранить текущие файлы.',
+          'Choose Another folder to restore the whole project and keep the current files intact.'));
       if (!safe) {
         const used = new Set([original,...data.restored.map(f=>norm(f.folder))]);
         let path = 'C:\\Restore';

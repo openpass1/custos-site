@@ -38,6 +38,25 @@
   function noteText(version, lang) {
     return (lang === 'ru' ? 'Проект парка' : 'Park project') + '\n' + notes[lang][version] + '\n';
   }
+  // Only the park notes change between versions. Keep file names stable across languages.
+  const sampleGroups = [
+    [
+      ['Plan.csv', 'area,trees\nPond,3\nEntrance,5\n', 'участок,деревья\nПруд,3\nВход,5\n'],
+      ['Notes.txt'],
+      ['Brief.md', '# North park\n\nRenewal of the north park.\n', '# Северный парк\n\nПроект благоустройства Северного парка.\n'],
+      ['Invoices/Invoice.csv', 'item,quantity\nPanels,12\n', 'товар,количество\nПанели,12\n']
+    ],
+    [
+      ['Ledger.csv', 'area,plants\nGarden,125\n', 'участок,растения\nСад,125\n'],
+      ['Reports/Summary.txt', 'Planting plan for this month.\n', 'План посадок на этот месяц.\n']
+    ],
+    [
+      ['Handbook.md', '# Office handbook\n\nKeep one verified copy on the NAS.\n', '# Справочник офиса\n\nХраните одну проверенную копию на NAS.\n'],
+      ['Notes.txt', 'Office documentation and handover notes.\n', 'Документы офиса и заметки для передачи дел.\n']
+    ]
+  ];
+  // Previously saved demo backups also contain the original English sample text.
+  const sampleRu = new Map(sampleGroups.flat().filter(([,en])=>en).map(([,en,ru])=>[en,ru]));
   function capacity(machineId, path) {
     // All values are in MiB, as in the Monitor storage inventory.
     if (/^(?:\/\/|smb:\/\/)nas-01(?:\/|$)/i.test(String(path).replaceAll('\\','/'))) return {total:2097152,free:844800};
@@ -46,22 +65,20 @@
   }
   function files(source, age = 0, lang = 'en') {
     const version = Math.min(2,age);
-    const groups = [
-      [['Plan.csv', 'area,trees\nPond,3\nEntrance,5\n'], ['Notes.txt',noteText(version,lang),version], ['Brief.md','# North park\n\nRenewal of the north park.\n'], ['Invoices/Invoice.csv','item,quantity\nPanels,12\n']],
-      [['Ledger.csv','area,plants\nGarden,125\n'], ['Reports/Summary.txt','Planting plan for this month.\n']],
-      [['Handbook.md','# Office handbook\n\nKeep one verified copy on the NAS.\n'], ['Notes.txt','Office documentation and handover notes.\n']]
-    ];
     const normalized = String(source).replaceAll('\\', '/').replace(/\/$/, '').toLowerCase();
     const index = folders.findIndex(folder => {
       const prefix = folder.replaceAll('\\', '/').toLowerCase();
       return normalized === prefix || normalized.startsWith(prefix + '/');
     });
     const relative = index < 0 ? '' : normalized.slice(folders[index].length + 1);
-    const group = groups[index < 0 ? remoteSamples[normalized] : index] || [];
+    const group = sampleGroups[index < 0 ? remoteSamples[normalized] : index] || [];
     return group.filter(([path]) => !relative || path.toLowerCase() === relative || path.toLowerCase().startsWith(relative + '/'))
-      .map(([path, content, noteVersion]) => {
+      .map(([path, en, ru]) => {
+        const content = en == null ? noteText(version,lang) : lang==='ru' ? ru : en;
         if (relative) path = path.toLowerCase() === relative ? path.split('/').pop() : path.slice(relative.length + 1);
-        return {path, content, noteVersion, size:encoder.encode(content).length};
+        const file = {path, content, size:encoder.encode(content).length};
+        if (en == null) file.noteVersion = version;
+        return file;
       });
   }
   function matches(path, filters) {
@@ -375,9 +392,11 @@
       const current = load() || clone(state);
       // Translate the fixture on read. Restored files retain their original bytes.
       for (const copy of current.copies) for (const file of copy.files || []) {
-        if (file.noteVersion == null) continue;
-        file.content = noteText(file.noteVersion,lang);
-        file.size = encoder.encode(file.content).length;
+        const text = file.noteVersion != null ? noteText(file.noteVersion,lang)
+          : lang === 'ru' ? sampleRu.get(file.content) : undefined;
+        if (text == null || text === file.content) continue;
+        file.content = text;
+        file.size = encoder.encode(text).length;
       }
       return current;
     }

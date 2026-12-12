@@ -132,8 +132,8 @@
       {
         title:t('Последний набор','Latest backup set'),
         text:()=>find(inventory,current)
-          ? t('Нажмите название задания в первой строке. Откроется отчёт именно об этом наборе.',
-              'Select the task name in the first row to open the report for that backup set.')
+          ? t('В первой строке нажмите название в столбце «Набор», чтобы открыть отчёт об этой копии.',
+              'In the first row, select the name in the “Set” column to open the backup report.')
           : t('Снова разверните наборы копий для '+copy.destination+'.',
               'Reopen the list of backup sets under '+copy.destination+'.'),
         target:()=>find(inventory,current) || find(inventory,sets+' > summary'),
@@ -153,7 +153,9 @@
     const nas = 'nas-01';
     const office = 'office-docs';
     const seed = store.read();
-    const initial = seed.tasks.find(q=>q.id===office).time;
+    const task = seed.tasks.find(q=>q.id===office);
+    const initial = task.time;
+    const taskLabel = 'OFFICE-PC · '+store.label(task.name);
     const {windowStart,windowEnd} = seed.settings;
     const apply = ()=>find(planning,'[data-action="apply"]:enabled');
     const confirm = ()=>find(planning,'dialog[open] [data-action="commit"]');
@@ -195,8 +197,8 @@
     return [
       {
         title:t('Нагрузка на NAS','NAS load'),
-        text:t('Откройте предупреждение над картой за 30 дней. Две машины одновременно пишут на NAS-01.',
-               'Open the notice above the 30-day map. Two machines write to NAS-01 at the same time.'),
+        text:t('Две машины одновременно сохраняют копии на сетевое хранилище NAS-01. Нажмите «Посмотреть расписание».',
+               'Two machines back up to NAS-01 at the same time. Choose “View schedule”.'),
         target:()=>find('overview','.dash-heat a[href="#monitor/optimization/calendar"]'),
         done:()=>!!find(calendar,'#mon-storage'),
         recover:back('overview')
@@ -244,7 +246,7 @@
       {
         title:t('Подтверждение','Confirmation'),
         text:()=>confirm()
-          ? t('Сверьте времена для машин и нажмите «Подтвердить расписание».',
+          ? t('Проверьте время запуска заданий на каждой машине и нажмите «Подтвердить расписание».',
               'Check the start times and choose “Confirm schedule”.')
           : ready() ? t('Чтобы снова открыть подтверждение, нажмите «Применить изменения».',
                         'Choose “Apply changes” to reopen the confirmation.') : rebuild(),
@@ -267,8 +269,8 @@
       {
         title:t('История изменений','Schedule history'),
         rewind:afterUndo,
-        text:t('Откройте вкладку «Настройки» в разделе «Оптимизация». Здесь Monitor хранит прежние времена запуска.',
-               'Open the “Settings” tab in Optimization. Monitor keeps previous start times here.'),
+        text:t('В разделе «Оптимизация» откройте вкладку «Настройки». Там хранится история изменений расписания.',
+               'Open the “Settings” tab in Optimization to see the schedule history.'),
         target:()=>find(planning,'.analytics-tabs a[href="#monitor/optimization/settings"]'),
         done:()=>!!find(history,'details[data-schedule-entry="'+batch.id+'"]'),
         recover:back(planning)
@@ -279,8 +281,8 @@
         text:()=>cancelRestore()
           ? t('Нажмите «Отмена», чтобы сохранить новое расписание и сверить его с прежним.',
               'Choose “Cancel” to keep the new schedule and compare it with the original.')
-          : t('Раскройте запись в истории. Найдите OFFICE-PC и сравните старое время с новым, '+initial+' и '+proposed+'.',
-              'Expand the history entry. Find OFFICE-PC and compare the old and new times, '+initial+' and '+proposed+'.'),
+          : t('Раскройте «Массовое изменение». В строке «'+taskLabel+'» проверьте, как изменилось время запуска ('+change()+').',
+              'Expand “Bulk change”. Check the start time change for “'+taskLabel+'” ('+change()+').'),
         target:()=>cancelRestore() || find(history,'details[data-schedule-entry="'+batch.id+'"] > summary'),
         done() {
           const details = find(history,'details[open][data-schedule-entry="'+batch.id+'"]');
@@ -369,8 +371,8 @@
       },
       {
         title:t('Предыдущая копия','Previous backup'),
-        text:()=>t('Нажмите время начала во второй строке. Сравните записанный объём с '+size(current)+'.',
-                   'Select the start time in the second row of the run history. Compare the size with '+size(current)+'.'),
+        text:()=>t('В таблице «Последние запуски» нажмите время в столбце «Начало» во второй строке. Сравните объём с '+size(current)+'.',
+                   'Under “Recent runs”, select the time in the “Started” column of the second row. Compare the size with '+size(current)+'.'),
         target:()=>find('task/'+current.taskId,'.row-links '+link(previous)),
         done:()=>at('runs/'+previous.id) && !!find('runs/'+previous.id,'[data-monitor-run="'+previous.id+'"]') &&
           ctx.root.querySelector('.columns')?.textContent.includes(size(previous)),

@@ -76,10 +76,14 @@ module.exports = async function testMonitorTraining(page, root, lang) {
   await click(5,'button[data-action="apply"]');
   await click(6,'dialog[open] [data-action="commit"]');
   await click(7,'.analytics-tabs a[href="#monitor/optimization/settings"]');
-  await click(8,'details[data-schedule-entry] > summary');
+  const history = await step(8,'details[data-schedule-entry] > summary');
+  const scheduleHint = await page.locator('.coach-text').innerText();
+  const taskLabel = 'OFFICE-PC · '+(lang==='ru'?'Рабочие документы':'Office documents');
+  assert.ok(scheduleHint.includes(taskLabel) && scheduleHint.includes('23:00 → '+planned));
+  await history.click();
   await completed();
   const entry = await page.locator('details[data-schedule-entry][open]').textContent();
-  assert.ok(entry.includes('OFFICE-PC') && entry.includes('23:00 → '+planned));
+  assert.ok(entry.includes(taskLabel) && entry.includes('23:00 → '+planned));
 
   await begin('space');
   await click(1,'a.tile[href="#monitor/machines/workstation/storage"]');

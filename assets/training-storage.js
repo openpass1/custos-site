@@ -42,10 +42,12 @@
           'Choose Cancel and reopen the task. This lesson only needs a change to the destinations.'));
       if (draft.page!=='destinations') {
         const tab = editor.querySelector('[data-ce-page=destinations]');
-        return ask('destinations',visible(tab) ? tab : editor.querySelector('select[name=page]'),
+        const wide = visible(tab);
+        return ask('destinations',wide ? tab : editor.querySelector('select[name=page]'),
           t('Куда попадают копии','Where the backups go'),
-          t('Откройте «Назначения». Здесь собраны все места для копий этого задания.',
-            'Open Destinations to see where this task sends its backups.'));
+          wide ? t('Откройте «Назначения». Здесь собраны все места для копий этого задания.',
+            'Open Destinations to see where this task sends its backups.')
+            : t('В списке разделов вверху выберите «Назначения».', 'Choose Destinations in the menu at the top.'));
       }
       const extra = list.findIndex((path,i) => list.findIndex(other => network(other)===network(path))!==i);
       if (extra!==-1) return ask('',editor.querySelector('[data-ce-action=remove-destination][data-index="'+extra+'"]'),
@@ -109,7 +111,7 @@
         if (paused?.getAttribute('aria-pressed')!=='true') return ask('',paused,t('Пауза','Paused'),
           t('Выберите приостановленное задание.', 'Select the paused task.'));
         return toolbar(ctx,'','pause',t('Продолжить','Resume'),
-          t('Продолжите приостановленное копирование.', 'Resume the paused backup.'));
+          t('Копирование приостановлено.', 'The backup is paused.'));
       }
       if (row?.getAttribute('aria-pressed')!=='true') return ask('',row,
         t('Задание урока','Lesson task'),t('Выберите «'+name+'» в списке заданий.', 'Select “'+name+'” in the task list.'));
@@ -120,8 +122,8 @@
           'Wait for the backup to finish. Then we’ll check the log.'));
       if (!both(paths)) return toolbar(ctx,'edit','edit',
         t('Два места для копий','Two backup destinations'),
-        t('Нажмите «Изменить». Настроим «'+name+'» для записи в сетевую папку и на диск.',
-          'Choose Edit. We’ll set up “'+name+'” to back up to a network share and a drive.'));
+        t('Настроим задание «'+name+'» для записи в сетевую папку и на диск.',
+          'We’ll set up “'+name+'” to back up to a network share and a drive.'));
       if (!run) return ask('run',byId(root,'run',taskId),t('Один запуск','One run'),
         latest?.status==='cancelled' ? t('Запуск прерван. Нажмите «Запустить», чтобы сделать обе копии.',
           'The run was cancelled. Choose Run to make both backups.')
@@ -131,9 +133,10 @@
       if (history?.getAttribute('aria-pressed')!=='true') return ask('history',history,
         t('Проверить запуск','Check the run'),
         t('Откройте «Историю запусков» под списком заданий.', 'Open Run history below the task list.'));
-      return ask('log',byId(root,'run-detail',run.id),t('Журнал запуска','Run log'),
-        t('Нажмите на время ручного запуска, чтобы увидеть места записи.',
-          'Click the start time of the manual run to see where the files went.'));
+      const time = byId(root,'run-detail',run.id);
+      return ask('log',time,t('Журнал запуска','Run log'),
+        t('Нажмите «'+time?.textContent+'», чтобы проверить оба пути в журнале.',
+          'Select “'+time?.textContent+'” to check both paths in the log.'));
     }
 
     const steps = lesson(ctx,'edit destinations add confirm save run wait history log filter check',next,'tasks/'+taskId);

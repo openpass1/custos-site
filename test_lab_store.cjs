@@ -247,6 +247,21 @@ test('the previous demo and free exploration keep the same project-local browser
   assert.equal(createTab({project:'/elsewhere',contents}).read().restored.length,0);
 });
 
+test('sample documents match the language of the lesson without changing stored backups', () => {
+  const contents = new Map();
+  const ru = createTab({lang:'ru',contents});
+  const en = createTab({lang:'en',contents});
+  const examples = store => store.read().copies.find(copy=>copy.taskId==='office-docs').files;
+  for (const app of [ru,en]) {
+    const files = examples(app);
+    assert.deepEqual(files,app.files(app.sources()[0]));
+    assert.ok(files.every(file=>file.size===Buffer.byteLength(file.content)));
+    assert.ok(files.every(file=>/[А-Яа-я]/.test(file.content)===(app===ru)));
+  }
+  assert.match(examples(ru).find(file=>file.path==='Plan.csv').content,/Пруд,3/);
+  assert.match(examples(en).find(file=>file.path==='Plan.csv').content,/Pond,3/);
+});
+
 test('three park notes are real sample files and downloading a restored note keeps its bytes', async () => {
   let blob, clicked = false;
   const anchor = {click(){clicked=true;},remove(){}};

@@ -14,6 +14,8 @@
   font:400 14px/1.45 Inter,"Segoe UI",sans-serif; letter-spacing:normal;
 }
 [data-coach-ui]::backdrop { background:transparent; pointer-events:none; }
+/* Allow further exploration after a lesson without covering a modal's controls. */
+body:has(dialog:modal) [data-coach-ui][data-mode=complete] { display:none; }
 :root[data-theme=dark] [data-coach-ui] {
   --coach-bg:#17263e;
   --coach-ink:#f3f7ff;
