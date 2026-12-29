@@ -1,0 +1,2 @@
+# The catalog hashes the exact package bytes on every platform.
+*.custos-template -text

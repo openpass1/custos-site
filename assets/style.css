@@ -95,14 +95,14 @@ a {color:var(--blue);text-underline-offset:.2em}
 .download-note {padding:20px;background:var(--paper);border-radius:12px}
 .downloads {max-width:1100px}
 
-@media(max-width:1060px) {
+@media(max-width:1160px) {
   .site-bar {gap:24px}
   #site-nav {gap:18px}
   #site-nav a {font-size:.91rem}
   .site-tools {gap:0}
   .nav-dl {margin-left:7px}
 }
-@media(max-width:940px) {
+@media(max-width:1030px) {
   .site-bar {min-height:65px;gap:9px;flex-wrap:wrap}
   .site-brand {font-size:1.36rem}
   .js .menu-trigger {display:grid;margin-left:6px}

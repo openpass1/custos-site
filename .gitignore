@@ -1,2 +1,6 @@
 __pycache__/
 dist/
+
+# Local-only signing and recovery material
+*.custos-key
+*.custos-receipt

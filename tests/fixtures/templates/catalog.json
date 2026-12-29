@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "slug": "documents",
+      "revision": 1,
+      "publisher": "95DB0A015B662BAE6B07A25012826D4E438AB50A2C1288078757ADECE793D68A",
+      "sha256": "100B683BE05CD1DC95F9463C04492064A46516A4F15D28C4475D1AD4F3A4445A",
+      "title": {
+        "ru": "Рабочие документы",
+        "en": "Work documents"
+      },
+      "description": {
+        "ru": "Соберите PDF, тексты и таблицы из одной папки и её подпапок. Проверьте маски, если работаете с другими форматами.",
+        "en": "Collect PDFs, text files and spreadsheets from a folder and its subfolders. Check the filters if you use other formats."
+      }
+    },
+    {
+      "slug": "orders",
+      "revision": 1,
+      "publisher": "95DB0A015B662BAE6B07A25012826D4E438AB50A2C1288078757ADECE793D68A",
+      "sha256": "74641A61936F6F84891B4A821D7641AF2E246DD22A0FD1DCC4E45D5421D3BFA2",
+      "title": {
+        "ru": "Заказы и вложения",
+        "en": "Orders and attachments"
+      },
+      "description": {
+        "ru": "Сохраните базу SQLite и файлы заказов. Приостановите запись в обе части до начала копирования и дождитесь завершения задания.",
+        "en": "Keep an SQLite database with its order files. Pause writes to both before starting the backup and wait for the job to finish."
+      }
+    }
+  ]
+}

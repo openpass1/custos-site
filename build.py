@@ -1,10 +1,11 @@
-"""Generate the Russian and English static CUSTOS site. Python 3.10+, no dependencies."""
+"""Generate the Russian and English static CUSTOS site. Python 3.10+ and OpenSSL."""
 import argparse
 import hashlib
 import html
 import json
 import os
 import shutil
+import tempfile
 from functools import cache
 from pathlib import Path
 
@@ -13,6 +14,9 @@ from handbook import load_guides, render_article, render_library
 from landing import render_home
 from recipes import RECIPES, recipe_meta, render_recipes
 from setup_picker import EDITION_GUIDES as INSTALL_GUIDES, render_picker
+from check_template_changes import history
+from template_catalog import load_catalog
+from template_pages import render_templates, template_meta
 from workspace import LEGACY, lessons, render_workspace
 
 ROOT = Path(__file__).resolve().parent
@@ -20,6 +24,8 @@ OUT = ROOT / "dist"
 REPO = "https://github.com/openpass1/custos"
 LANGS = ("ru", "en")
 DOWNLOADS = json.loads((ROOT / "content/downloads.json").read_text(encoding="utf-8"))
+TEMPLATES = load_catalog(ROOT / "content/templates")
+history(ROOT / "content", TEMPLATES)
 GUIDES = load_guides(ROOT / "content" / "manuals", DOWNLOADS)
 GUIDE_BY_SLUG = {guide["slug"]: guide for guide in GUIDES}
 PRODUCTS = ("client", "monitor")
@@ -27,6 +33,7 @@ LAB_ROUTES = (*PRODUCTS, "demo", "try", *LEGACY)
 ROUTES = [
     "", *LAB_ROUTES, "downloads",
     "recipes", *("recipes/" + slug for slug in RECIPES),
+    "templates", *("templates/" + item["slug"] for item in TEMPLATES),
     "guides", *("guides/" + slug for slug in GUIDE_BY_SLUG),
 ]
 esc = html.escape
@@ -141,6 +148,8 @@ class Page:
         if route.startswith("guides/"):
             article = GUIDE_BY_SLUG[route.split("/")[1]][self.lang]
             return article["title"], article["intro"], "guides"
+        if route.startswith("templates"):
+            return (*template_meta(self, TEMPLATES), "recipes")
         if route.startswith("recipes"):
             image = "recipes" if route == "recipes" else route.split("/")[1]
             return (*recipe_meta(self), image)
@@ -178,6 +187,7 @@ class Page:
             ("", t("Возможности", "Features")),
             ("try", t("Попробовать", "Try CUSTOS")),
             ("recipes", t("Примеры", "Examples")),
+            ("templates", t("Шаблоны", "Templates")),
             ("guides", t("Руководства", "Guides")),
         ]:
             if compact and key != "try":
@@ -209,6 +219,7 @@ class Page:
         t = self.t
         return f'''<footer class="site-footer"><div class="wrap foot">{self.brand()}
             <div class="site-links">
+              <a href="{self.link('templates')}">{t("Шаблоны","Templates")}</a>
               <a href="{self.link('guides')}">{t("Руководства","Guides")}</a>
               <a href="{REPO}/blob/main/PRIVACY.md{t('#по-русски','')}">{t("Конфиденциальность","Privacy")}</a>
               <a href="{REPO}/blob/main/LICENSE">GPLv3</a>
@@ -245,6 +256,9 @@ class Page:
         elif self.route.startswith("recipes"):
             body = render_recipes(self)
             styles.append("recipes")
+        elif self.route.startswith("templates"):
+            body = render_templates(self, TEMPLATES)
+            styles.append("templates")
         elif self.route in LAB_ROUTES:
             body = render_workspace(self)
             scripts += ["lab-store", f"monitor-locale-{self.lang}", "lab-client-material",
@@ -270,7 +284,7 @@ class Page:
             body = self.handbook_page()
             styles.append("handbook")
             scripts += ["handbook", "gallery"]
-        if self.route.startswith("recipes/") and not self.offline:
+        if self.route.startswith(("recipes/", "templates/")) and not self.offline:
             body += f'''<div class="wrap share-row"><button type="button" class="textlink" data-share>
                 {self.icon("copy")}{t("Скопировать ссылку", "Copy link")}</button>
                 <span role="status"></span><input aria-label="{t("Ссылка", "Link")}" type="text" readonly hidden></div>'''
@@ -291,21 +305,74 @@ class Page:
 <body>{self.header()}<main id="main">{body}</main>{self.footer()}</body></html>'''
 
 
+def check_public_files(root, *, output=False):
+    """Treat the entire publication tree as public, including leftovers from an incremental build."""
+    if root.is_symlink():
+        raise ValueError("Unexpected symbolic link in public files.")
+    for path in root.rglob("*"):
+        if path.is_symlink():
+            raise ValueError("Unexpected symbolic link in public files.")
+        name = path.name.casefold()
+        if name.endswith((".custos-key", ".custos-receipt")):
+            raise ValueError("Signing keys and receipts must never be published.")
+        if name.endswith(".custos-template") and not (output and path.parent == root / "templates"):
+            raise ValueError("Unexpected template outside the verified catalog.")
+
+
+def write_templates(output):
+    """Prepare a complete, verified snapshot before replacing an older generated catalog."""
+    directory = output / "templates"
+    if directory.is_symlink() or directory.resolve() == (ROOT / "content/templates").resolve():
+        raise ValueError("Invalid template output directory")
+    if directory.exists() and any(directory.iterdir()):
+        # A stopped build can finish rendering the pages for a completed snapshot.
+        if load_catalog(directory) == TEMPLATES:
+            return
+        index = output / "ru/templates/index.html"
+        if not index.is_file() or 'href="../../assets/custos.svg"' not in index.read_text(encoding="utf-8"):
+            raise ValueError("Refusing to replace an unrelated template directory.")
+
+    # A terminated build cannot leave a half-updated public catalog. On a subsequent invocation,
+    # an absent destination can be recreated directly from the reviewed input.
+    with tempfile.TemporaryDirectory(prefix=".custos-build-", dir=output.parent) as temp:
+        staged = Path(temp) / "next"
+        staged.mkdir()
+        public = []
+        for item in TEMPLATES:
+            (staged / (item["slug"] + ".custos-template")).write_bytes(item["data"])
+            public.append({k: v for k, v in item.items() if k not in ("data", "definition")})
+        index = json.dumps({"schema": 1, "items": public}, ensure_ascii=False, separators=(",", ":"))
+        (staged / "catalog.json").write_text(index, encoding="utf-8")
+        if load_catalog(staged) != TEMPLATES:
+            raise ValueError("Generated template catalog mismatch.")
+        previous = Path(temp) / "previous"
+        if directory.exists():
+            directory.rename(previous)
+        try:
+            staged.rename(directory)
+        finally:
+            if not directory.exists() and previous.exists():
+                previous.rename(directory)
+
+
 def build(base, output=OUT, offline=False):
     output.mkdir(exist_ok=True)
+    check_public_files(ROOT / "assets")
+    check_public_files(output, output=True)
+    write_templates(output)
     shutil.copytree(ROOT/"assets", output/"assets", dirs_exist_ok=True)
     for lang in LANGS:
         # An incremental build can outlive a published chapter. Retire only pages
         # written by this generator, leaving other files in a custom output alone.
-        for prior in (output / lang / "guides").glob("*/index.html"):
-            if (prior.parent.name not in GUIDE_BY_SLUG and not prior.is_symlink()
-                    and prior.resolve().is_relative_to(output.resolve())):
-                markup = prior.read_text(encoding="utf-8")
-                if ' · CUSTOS</title>' not in markup or 'href="../../../assets/custos.svg"' not in markup:
-                    continue
-                prior.unlink()
-                if not any(prior.parent.iterdir()):
-                    prior.parent.rmdir()
+        for section in ("guides", "templates"):
+            for prior in (output / lang / section).glob("*/index.html"):
+                if section + "/" + prior.parent.name not in ROUTES and prior.resolve().is_relative_to(output.resolve()):
+                    markup = prior.read_text(encoding="utf-8")
+                    if ' · CUSTOS</title>' not in markup or 'href="../../../assets/custos.svg"' not in markup:
+                        continue
+                    prior.unlink()
+                    if not any(prior.parent.iterdir()):
+                        prior.parent.rmdir()
         for route in ROUTES:
             dest=output/lang/route/"index.html"
             dest.parent.mkdir(parents=True,exist_ok=True)
