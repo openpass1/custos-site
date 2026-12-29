@@ -2,6 +2,7 @@
   {
     "slug": "monitor-windows",
     "group": "monitor",
+    "manual": "monitor-windows",
     "ru": {
       "title": "Установить Monitor на Windows",
       "summary": "Установка через EXE, доступ из локальной сети и проверка служб.",
@@ -51,8 +52,7 @@
             "Запустите EXE нового выпуска от имени администратора. Установщик сохраняет данные и регистрации. После обновления войдите прежним паролем и проверьте список машин."
           ]
         }
-      ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/packaging/windows-monitor/README.md#установка"
+      ]
     },
     "en": {
       "title": "Install Monitor on Windows",
@@ -103,13 +103,13 @@
             "Run the new release’s EXE as an administrator. Setup keeps the data and registrations. Sign in with the existing password and check the machine list after the upgrade."
           ]
         }
-      ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/packaging/windows-monitor/README.md"
+      ]
     }
   },
   {
     "slug": "monitor-linux",
     "group": "monitor",
+    "manual": "monitor-linux",
     "ru": {
       "title": "Установить Monitor на Linux",
       "summary": "Установка на чистый сервер или на готовый сайт с nginx.",
@@ -125,19 +125,32 @@
         },
         {
           "id": "automatic",
-          "title": "Запустите штатный установщик",
+          "title": "Установите Monitor с доступом к GitHub",
+          "paragraphs": [
+            "Если сервер не может скачать файлы с GitHub, пропустите этот раздел и перейдите к установке из локального ZIP."
+          ],
           "steps": [
             "Из одного выпуска **CUSTOS Monitor** скачайте `{{name:monitor-linux-script}}` и `SHA256SUMS.txt` в одну папку. В Ubuntu перейдите в неё и выполните команды ниже. В Debian войдите через `su -`, перейдите в папку загрузок и выполните те же команды без `sudo`.",
             "Дождитесь успешной проверки контрольной суммы и ответьте на вопросы установщика об адресе сайта и первой учётной записи. Скрипт создаст пользователя `custos` и базу со случайным паролем, настроит nginx, PHP-FPM и cron.",
             "В конце установщик выведет адрес Monitor. Откройте его и войдите под созданной учётной записью."
           ],
-          "note": "Если сервер не видит GitHub, положите рядом ZIP из того же выпуска. Для {{version:monitor-linux-zip}} команда установки — `sudo bash {{name:monitor-linux-script}} --package={{name:monitor-linux-zip}}`. Для установки отсутствующих системных пакетов всё равно нужен доступ к репозиториям дистрибутива.",
-          "code": "awk '$2 == \"{{name:monitor-linux-script}}\"' SHA256SUMS.txt | sha256sum --check - &&\n  sudo bash {{name:monitor-linux-script}}"
+          "code": "awk '$2 == \"{{name:monitor-linux-script}}\"' SHA256SUMS.txt | sha256sum --check --strict - &&\n  sudo bash {{name:monitor-linux-script}}"
+        },
+        {
+          "id": "local-zip",
+          "title": "Установите Monitor из локального ZIP",
+          "steps": [
+            "Из официального выпуска **CUSTOS Monitor {{version:monitor-linux-zip}}** на GitHub скачайте `{{name:monitor-linux-script}}`, `{{name:monitor-linux-zip}}` и `SHA256SUMS.txt`. Перенесите все три файла в отдельную папку на сервере и перейдите в неё.",
+            "На Debian без `sudo` войдите через `su -`, вернитесь в эту папку и выполните весь блок без `sudo`. Для установки системных пакетов нужен доступ к репозиториям дистрибутива.",
+            "Выполните команды ниже. Сначала они сверят SHA-256 скрипта и ZIP по отдельности. Установка запустится только после двух успешных проверок. Если для файла нет контрольной суммы или она не совпала, остановитесь и заново получите файлы из одного выпуска."
+          ],
+          "code": "awk '$2 == \"{{name:monitor-linux-script}}\"' SHA256SUMS.txt | sha256sum --check --strict - &&\nawk '$2 == \"{{name:monitor-linux-zip}}\"' SHA256SUMS.txt | sha256sum --check --strict - &&\n  sudo bash {{name:monitor-linux-script}} --package={{name:monitor-linux-zip}}"
         },
         {
           "id": "manual",
           "title": "Разместите сайт вручную в CloudPanel или nginx",
           "steps": [
+            "До распаковки сверьте SHA-256 файла `{{name:monitor-linux-zip}}` с записью для этого имени в `SHA256SUMS.txt` из того же официального выпуска. При несовпадении остановитесь.",
             "Создайте отдельный PHP-сайт и пользователя, например `custos`. Создайте пустую базу `custos` с кодировкой `utf8mb4` и отдельного пользователя базы с правами на эту базу.",
             "Распакуйте `{{name:monitor-linux-zip}}` от имени пользователя сайта. Укажите `server/public` как корневую папку сайта. Настройте пересылку запросов к `index.php`, сохраняя исходные пути, включая `/api/v1/`.",
             "В каталоге `server` при первой установке скопируйте `config/config.example.php` в `config/config.php`. Укажите данные базы, адрес сайта, доступный клиентам, и часовой пояс.",
@@ -165,8 +178,7 @@
             "При восстановлении разверните ту же версию сайта, импортируйте дамп в пустую базу и верните прежние настройки и ключи. До включения обслуживания проверьте адрес и отпечаток сервера."
           ]
         }
-      ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/server/INSTALL.md"
+      ]
     },
     "en": {
       "title": "Install Monitor on Linux",
@@ -183,19 +195,32 @@
         },
         {
           "id": "automatic",
-          "title": "Run the installer on a clean server",
+          "title": "Install Monitor with access to GitHub",
+          "paragraphs": [
+            "If the server cannot download files from GitHub, skip this section and follow the local ZIP instructions."
+          ],
           "steps": [
             "Download `{{name:monitor-linux-script}}` and `SHA256SUMS.txt` from the same **CUSTOS Monitor** release into one directory. On Ubuntu, open that directory and run the commands below. On Debian, log in with `su -`, return to the download directory and omit `sudo`.",
             "After the checksum passes, enter the site address and the first administrator’s details. The script creates the `custos` site account and a database with a generated password, then configures nginx, PHP-FPM and cron.",
             "When setup finishes, open the Monitor URL it prints and sign in with the account you created."
           ],
-          "note": "If the server cannot reach GitHub, place the ZIP from the same release alongside the script. For {{version:monitor-linux-zip}} run `sudo bash {{name:monitor-linux-script}} --package={{name:monitor-linux-zip}}`. Missing system packages still require access to your distribution’s package repositories.",
-          "code": "awk '$2 == \"{{name:monitor-linux-script}}\"' SHA256SUMS.txt | sha256sum --check - &&\n  sudo bash {{name:monitor-linux-script}}"
+          "code": "awk '$2 == \"{{name:monitor-linux-script}}\"' SHA256SUMS.txt | sha256sum --check --strict - &&\n  sudo bash {{name:monitor-linux-script}}"
+        },
+        {
+          "id": "local-zip",
+          "title": "Install Monitor from a local ZIP",
+          "steps": [
+            "Download `{{name:monitor-linux-script}}`, `{{name:monitor-linux-zip}}` and `SHA256SUMS.txt` from the official **CUSTOS Monitor {{version:monitor-linux-zip}}** release on GitHub. Transfer all three files into a separate directory on the server and change to that directory.",
+            "On Debian without `sudo`, use `su -`, return to this directory and run the entire block without `sudo`. Installing system packages still requires access to your distribution’s repositories.",
+            "Run the commands below. They check the SHA-256 of the script and the ZIP separately. Installation starts only after both checks pass. If either checksum is missing or differs, stop and download all files again from the same release."
+          ],
+          "code": "awk '$2 == \"{{name:monitor-linux-script}}\"' SHA256SUMS.txt | sha256sum --check --strict - &&\nawk '$2 == \"{{name:monitor-linux-zip}}\"' SHA256SUMS.txt | sha256sum --check --strict - &&\n  sudo bash {{name:monitor-linux-script}} --package={{name:monitor-linux-zip}}"
         },
         {
           "id": "manual",
           "title": "Deploy manually in CloudPanel or nginx",
           "steps": [
+            "Before extracting `{{name:monitor-linux-zip}}`, compare its SHA-256 with the entry for that name in `SHA256SUMS.txt` from the same official release. Stop if they differ.",
             "Create a dedicated PHP site and site account, for example `custos`. Create an empty `custos` database using `utf8mb4` and a separate database user with privileges on that database.",
             "Extract `{{name:monitor-linux-zip}}` as the site user. Point the web root at `server/public`. Route requests through `index.php` with their original paths, including `/api/v1/`.",
             "On a first installation, copy `config/config.example.php` to `config/config.php` inside `server`. Enter the database details, a site URL reachable by clients and the time zone.",
@@ -223,13 +248,13 @@
             "To restore, deploy the same Monitor version, import the dump into an empty database and restore the original settings and keys. Check the URL and server fingerprint before enabling maintenance."
           ]
         }
-      ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/server/INSTALL.en.md"
+      ]
     }
   },
   {
     "slug": "connect-machines",
     "group": "monitor",
+    "manual": "monitor-linux",
     "ru": {
       "title": "Подключить машину и получить первый отчёт",
       "summary": "Подтверждение в панели и права на изменение заданий.",
@@ -275,7 +300,7 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/client/README.ru.md"
+      "anchor": "часть-8-до-подключения-настоящих-агентов"
     },
     "en": {
       "title": "Connect a machine and see its first report",
@@ -322,12 +347,13 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/client/README.md"
+      "anchor": "part-8-before-connecting-real-agents"
     }
   },
   {
     "slug": "monitor-updates",
     "group": "monitor",
+    "manual": "monitor-linux",
     "ru": {
       "title": "Обновить Monitor и раздать пакеты клиентам",
       "summary": "Каналы выпусков, обновление машин и хранение установщиков.",
@@ -346,7 +372,7 @@
           "id": "site",
           "title": "Обновите саму панель",
           "bullets": [
-            "**Windows.** Скачайте новый `{{name:monitor-windows-exe}}` и запустите от имени администратора. Установщик сохраняет базу, ключи, настройки и регистрации. После установки проверьте версию и войдите в прежнюю учётную запись.",
+            "**Windows.** Сравните установленную версию с выпуском {{version:monitor-windows-exe}}. Если он новее, запустите `{{name:monitor-windows-exe}}` от имени администратора. Установщик сохраняет базу, ключи, настройки и регистрации. После установки проверьте версию и войдите в прежнюю учётную запись.",
             "**Linux с доступом к GitHub.** В блоке **Сайт мониторинга** нажмите **Обновить сайт до …** и подтвердите версию. В течение минуты cron возьмёт запрос. Во время обслуживания клиенты дождутся следующей попытки отправки.",
             "**Linux без доступа к GitHub.** Перенесите оригинальный `{{name:monitor-linux-zip}}` из выпуска Monitor на компьютер с браузером. Раскройте **Обновить из файла**, выберите ZIP целиком и нажмите **Загрузить и обновить**."
           ],
@@ -381,7 +407,7 @@
           "note": "Если вы уже заменили файлы вручную и в журнале появились ошибки об отсутствующих таблицах, проверьте резервную копию базы. Выполните под пользователем сайта из каталога `server` команду `php8.4 bin/migrate.php` для установленной версии. После успешной миграции вновь откройте главную страницу."
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/server/INSTALL.md"
+      "anchor": "обновление"
     },
     "en": {
       "title": "Update Monitor and deploy client packages",
@@ -401,7 +427,7 @@
           "id": "site",
           "title": "Upgrade the dashboard",
           "bullets": [
-            "**Windows.** Download the new `{{name:monitor-windows-exe}}` and run it as an administrator. Setup keeps the database, keys, settings and registrations. Check the version and sign in using the existing account afterwards.",
+            "**Windows.** Compare your installed version with release {{version:monitor-windows-exe}}. If the release is newer, run `{{name:monitor-windows-exe}}` as an administrator. Setup keeps the database, keys, settings and registrations. Check the version and sign in with your existing account afterwards.",
             "**Linux with GitHub access.** Under **Monitoring site**, choose **Update the site to …** and confirm the version. Cron picks up the request within a minute. Clients retry while the site is under maintenance.",
             "**Linux without GitHub access.** Transfer the original `{{name:monitor-linux-zip}}` from the Monitor release to the computer with your browser. Expand **Update from a file**, select the unopened ZIP and choose **Upload and update**."
           ],
@@ -436,7 +462,7 @@
           "note": "If you already replaced the files manually and the log reports missing tables, verify your database backup. From `server`, run `php8.4 bin/migrate.php` as the site user for the installed version. Open Home again once migrations have succeeded."
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/server/INSTALL.en.md"
+      "anchor": "updating"
     }
   }
 ]

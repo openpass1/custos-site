@@ -21,9 +21,10 @@
   const inputs = [...map.querySelectorAll('input')];
   const guide = el('map-guide');
   const open = el('map-open');
-  const list = new Intl.ListFormat(lang, {style:'long',type:'conjunction'});
+  const list = typeof Intl.ListFormat === 'function' ? new Intl.ListFormat(lang, {style:'long',type:'conjunction'}) : null;
   const lesson = el('map-lesson');
   const setup = el('map-install');
+  const locale = document.querySelector('header .locale');
   const steps = [...guide.querySelectorAll('[data-plan]')];
   const protocol = el('map-protocol');
   // Only public option keys go into the address. No paths or account data.
@@ -32,11 +33,38 @@
   const destinations = inputs.filter(input => input.name === 'destination');
   const sourceChoice = inputs.find(input => input.name === 'source' && input.value === params.get('from'));
   if (sourceChoice) sourceChoice.checked = true;
-  if (destinations.some(input => selected.includes(input.value))) {
+  if (params.get('to') === '' || destinations.some(input => selected.includes(input.value))) {
     for (const input of destinations) input.checked = selected.includes(input.value);
   }
   if ([...protocol.options].some(o => o.value === params.get('protocol'))) {
     protocol.value = params.get('protocol');
+  }
+
+  function plan(source, storage) {
+    const multiple = storage.length > 1;
+    const zip = storage.some(key => ['s3', 'cloud', 'ftp', 'webdav'].includes(key));
+    el('map-hint').textContent = multiple
+      ? t('Подходящие архивы', 'Compatible archives') + ' · ' + (zip ? 'ZIP' : 'ZIP, 7z')
+      : t('Можно выбрать несколько хранилищ', 'You can choose multiple destinations');
+    el('map-format').textContent = zip
+      ? t('Выберите ZIP или копирование без сжатия. Архивы 7z можно записывать только на диск, в сетевую папку или по SFTP.',
+          'Use ZIP or uncompressed files. You can write 7z archives only to drives, network shares or SFTP.')
+      : t('Подойдут ZIP, 7z или копирование без сжатия. Для зашифрованного архива сохраните пароль отдельно от копий.',
+          'Choose ZIP, 7z or uncompressed files. If you encrypt an archive, keep its password separate from the backups.');
+    const restore = multiple
+      ? t('Восстановите данные из каждого хранилища в отдельную пустую папку.',
+          'Restore from each destination into its own empty folder.')
+      : t('Восстановите данные в отдельную пустую папку.', 'Restore to a separate empty folder.');
+    const check = {
+      db: t('Проверьте SQL-файлы и импортируйте их в отдельную тестовую базу. Сверьте таблицы и последние записи.',
+            'Review the SQL files and import them into an isolated test database. Compare tables and recent records.'),
+      linux: t('Проверьте содержимое архивов. Если есть выгрузки баз, проверьте импорт на изолированном сервере.',
+               'Inspect the archive contents. If you included database dumps, test the import on an isolated server.')
+    };
+    el('map-recovery').textContent = restore + ' ' + (check[source] || t(
+      'Сравните список файлов и откройте несколько документов только для чтения.',
+      'Compare file lists and open a few documents read-only.'));
+    el('map-database-guide').hidden = !['db', 'linux'].includes(source);
   }
 
   function draw() {
@@ -60,23 +88,30 @@
     const checked = destinations.filter(input => input.checked);
     const active = checked.map(input => input.value);
     const valid = active.length > 0;
+    const storage = active.map(key => key === 'server' ? protocol.value : key);
+    const labels = checked.map(input => input.dataset.phrase);
     const phrase = valid
-      ? source.dataset.phrase + t(' ', ' to ') + list.format(checked.map(input => input.dataset.phrase))
+      ? source.dataset.phrase + t(' ', ' to ') + (list ? list.format(labels) : labels.join(', '))
       : t('Выберите, куда сохранить копию','Choose where to save a backup');
     el('map-summary').textContent = phrase;
     open.disabled = !valid;
     guide.querySelector('.map-guide-intro').textContent = phrase;
     for (const item of steps) item.hidden = ![source.value,...active].includes(item.dataset.plan);
+    plan(source.value, storage);
     const url = new URL(setup.href);
-    url.searchParams.set('storage', active.map(key => key === 'server' ? protocol.value : key).join(','));
+    url.searchParams.set('storage', storage.join(','));
     setup.href = url.href;
+    const selection = new URLSearchParams({from: source.value, to: active.join(',')});
+    if (active.includes('server')) selection.set('protocol', protocol.value);
+    if (locale && (event?.type === 'change' || params.has('from') || params.has('to') || params.has('protocol'))) {
+      const translated = new URL(locale.href);
+      translated.search = selection.toString();
+      locale.href = translated.href;
+    }
     if (event?.type === 'change' && location.protocol !== 'file:') {
       const current = new URL(location.href);
-      current.searchParams.set('from',source.value);
-      if (valid) current.searchParams.set('to',active.join(','));
-      else current.searchParams.delete('to');
-      if (active.includes('server')) current.searchParams.set('protocol',protocol.value);
-      else current.searchParams.delete('protocol');
+      for (const key of ['from', 'to', 'protocol']) current.searchParams.delete(key);
+      for (const [key, value] of selection) current.searchParams.set(key, value);
       history.replaceState(history.state,'',current);
     }
     const destination = new URL(lesson.href);
@@ -105,6 +140,6 @@
     for (const col of map.querySelectorAll('.map-choices, .map-bridge')) observer.observe(col);
   } else window.addEventListener('resize',draw);
   window.addEventListener('pageshow',update);
-  document.fonts.ready.then(draw);
+  document.fonts?.ready.then(draw);
   update();
 })();

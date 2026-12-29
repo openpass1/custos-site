@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, codex/custos-2-template-catalog]
   schedule:
     - cron: '47 * * * *'
 permissions:
@@ -50,10 +50,10 @@ jobs:
           if test -f .catalog-base/check_template_changes.py; then
             python3 -E -s -B .catalog-base/check_template_changes.py .catalog-base .
           fi
-      - name: Check signed templates and public fields
+      - name: Check signed templates, public fields, downloads and metadata
         run: |
           python3 check_template_changes.py .catalog-base
-          python3 -m unittest discover -p 'test_template*.py'
+          python3 -m unittest discover -p 'test_*.py'
       - name: Determine site address
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         id: pages
@@ -72,6 +72,10 @@ jobs:
         run: node --test test_lab_store.cjs
       - name: Check generated pages
         run: python3 check_site.py
+      - name: Check the offline site without a public URL
+        run: |
+          python3 build.py --offline-output "$RUNNER_TEMP/custos-offline"
+          python3 check_site.py --directory "$RUNNER_TEMP/custos-offline"
       - name: Include search engine verification files
         id: verification
         run: |

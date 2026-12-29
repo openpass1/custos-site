@@ -2,6 +2,7 @@
   {
     "slug": "windows-install",
     "group": "client",
+    "manual": "windows-x64",
     "ru": {
       "title": "Установка клиента Windows",
       "summary": "Выбор версии, установка службы и первая копия на USB-диск.",
@@ -29,7 +30,8 @@
           "paragraphs": [
             "Версия **Legacy {{version:windows-legacy-exe}}** работает на 32- и 64-разрядных Windows 7 SP1 и 8.1. Установщик `{{name:windows-legacy-exe}}` содержит .NET 6 Desktop Runtime x86. На Windows 7 SP1 установщику нужны KB3063858 и Universal C Runtime (KB2999226 или Visual C++ 2015–2019 Redistributable x86). Для Windows 8 требуется обновление до 8.1.",
             "Если на Windows 10 процессор не поддерживает x86-64-v2, запустите установщик Legacy вручную и подтвердите установку версии для Windows 7 и 8.1. У Legacy отдельный пакет обновления. В этой редакции отсутствуют облачные диски, тёмная тема и обновление 7-Zip через Monitor."
-          ]
+          ],
+          "note": "На Windows 7 SP1 и 8.1 используйте Legacy только там, где пока нельзя обновить систему. Поддержка этих версий Windows и .NET 6 завершена. Исправления Legacy выходят только при серьёзных сбоях."
         },
         {
           "id": "first-check",
@@ -41,8 +43,7 @@
             "Нажмите **Восстановить**, выберите задание и нажмите **Найти копии**. Восстановите набор в отдельную пустую папку и откройте несколько документов."
           ]
         }
-      ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#windows"
+      ]
     },
     "en": {
       "title": "Install the Windows client",
@@ -71,7 +72,8 @@
           "paragraphs": [
             "**Legacy {{version:windows-legacy-exe}}** runs on 32- and 64-bit Windows 7 SP1 and 8.1. Its installer, `{{name:windows-legacy-exe}}`, includes the .NET 6 Desktop Runtime x86. On Windows 7 SP1, setup requires KB3063858 and the Universal C Runtime (KB2999226 or the x86 Visual C++ 2015–2019 Redistributable). Windows 8 must be updated to 8.1 first.",
             "On Windows 10 with a CPU below x86-64-v2, run the Legacy installer manually and confirm that you want the Windows 7 and 8.1 edition. Legacy has its own update package. Its feature set omits cloud drives, the dark theme and 7-Zip updates supplied by Monitor."
-          ]
+          ],
+          "note": "Use Legacy on Windows 7 SP1 or 8.1 only if you cannot yet upgrade Windows. Microsoft has ended support for these operating systems and .NET 6. Legacy only receives fixes for serious failures."
         },
         {
           "id": "first-check",
@@ -83,13 +85,13 @@
             "Choose **Restore**, select the task and choose **Find backups**. Restore the set to a separate empty folder and open a few documents."
           ]
         }
-      ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#windows"
+      ]
     }
   },
   {
     "slug": "windows-smb-nas",
     "group": "client",
+    "manual": "windows-x64",
     "ru": {
       "title": "Первая копия папки Windows на NAS",
       "summary": "Доступ к сетевой папке и восстановление нескольких документов.",
@@ -134,7 +136,7 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#первое-тестовое-восстановление-в-windows"
+      "anchor": "первое-тестовое-восстановление-в-windows"
     },
     "en": {
       "title": "Back up a Windows folder to an SMB share",
@@ -180,12 +182,13 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#test-your-first-restore-on-windows"
+      "anchor": "test-your-first-restore-on-windows"
     }
   },
   {
     "slug": "backup-schedule",
     "group": "client",
+    "manual": "windows-x64",
     "ru": {
       "title": "Тип копии, расписание и хранение",
       "summary": "Полные копии, цепочки изменений и срок хранения версий.",
@@ -254,7 +257,7 @@
           "note": "Если запуск завершился ошибкой, очистка пропускается. Последняя успешная полная копия сохраняется. Эти правила полезно проверить, если старые наборы пока остаются на диске."
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#тип-копии-и-объём-источников"
+      "anchor": "тип-копии-и-объём-источников"
     },
     "en": {
       "title": "Choose a backup type, schedule and retention",
@@ -324,12 +327,13 @@
           "note": "A failed run skips cleanup, and the most recent successful full backup is retained. Check these rules if older sets are still present at the destination."
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#backup-type-and-source-size"
+      "anchor": "backup-type-and-source-size"
     }
   },
   {
     "slug": "compression-verification",
     "group": "client",
+    "manual": "windows-x64",
     "ru": {
       "title": "Сжатие 7-Zip и проверка копий",
       "summary": "Формат архива, расход памяти, проверка данных и пароль.",
@@ -384,7 +388,7 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#сжатие-7-zip"
+      "anchor": "сжатие-7-zip"
     },
     "en": {
       "title": "Set up 7-Zip compression and verify backups",
@@ -440,12 +444,13 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#7-zip-compression"
+      "anchor": "7-zip-compression"
     }
   },
   {
     "slug": "restore-files",
     "group": "client",
+    "manual": "windows-x64",
     "ru": {
       "title": "Восстановление файлов на выбранную дату",
       "summary": "Поиск нужной версии и проверка файлов в отдельной папке.",
@@ -478,7 +483,7 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#первое-тестовое-восстановление-в-windows"
+      "anchor": "первое-тестовое-восстановление-в-windows"
     },
     "en": {
       "title": "Restore files from a particular date",
@@ -512,12 +517,13 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#test-your-first-restore-on-windows"
+      "anchor": "test-your-first-restore-on-windows"
     }
   },
   {
     "slug": "client-diagnostics",
     "group": "client",
+    "manual": "windows-x64",
     "ru": {
       "title": "Журнал, история запусков и диагностика",
       "summary": "Состояние службы, связь с Monitor и подробный отчёт о запуске.",
@@ -550,7 +556,7 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#копирование-и-диагностика-запуска"
+      "anchor": "копирование-и-диагностика-запуска"
     },
     "en": {
       "title": "Read the logs and diagnose a run",
@@ -584,12 +590,13 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#copy-and-diagnose-a-run"
+      "anchor": "copy-and-diagnose-a-run"
     }
   },
   {
     "slug": "move-tasks",
     "group": "client",
+    "manual": "windows-x64",
     "ru": {
       "title": "Перенос заданий на другой компьютер",
       "summary": "Экспорт в JSON, шифрование паролей и проверка после импорта.",
@@ -604,7 +611,7 @@
             "По умолчанию в файле будут только настройки и имена учётных записей. Чтобы перенести также пароли, ключи SSH и токены облачных дисков, отметьте **Включить в файл пароли и ключи…**. Укажите пароль экспорта длиной от восьми символов.",
             "Нажмите **Сохранить…** и перенесите файл JSON на новый компьютер."
           ],
-          "note": "Пароль экспорта защищает секреты в JSON. Для чтения зашифрованных копий нужен пароль архива. Сохраните его отдельно."
+          "note": "Файл экспорта содержит пути и имена учётных записей. Передавайте его только доверенному администратору. Пароль экспорта защищает секреты в JSON. Пароль зашифрованного архива храните отдельно."
         },
         {
           "id": "import",
@@ -624,7 +631,7 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#перенос-заданий-экспорт-и-импорт"
+      "anchor": "перенос-заданий-экспорт-и-импорт"
     },
     "en": {
       "title": "Move tasks to another computer",
@@ -640,7 +647,7 @@
             "By default the file contains settings and account names. To include passwords, SSH keys and cloud tokens, select the option to encrypt passwords and keys. Choose an export password of at least eight characters.",
             "Choose **Save…** and transfer the JSON file to the new computer."
           ],
-          "note": "The export password protects the secrets inside the JSON file. Keep the archive password separately so you can still open existing encrypted backups."
+          "note": "The export includes paths and account names. Share it only with a trusted administrator. The export password protects secrets in the JSON file. Keep the password for encrypted backups separately."
         },
         {
           "id": "import",
@@ -660,7 +667,7 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#moving-tasks-export-and-import"
+      "anchor": "moving-tasks-export-and-import"
     }
   }
 ]

@@ -11,9 +11,9 @@
         ["Выберите папку для пробы", "В клиенте CUSTOS нажмите **Создать**. Оставьте тип копии **Полная**. В разделе **Источники** добавьте небольшую папку, например `C:\\Notes`, с несколькими текстовыми файлами."],
         ["Укажите USB-диск", "Подключите диск. Откройте **Назначения → Добавить → USB-диск**. Выберите метку тома и укажите папку на диске без буквы, например `Backup\\Notes`."],
         ["Добавьте сетевую папку", "Вторым назначением выберите **Сетевая папка**. Введите путь к папке на NAS, например `\\\\nas\\backups\\pc01`. Укажите учётную запись с правом записи и нажмите **Проверить доступ**."],
-        ["Запустите копирование", "Выберите **Только вручную** в расписании, сохраните задание и нажмите **Запустить**. В **Истории запусков** откройте журнал и проверьте результат для каждого назначения."]
+        ["Запустите копирование", "Включите **Отдельная папка для каждой копии**. Выберите **Только вручную** в расписании, сохраните задание и нажмите **Запустить**. В **Истории запусков** откройте журнал и проверьте результат для каждого назначения."]
       ],
-      "check": "Нажмите **Восстановить**, выберите своё задание и нажмите **Найти копии**. Восстановите набор с флешки и с NAS в две разные пустые папки вне источника. Откройте один и тот же файл в обеих папках и сравните с оригиналом.",
+      "check": "Измените строку в тестовом файле и запустите копирование ещё раз. Откройте **Восстановить → Копии задания**. Выберите задание и нажмите **Найти копии**. Верните оба набора с флешки и с NAS в четыре отдельные пустые папки вне источника и хранилищ. В обеих копиях первого запуска должна быть прежняя строка, в копиях второго — новая.",
       "practice": "Восстановите копию проекта парка в отдельную папку. Откройте Notes.txt и найдите строку о посадке деревьев."
     },
     "en": {
@@ -23,9 +23,9 @@
         ["Choose a test folder", "In the CUSTOS client, select **Create**. Keep the **Full** backup type. Under **Sources**, add a small folder such as `C:\\Notes` with a few text files."],
         ["Select the USB drive", "Plug in the drive. Open **Destinations → Add → USB disk**. Select the volume label and enter a folder on that drive without the drive letter, such as `Backup\\Notes`."],
         ["Add the network share", "Choose **Network folder** as your second destination. Enter the path on the NAS, such as `\\\\nas\\backups\\pc01`. Select an account with write access and click **Check access**."],
-        ["Run the backup", "Set the schedule to **Only by hand**, save the task and select **Run**. Open the log in **Run history** and check the result for each destination."]
+        ["Run the backup", "Enable **A separate folder for each backup**. Set the schedule to **Only by hand**, save the task and select **Run**. Open the log in **Run history** and check the result for each destination."]
       ],
-      "check": "Select **Restore**, choose your task and click **Find backups**. Restore each copy to a separate empty folder outside the source. Open the same file from both folders and compare it with the original.",
+      "check": "Change one line in a test file and run the backup again. Select **Restore → Backups of the task**. Choose the task and select **Find backups**. Restore both sets from the USB drive and the NAS to four separate empty folders outside the source and backup locations. Both copies from the first run should contain the original line and both from the second should contain the new one.",
       "practice": "Restore a backup of the park project to a separate folder. Open Notes.txt and find the line about planting trees."
     }
   },
@@ -160,7 +160,7 @@
       "steps": [
         ["Найдите сервер базы данных", "В редакторе задания откройте **Базы данных → Добавить → Найти…**. Выберите работающий сервер, сверьте адрес и порт. Проверьте путь к папке с утилитами выгрузки для вашей СУБД."],
         ["Выберите базы", "Введите данные учётной записи и нажмите **Проверить подключение**. Отметьте нужные базы. Чтобы автоматически включать новые, выберите **Все базы**. Исключите рабочий каталог данных СУБД из файловых источников."],
-        ["Выполните копирование", "Укажите хранилище, сохраните и запустите задание. Даже при инкрементальном копировании файлов каждая выбранная база выгружается целиком. В журнале проверьте результат выгрузки каждой базы."],
+        ["Выполните копирование", "Укажите хранилище и сохраните задание. Если вместе с базой копируете вложения, приостановите запись в приложении на время запуска. Запустите задание и проверьте результат каждой выгрузки в журнале. Даже при инкрементальном копировании файлов база выгружается целиком."],
         ["Извлеките файлы", "Восстановите успешную копию в отдельную пустую папку. Откройте каталог `db`. В нём будут файлы `.sql` и инструкция `README.txt`. Загрузку SQL в СУБД вы выполняете отдельно."]
       ],
       "check": "Подготовьте отдельный тестовый сервер с той же СУБД. Сверьте адрес подключения и выполните команды из `db\\README.txt` в `cmd`. Проверьте знакомую запись в восстановленной таблице и выполните обычный запрос под тестовой учётной записью.",
@@ -172,7 +172,7 @@
       "steps": [
         ["Find the database server", "In the CUSTOS task editor, open **Databases → Add → Find…**. Select the running server and check the address and port. Verify the path to the folder containing the dump tools for your database engine."],
         ["Choose the databases", "Enter the account details and select **Test connection**. Select the databases to include. Choose **All databases** to include new ones automatically. Exclude the database server’s live data directory from your file sources."],
-        ["Run the backup", "Choose storage, save the task and run it. CUSTOS takes a full dump of each selected database even when file backups are incremental. Check the run log for the result of each dump."],
+        ["Run the backup", "Choose storage and save the task. If you also back up attachments, pause application writes for the duration of the run. Start the task and check the log for the result of each dump. Each database gets a full dump even when file backups are incremental."],
         ["Extract the files", "Restore a successful backup to a separate empty folder. Open the `db` directory to find the `.sql` files and instructions in `README.txt`. Loading the SQL into the database server is a separate step."]
       ],
       "check": "Set up an isolated test server with the same database engine. Check its address and run the commands from `db\\README.txt` in `cmd`. Look up a known record in the restored table and run a typical query using a test account.",

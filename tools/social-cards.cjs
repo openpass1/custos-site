@@ -211,7 +211,31 @@ function cards(t) {
   const systems = 'Windows  ·  macOS  ·  Linux';
   return {
     home: [
-      t('Резервные копии|там, где удобно', 'Backups where|you want them'), systems, backupFlow(t)
+      t('Копии файлов|и баз данных', 'File and database|backups'), systems, backupFlow(t)
+    ],
+    v2: [
+      t('Что нового|в CUSTOS 2.0', 'What’s new|in CUSTOS 2.0'),
+      t('Обзор версии в разработке', 'Development preview'),
+      panel('file-stack', t('От правил до возврата', 'From rules to restore'),
+        row('copy', t('Шаблон', 'Template'), tag(t('Подпись', 'Signed'))) +
+        row('folders', t('Папки и база', 'Files and DB'), tag('SQLite')) +
+        row('shield-check', t('Квитанция', 'Receipt'), tag('SHA-256')))
+    ],
+    templates: [
+      t('Шаблоны|копирования', 'Backup|templates'),
+      t('CUSTOS 2.0 в разработке', 'CUSTOS 2.0 in development'),
+      panel('file-stack', t('Выберите правила', 'Choose your rules'),
+        row('file-text', t('Документы', 'Documents')) +
+        row('database', t('Заказы и файлы', 'Orders and files')) +
+        result(t('Свои пути и хранилища', 'Your own paths and storage'), 'folders'))
+    ],
+    tour: [
+      t('Верните базу|и вложения', 'Recover orders|and attachments'),
+      t('Учебный пример CUSTOS 2.0', 'CUSTOS 2.0 walkthrough'),
+      panel('folder-output', t('Две копии', 'Two copies'),
+        row('hard-drive', t('Локальный диск', 'Local disk'), icon('circle-check')) +
+        row('server', t('Сервер SFTP', 'SFTP server'), icon('circle-check')) +
+        result(t('Проверить возврат', 'Test recovery'), 'shield-check'))
     ],
     try: [
       t('Демо клиента|в браузере', 'Try the client|in your browser'),

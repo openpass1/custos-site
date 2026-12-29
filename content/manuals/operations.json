@@ -2,6 +2,7 @@
   {
     "slug": "monitor-optimization",
     "group": "monitor",
+    "manual": "monitor-linux",
     "ru": {
       "title": "Разнести задания на общем хранилище",
       "summary": "Календарь нагрузки, подбор времени и возврат к прежним часам.",
@@ -44,7 +45,7 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/server/INSTALL.md#нагрузка-на-общее-хранилище"
+      "anchor": "нагрузка-на-общее-хранилище"
     },
     "en": {
       "title": "Plan backups that share a storage device",
@@ -88,12 +89,13 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/server/INSTALL.en.md#shared-storage-load"
+      "anchor": "shared-storage-load"
     }
   },
   {
     "slug": "monitor-operations",
     "group": "monitor",
+    "manual": "monitor-linux",
     "ru": {
       "title": "Проверка запусков и уведомления Monitor",
       "summary": "Пропуски, объём данных, прогноз места, Telegram и почта.",
@@ -161,10 +163,11 @@
             "В **Шаблонах** создайте шаблон или откройте существующий. Для нового задания заполните источник, назначение и расписание. Проверьте, что пути существуют на целевых машинах.",
             "Выберите одну машину с разрешением на изменение заданий и нажмите **Применить шаблон**. Проверьте статус доставки, откройте созданное задание на странице машины и проверьте первый запуск.",
             "Когда результат устраивает, примените тот же шаблон к остальным машинам или группе. Повторное применение обновляет ранее созданное этим шаблоном задание на каждой машине. В **Журнале действий** можно проверить, кто и когда применил шаблон."
-          ]
+          ],
+          "note": "Такой шаблон хранится в Monitor и задаёт пути на управляемых машинах. Если у получателей разные папки или серверы, сначала проверьте настройки каждой машины. Для обмена правилами в CUSTOS 2.0 разрабатывается отдельный формат."
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/server/INSTALL.md#часть-9-уведомления-в-telegram-и-на-почту-по-желанию"
+      "anchor": "часть-9-уведомления-в-telegram-и-на-почту-по-желанию"
     },
     "en": {
       "title": "Check runs and notifications in Monitor",
@@ -233,15 +236,17 @@
             "Under **Templates**, create a template or open an existing one. For a new task, fill in the source, destination and schedule. Check that the paths exist on the target machines.",
             "Choose one machine that allows remote task changes and choose **Apply template**. Check delivery status, open the new task on that machine’s page and inspect its first run.",
             "Once the result is satisfactory, apply the same template to the other machines or to a group. Applying it again updates the task previously created from that template on each machine. Use the **Audit log** to see who applied it and when."
-          ]
+          ],
+          "note": "Monitor stores this template and uses its paths on managed machines. If folders or servers differ between machines, check each configuration first. A separate format for sharing rules is in development for CUSTOS 2.0."
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/server/INSTALL.en.md#part-9-telegram-and-email-notifications-optional"
+      "anchor": "part-9-telegram-and-email-notifications-optional"
     }
   },
   {
     "slug": "storage-destinations",
     "group": "storage",
+    "manual": "windows-x64",
     "ru": {
       "title": "Выбрать и проверить хранилище для копий",
       "summary": "Диски, USB, SMB, SFTP, FTP и FTPS, WebDAV, S3 и облачные диски.",
@@ -323,7 +328,7 @@
           "note": "В Windows Legacy нет назначений Google Диск, Яндекс Диск и Dropbox. Серверное назначение S3 и Object Lock в этой редакции доступны."
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#копии-на-серверах-sftp-ftp-webdav-s3"
+      "anchor": "копии-на-серверах-sftp-ftp-webdav-s3"
     },
     "en": {
       "title": "Choose and test a backup destination",
@@ -406,12 +411,13 @@
           "note": "Windows Legacy omits Google Drive, Yandex Disk and Dropbox destinations. It supports S3 server destinations and Object Lock."
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#backups-on-servers-sftp-ftp-webdav-s3"
+      "anchor": "backups-on-servers-sftp-ftp-webdav-s3"
     }
   },
   {
     "slug": "database-backups",
     "group": "storage",
+    "manual": "windows-x64",
     "ru": {
       "title": "Сохранить базу и проверить её восстановление",
       "summary": "Дампы MySQL, MariaDB и PostgreSQL вместе с файлами приложения.",
@@ -473,10 +479,11 @@
             "Выберите нужный набор и восстановите его в пустую папку. Если для обычных файлов выбраны исходные места, отдельно укажите **Дампы баз в папку**. CUSTOS извлечёт SQL-файлы и инструкцию `db/README.txt`.",
             "Подготовьте отдельный тестовый сервер того же движка. В `db/README.txt` возьмите команды именно для этого набора и сверьте адрес тестового сервера. Для команд из инструкции Windows используйте `cmd`. Восстановите нужных пользователей и права, затем создайте тестовую базу и загрузите её дамп.",
             "Подключитесь к восстановленной базе. Проверьте известную запись или число строк в знакомой таблице и выполните обычный запрос приложения под тестовой учётной записью. Такой тест проверяет и содержимое дампа, и нужные приложению права доступа."
-          ]
+          ],
+          "note": "Если база ссылается на вложения, на время копирования приостановите запись в приложении. После восстановления откройте вложение из знакомой записи. Один запуск сам по себе не гарантирует, что файлы и строки базы относятся к одному моменту."
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#базы-данных-mysql-mariadb-postgresql-ospanel"
+      "anchor": "базы-данных-mysql-mariadb-postgresql-ospanel"
     },
     "en": {
       "title": "Back up a database and test its recovery",
@@ -539,15 +546,17 @@
             "Select the set and restore into an empty folder. If you send ordinary files back to their original locations, specify a separate **Database dumps to** folder. CUSTOS extracts the SQL files and `db/README.txt`.",
             "Prepare a separate test server of the same engine. Use the commands in that set’s `db/README.txt` and verify the test server’s address. Run the Windows instructions in `cmd`. Restore the required users and grants, then create the test database and load its dump.",
             "Connect to the restored database. Check a known record or the row count in a familiar table and run an ordinary application query using a test account. This exercises the contents of the dump and the permissions the application needs."
-          ]
+          ],
+          "note": "If database records refer to attachments, pause application writes during the backup. After recovery, open an attachment from a known record. Running both backups in one task does not guarantee that files and rows represent the same instant."
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#databases-mysql-mariadb-postgresql-ospanel"
+      "anchor": "databases-mysql-mariadb-postgresql-ospanel"
     }
   },
   {
     "slug": "cloud-drives",
     "group": "storage",
+    "manual": "windows-x64",
     "ru": {
       "title": "Google Диск, Яндекс Диск и Dropbox",
       "summary": "Вход через приложение или терминал и восстановление из облака.",
@@ -590,7 +599,7 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#облачные-диски-google-drive-яндекс-диск-dropbox"
+      "anchor": "облачные-диски-google-drive-яндекс-диск-dropbox"
     },
     "en": {
       "title": "Google Drive, Yandex Disk and Dropbox",
@@ -634,12 +643,13 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#cloud-drives-google-drive-yandex-disk-dropbox"
+      "anchor": "cloud-drives-google-drive-yandex-disk-dropbox"
     }
   },
   {
     "slug": "path-checks",
     "group": "storage",
+    "manual": "windows-x64",
     "ru": {
       "title": "Проверка имён файлов и длины путей",
       "summary": "Сокращение имён в копии и возврат исходных при восстановлении.",
@@ -680,7 +690,7 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#проверка-имён-и-путей"
+      "anchor": "проверка-имён-и-путей"
     },
     "en": {
       "title": "Check file names and path lengths",
@@ -722,12 +732,13 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#testing-file-names-and-paths"
+      "anchor": "testing-file-names-and-paths"
     }
   },
   {
     "slug": "monitor-wall",
     "group": "monitor",
+    "manual": "monitor-linux",
     "ru": {
       "title": "Настенный экран CUSTOS Monitor",
       "summary": "Сводка и смена страниц с карточками машин на дисплее.",
@@ -760,7 +771,7 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/server/INSTALL.md#настенный-экран"
+      "anchor": "настенный-экран"
     },
     "en": {
       "title": "CUSTOS Monitor wall screen",
@@ -794,7 +805,7 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/server-v1.5.5/server/INSTALL.en.md#wall-screen"
+      "anchor": "wall-screen"
     }
   }
 ]

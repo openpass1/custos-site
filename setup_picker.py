@@ -2,8 +2,19 @@
 from html import escape
 
 
+def installation_url(page, variant, preview=False):
+    """Local instructions cover 1.x only, even when another architecture already ships 2.x."""
+    if preview or not variant["version"].startswith("1."):
+        return variant["guides"][page.lang]
+    edition = variant["id"].removesuffix("-" + variant["version"])
+    slug, separator, fragment = EDITION_GUIDES[edition].partition("#")
+    return page.link("guides/" + slug) + separator + fragment
+
+
 def render_picker(page, downloads):
     t, icon = page.t, page.icon
+    panel = next((escape(group["label"][page.lang]) for group in downloads["groups"]
+                  if group["id"] == "monitor"), t("панель управления", "the control panel"))
     systems = {
         "windows": "Windows",
         "macos": "macOS",
@@ -12,7 +23,7 @@ def render_picker(page, downloads):
         "legacy": "Windows Legacy",
     }
     monitors = {
-        "none": t("Без Monitor", "No Monitor"),
+        "none": t("Без панели", "No panel"),
         "windows": t("На Windows", "On Windows"),
         "linux": t("На Linux", "On Linux"),
         "existing": t("Уже есть", "Already installed"),
@@ -33,15 +44,19 @@ def render_picker(page, downloads):
                                            "Use the script on Debian or Ubuntu, or the archive for manual setup.")),
         ("windows", "windows-x64", "Windows 10 / 11 · Server 2019 / 2022 / 2025"),
         ("macos", "macos-universal", ""),
-        ("desktop", "linux-desktop", t("DEB для Ubuntu, Debian и Mint. RPM для Fedora и Rocky Linux.",
-                                    "DEB for Ubuntu, Debian and Mint. RPM for Fedora and Rocky Linux.")),
-        ("headless", "linux-headless", t("В Monitor сохраните пакет Linux в «Обновлениях» и выполните на сервере команду из раздела «Подключение». Архивы ниже нужны для ручной установки.",
-                                         "In Monitor, save the Linux package under Updates and run the command from Connect on your server. The archives below are for manual setup.")),
+        ("desktop", "linux-desktop", t("DEB для Debian 12+ и Ubuntu 22.04+, RPM для Fedora 44 и 45. "
+                                       "Mint 22 (DEB) и Rocky Linux 9 (RPM) поддерживаются только на x64. "
+                                       "Для сборок x64 нужен процессор x86-64-v2.",
+                                       "DEB for Debian 12+ and Ubuntu 22.04+, RPM for Fedora 44 and 45. "
+                                       "Mint 22 (DEB) and Rocky Linux 9 (RPM) support x64 only. "
+                                       "The x64 builds require an x86-64-v2 processor.")),
+        ("headless", "linux-headless", t("В панели сохраните пакет Linux в «Обновлениях» и выполните на сервере команду из раздела «Подключение». Архивы ниже нужны для ручной установки.",
+                                         "In the panel, save the Linux package under Updates and run the command from Connect on your server. The archives below are for manual setup.")),
         ("legacy", "windows-legacy", ""),
     ]
 
     def options(group, labels):
-        kind = "radio" if group == "monitor" else "checkbox"
+        kind = "radio" if group in ("monitor", "arch") else "checkbox"
         return "".join(
             f'<label><input type="{kind}" name="{group}" value="{value}">{label}</label>'
             for value, label in labels.items()
@@ -51,6 +66,12 @@ def render_picker(page, downloads):
         path, sep, anchor = slug.partition("#")
         return f'<a href="{page.link("guides/" + path)}{sep}{anchor}">{label}</a>'
 
+    def package_link(file, name):
+        arch = file["id"].rsplit("-", 1)[1] if file["id"].startswith("linux-") else ""
+        label = escape(file["label"][page.lang])
+        return (f'<a href="{escape(file["url"])}" title="{escape(file["name"])}" '
+                f'data-sp-arch="{arch}" aria-label="{name} · {label}">{icon("download")}{label}</a>')
+
     rows = []
     variants = [v for group in downloads["groups"] for v in group["variants"]]
     for key, edition, note in components:
@@ -58,28 +79,32 @@ def render_picker(page, downloads):
             if variant["id"].removesuffix("-" + variant["version"]) != edition:
                 continue
             name = escape(variant["label"][page.lang])
-            packages = "".join(
-                f'<a href="{escape(f["url"])}" title="{escape(f["name"])}" '
-                f'aria-label="{name} · {escape(f["label"][page.lang])}">'
-                f'{icon("download")}{escape(f["label"][page.lang])}</a>'
-                for f in variant["files"]
-            )
-            # Use the same per-edition guide as the main catalogue.
+            packages = "".join(package_link(file, name) for file in variant["files"])
+            install = t("Как установить", "Installation guide")
+            instruction = f'<a href="{escape(installation_url(page, variant))}">{install}</a>'
             rows.append(f'''<div class="sp-package" data-sp-show="{key}">
               <h4>{name} <small>v{escape(variant["version"])}</small></h4>
               {f'<p>{note}</p>' if note else ''}
               <div class="sp-files">{packages}</div>
               <div class="sp-meta">
-                {guide(EDITION_GUIDES[edition], t("Как установить", "Installation guide"))}
+                {instruction}
+                <a href="#{escape(variant["id"])}">{t("Файлы и версия", "Files and version")}</a>
                 <a href="{escape(variant["checksumsUrl"])}">SHA256SUMS</a>
               </div></div>''')
+        description = systems.get(key, panel + " · " + ("Windows" if key == "monitor-windows" else "Linux"))
+        rows.append(f'''<p class="sp-unavailable" data-sp-missing="{key}" hidden>
+          <strong>{description}</strong> · {t("Для выбранной системы нет подходящего пакета.",
+                                             "No package matches your selection.")}
+          <a href="{escape(downloads["releasesUrl"])}">{t("История выпусков", "Release history")}</a></p>''')
 
-    return f'''<section id="setup" aria-labelledby="sp-title" hidden>
+    return f'''<section id="setup" aria-labelledby="sp-title">
       <div class="sp-heading">
-        <h2 id="sp-title">{t("Подобрать установку", "Plan your installation")}</h2>
+        <h2 id="sp-title">{t("Подобрать стабильную версию", "Find a stable release")}</h2>
         <a href="#packages">{t("Все сборки", "All downloads")}</a>
       </div>
-      <div class="sp-grid">
+      <p class="sp-fallback">{t("Выберите платформу в списке ниже. Для загрузки JavaScript не нужен.",
+                                 "Choose a platform below. Downloads work without JavaScript.")}</p>
+      <div class="sp-grid" hidden>
         <div class="sp-options" id="sp-options">
           <fieldset>
             <legend>{t("Для каких систем нужен клиент?", "Which systems will you back up?")}</legend>
@@ -87,13 +112,19 @@ def render_picker(page, downloads):
             <p>{t("Можно выбрать несколько систем. Для Windows 7 SP1 и 8.1 выберите Legacy.",
                   "You can select multiple systems. Use Legacy for Windows 7 SP1 and 8.1.")}</p>
           </fieldset>
+          <fieldset data-sp-show="linuxArch">
+            <legend>{t("Архитектура клиента Linux", "Linux client architecture")}</legend>
+            <div class="sp-choices">{options("arch", {"all": t("Обе", "Both"), "x64": "x64", "arm64": "ARM64"})}</div>
+            <p>{t("Выполните", "Run")} <code>uname -m</code>.
+              x86_64 — x64, aarch64 — ARM64.</p>
+          </fieldset>
           <fieldset>
-            <legend>{t("Где будет работать CUSTOS Monitor?", "Where will CUSTOS Monitor run?")}</legend>
+            <legend>{t(f"Где будет работать {panel}?", f"Where will {panel} run?")}</legend>
             <div class="sp-choices">{options("monitor", monitors)}</div>
-            <p data-sp-show="optional">{t("Monitor объединяет задания в одной панели. На компьютере с графическим интерфейсом достаточно клиента.",
-                                           "Monitor brings tasks together in one dashboard. On desktop systems the client also works on its own.")}</p>
-            <p data-sp-show="headless">{t("Для настройки заданий Linux без интерфейса нужен Monitor. Его можно установить на отдельной машине.",
-                                           "Headless Linux needs Monitor to set up tasks. You can host it on a separate machine.")}</p>
+            <p data-sp-show="optional">{t("Панель объединяет задания с разных машин. На компьютере с графическим интерфейсом достаточно клиента.",
+                                           "The panel brings tasks from multiple machines together. On desktop systems the client also works on its own.")}</p>
+            <p data-sp-show="headless">{t("Для управления сервером из браузера выберите панель. Она может работать на отдельной машине.",
+                                           "Choose a panel to manage the server from your browser. You can host it on a separate machine.")}</p>
           </fieldset>
           <details class="sp-storage" open>
             <summary id="sp-dest">{t("Куда сохранять копии?", "Where will you store backups?")}</summary>
@@ -108,17 +139,17 @@ def render_picker(page, downloads):
             <h3 id="sp-result-title">{t("Что установить", "What to install")}</h3>
             <a href="#sp-options">{t("Изменить выбор", "Edit selection")}</a>
           </div>
-          <p data-sp-show="noPackages">{t("Выберите системы, и здесь появятся ссылки на нужные файлы. Если нужен только Monitor, укажите, где он будет работать.",
-                                          "Choose your systems to see matching downloads. If you only need Monitor, select where it will run.")}</p>
+          <p data-sp-show="noPackages">{t("Выберите системы, и здесь появятся ссылки на нужные файлы. Если нужна только панель управления, укажите, где она будет работать.",
+                                          "Choose your systems to see matching downloads. If you only need the control panel, select where it will run.")}</p>
           <div class="sp-packages" aria-live="polite">{''.join(rows)}</div>
           <div class="sp-examples" data-sp-show="examples">
             <h4>{t("Готовые варианты", "Example setups")}</h4>
             <a href="?os=windows&amp;storage=disk#setup">{icon("laptop")}{t("Компьютер с Windows и USB-диск", "Windows PC and a USB drive")}</a>
-            <a href="?os=macos,windows,headless&amp;monitor=linux&amp;storage=smb#setup">{icon("network")}{t("Офис с общей сетевой папкой и Monitor", "Office with a network share and Monitor")}</a>
+            <a href="?os=macos,windows,headless&amp;monitor=linux&amp;storage=smb#setup">{icon("network")}{t("Офис с общей сетевой папкой и панелью управления", "Office with a network share and a control panel")}</a>
           </div>
           <div class="sp-first" data-sp-show="tips">
             <h4>{t("С чего начать", "Getting started")}</h4>
-            <p data-sp-show="connect">{guide("connect-machines", t("Подключите машины к Monitor", "Connect your machines to Monitor"))}
+            <p data-sp-show="connect">{guide("connect-machines", t("Подключите машины к панели", "Connect your machines to the panel"))}
               {t("и подтвердите их в разделе «Машины».", "and approve them under Machines.")}</p>
             <p data-sp-show="agents">{t("Сделайте пробную копию небольшой папки. Восстановите её в пустой каталог и сравните файлы с исходными.",
                                         "Back up a small folder, restore it to an empty directory and compare the files with the originals.")}</p>
