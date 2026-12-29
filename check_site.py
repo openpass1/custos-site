@@ -6,8 +6,9 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 from xml.etree import ElementTree
 
-from build import GUIDES, LAB_ROUTES, LANGS, OUT, ROUTES
+from build import GUIDES, LAB_ROUTES, LANGS, OUT, ROUTES, TEMPLATES, check_public_files
 from handbook import GROUPS
+from template_catalog import load_catalog
 
 from workspace import LEGACY, lessons
 
@@ -23,6 +24,7 @@ class PageLinks(HTMLParser):
         self.title = False
         self.canonical = ''
         self.cover = ''
+        self.downloads = []
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
@@ -40,6 +42,8 @@ class PageLinks(HTMLParser):
             self.cover = values['content']
         if tag == 'h1':
             self.headings += 1
+        if tag == 'a' and 'download' in values:
+            self.downloads.append(values['href'])
         if 'id' in values:
             assert values['id'] not in self.ids, f"Duplicate ID: {values['id']}"
             self.ids.add(values['id'])
@@ -50,6 +54,7 @@ class PageLinks(HTMLParser):
 
 def check(root=OUT):
     root = root.resolve()
+    check_public_files(root, output=True)
     parsed = {}
     assert len({g['slug'] for g in GUIDES}) == len(GUIDES), "Duplicate guide slug"
     for guide in GUIDES:
@@ -66,6 +71,19 @@ def check(root=OUT):
         root / lang / route / 'index.html' for lang in LANGS for route in ROUTES
     }
     assert parsed.keys() == expected_pages, sorted(set(parsed) ^ expected_pages)
+    downloads = root / 'templates'
+    assert not downloads.is_symlink()
+    assert load_catalog(downloads) == TEMPLATES, "Unexpected template catalog or package bytes"
+    for item in TEMPLATES:
+        slug = item['slug']
+        package = downloads / (slug + '.custos-template')
+        assert not package.is_symlink() and package.read_bytes() == item['data'], slug
+        for lang in LANGS:
+            page = root / lang / 'templates' / slug / 'index.html'
+            links = parsed[page].downloads
+            assert links and all((page.parent / unquote(urlsplit(ref).path)).resolve() == package for ref in links), page
+            text = page.read_text(encoding='utf-8')
+            assert item['publisher'] in text and item['sha256'] in text, page
     sitemap = root / 'sitemap.xml'
     canonical_urls = set()
     lesson_keys = set(lessons(lambda ru,en: ru))

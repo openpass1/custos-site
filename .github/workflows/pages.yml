@@ -25,6 +25,35 @@ jobs:
       verification_checksums: ${{ steps.verification.outputs.checksums }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Identify the previous catalog
+        id: previous
+        env:
+          PREVIOUS: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -z "$PREVIOUS" || "$PREVIOUS" =~ ^0+$ ]]; then
+            PREVIOUS=$(git rev-parse HEAD^1)
+          fi
+          echo "ref=$PREVIOUS" >> "$GITHUB_OUTPUT"
+      - name: Check out the trusted base for comparison
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.previous.outputs.ref }}
+          path: .catalog-base
+          persist-credentials: false
+          sparse-checkout: content
+      - name: Compare template history before running contributor scripts
+        run: |
+          openssl version
+          if test -f .catalog-base/check_template_changes.py; then
+            python3 -E -s -B .catalog-base/check_template_changes.py .catalog-base .
+          fi
+      - name: Check signed templates and public fields
+        run: |
+          python3 check_template_changes.py .catalog-base
+          python3 -m unittest discover -p 'test_template*.py'
       - name: Determine site address
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         id: pages
@@ -62,22 +91,42 @@ jobs:
           digest=$(sha256sum content/downloads.json | cut -d' ' -f1)
           printf '%s %s\n' "$GITHUB_SHA" "$digest" > dist/site-revision.txt
           echo "catalog_digest=$digest" >> "$GITHUB_OUTPUT"
-          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
-            status=$(curl --silent --show-error --location --retry 3 --max-time 20 \
-              --output "$RUNNER_TEMP/published-revision.txt" --write-out '%{http_code}' \
-              "${SITE_URL%/}/site-revision.txt?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT")
-            case "$status" in
-              200)
-                if cmp -s dist/site-revision.txt "$RUNNER_TEMP/published-revision.txt"; then
-                  echo 'The site and catalog are already published.'
-                  echo 'publish=false' >> "$GITHUB_OUTPUT"
-                  exit 0
-                fi ;;
-              404) ;; # The first deployment has no revision marker.
-              *) echo "Could not read the deployed revision (HTTP $status)." >&2; exit 1 ;;
-            esac
-          fi
+          status=$(curl --silent --show-error --location --retry 3 --max-time 20 \
+            --output "$RUNNER_TEMP/published-revision.txt" --write-out '%{http_code}' \
+            "${SITE_URL%/}/site-revision.txt?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT")
+          case "$status" in
+            200)
+              marker=$(cat "$RUNNER_TEMP/published-revision.txt")
+              if [[ ! "$marker" =~ ^([a-f0-9]{40})[[:space:]][a-f0-9]{64}$ ]]; then
+                echo "Invalid deployed revision marker." >&2
+                exit 1
+              fi
+              echo "live=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+              if [[ "$GITHUB_EVENT_NAME" == schedule ]] && cmp -s dist/site-revision.txt "$RUNNER_TEMP/published-revision.txt"; then
+                echo 'The site and catalog are already published.'
+                echo 'publish=false' >> "$GITHUB_OUTPUT"
+                exit 0
+              fi ;;
+            404)
+              if [[ -f .catalog-base/content/templates/catalog.json ]]; then
+                echo "Cannot confirm the last published template catalog." >&2
+                exit 1
+              fi ;; # The first deployment has no revision marker.
+            *) echo "Could not read the deployed revision (HTTP $status)." >&2; exit 1 ;;
+          esac
           echo 'publish=true' >> "$GITHUB_OUTPUT"
+      # A rejected or cancelled push must not become the trusted baseline for the next deployment.
+      - name: Read the last published template identities
+        if: steps.revision.outputs.publish == 'true' && steps.revision.outputs.live != '' && steps.revision.outputs.live != steps.previous.outputs.ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.revision.outputs.live }}
+          path: .catalog-live
+          persist-credentials: false
+          sparse-checkout: content
+      - name: Check against the last published catalog
+        if: steps.revision.outputs.publish == 'true' && steps.revision.outputs.live != '' && steps.revision.outputs.live != steps.previous.outputs.ref
+        run: python3 check_template_changes.py .catalog-live
       - uses: actions/upload-pages-artifact@v3
         if: steps.revision.outputs.publish == 'true'
         with:
