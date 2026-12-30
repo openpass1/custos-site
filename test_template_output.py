@@ -23,6 +23,22 @@ class Publication(unittest.TestCase):
         with patch.object(build, "TEMPLATES", items):
             build.write_templates(self.output)
 
+    def test_examples_can_be_retired_independently_of_the_version_guides(self):
+        examples = {"orders", "documents"}
+        for removed in ({"orders"}, {"documents"}, examples):
+            live = [item for item in self.samples if item["slug"] not in removed]
+            with patch.object(build, "TEMPLATES", live):
+                for lang in build.LANGS:
+                    for route in ("", "templates", "v2/tour", *build.VERSION_ROUTES):
+                        with self.subTest(lang=lang, route=route, removed=removed):
+                            page = build.Page(lang, route)
+                            html = page.render("")
+                            for slug in removed:
+                                self.assertNotIn(page.link("templates/" + slug), html)
+                            if route == "v2/tour":
+                                self.assertIn('id="tour-static"', html)
+                                self.assertEqual('id="template-tour"' in html, bool(live))
+
     def test_retire_only_verified_entries_and_preserve_unrelated_files(self):
         self.render(self.samples)
         self.render(self.samples)

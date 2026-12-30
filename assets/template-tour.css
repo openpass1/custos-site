@@ -1,0 +1,195 @@
+/* CUSTOS 2.0 practice scenario. Shared palette, type and controls come from style.css. */
+.tt-page {
+  max-width: 70rem;
+  padding-block: clamp(2rem,4vw,3.8rem) clamp(2.6rem,6vw,5rem);
+  overflow-wrap: anywhere;
+  --tt-gutter: clamp(1.2rem,3.3vw,2.7rem);
+  --tt-good: color-mix(in srgb,var(--teal) 8%,var(--surface));
+}
+.tt-intro {max-width: 56rem; margin-bottom: clamp(1.45rem,3vw,2rem)}
+.tt-intro h1 {margin-block: .6rem .8rem; font-size: clamp(2rem,4.2vw,3.35rem)}
+.tt-intro p:last-child {font-size: clamp(1rem,1.35vw,1.1rem); max-width: 76ch}
+.tt-page h2 {font-size: clamp(1.38rem,2.25vw,1.83rem); letter-spacing: -.032em; line-height: 1.2}
+.tt-page h3 {font-size: 1.12rem; line-height: 1.35; letter-spacing: -.018em}
+.tt-page :is(h2,h3) + p, .tt-body p + p, .tt-body p + div {margin-top: .8rem}
+.tt-page code {font: .92em/1.5 ui-monospace,Consolas,monospace; color: var(--ink)}
+.tt-page [tabindex="-1"] {scroll-margin-block: 4.5rem 1rem}
+.tt-page .textlink {min-height: 42px}
+.tt-page :is(select,button,input) {max-width: 100%}
+.tt-page :is(p,li,label,section,div,aside,span) {min-width: 0}
+
+#template-tour {
+  border: 1px solid var(--line);
+  border-radius: 1.3rem;
+  background: var(--surface);
+  box-shadow: 0 .65rem 2rem rgba(20,54,109,.055);
+}
+.tt-progress, .tt-progress ol, .tt-progress li {display: flex; align-items: center}
+.tt-progress {gap: 1rem; padding: .8rem var(--tt-gutter); border-bottom: 1px solid var(--line)}
+.tt-progress ol {list-style: none; flex: 1; padding: 0; min-width: 0}
+.tt-progress li {color: var(--sub); gap: .6rem; font-size: .92rem}
+.tt-progress li:not(:last-child) {flex: 1}
+.tt-progress li:not(:last-child)::after {
+  content: "";
+  flex: 1;
+  background: var(--line);
+  height: 2px;
+  margin-inline: .5rem 1rem;
+}
+.tt-progress b {font-weight: 570}
+.tt-progress li span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  font-size: .86rem;
+  width: 2rem;
+  height: 2rem;
+  background: var(--paper);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.tt-progress li[aria-current] {color: var(--blue)}
+.tt-progress li[aria-current] span {color: var(--brand-on); background: var(--brand)}
+.tt-progress li.tt-past span {background: var(--tt-good); color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal)}
+.tt-progress .textlink {font-size: .9rem; margin-inline-start: clamp(0rem,3vw,2.4rem)}
+.tt-work {
+  display: grid;
+  grid-template-columns: minmax(0,1.17fr) minmax(0,1fr);
+  grid-template-areas: "content preview" "actions preview";
+  grid-template-rows: 1fr auto;
+  gap: 1.35rem var(--tt-gutter);
+  padding: var(--tt-gutter);
+}
+.tt-body {grid-area: content}
+.tt-actions {grid-area: actions; display: flex; align-items: center; flex-wrap: wrap; gap: .65rem}
+.tt-actions .button {min-width: 11rem}
+.tt-body fieldset {border: none; min-inline-size: 0; padding: 0; margin: 1.2rem 0 0}
+.tt-choice, .tt-pause {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  cursor: pointer;
+  padding: .93rem 1rem;
+  border-radius: .9rem;
+  border: 1px solid var(--line);
+}
+.tt-choice + .tt-choice {margin-top: .65rem}
+.tt-choice:hover, .tt-pause:hover {border-color: var(--blue)}
+.tt-choice:has(:checked), .tt-pause:has(:checked) {background: var(--soft); border-color: var(--blue)}
+.tt-choice input, .tt-pause input {
+  flex: none;
+  width: 1.18rem;
+  height: 1.18rem;
+  margin: 0;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+.tt-choice input {order: 1; margin-inline-start: auto}
+.tt-choice > span {display: flex; align-items: center; gap: .95rem}
+.tt-choice .icon {font-size: 1.32rem; color: var(--blue)}
+.tt-choice strong {display: block; font-size: 1.05rem; font-weight: 620; line-height: 1.3}
+.tt-choice small {display: block; margin-top: .25rem; color: var(--sub); font-size: .88rem; line-height: 1.42}
+.tt-tip, #tour-error {display: flex; align-items: flex-start; gap: .62rem; font-size: .93rem}
+.tt-tip {margin-top: 1.25rem}
+.tt-tip .icon, #tour-error .icon {margin-top: .15rem}
+.tt-tip .icon {color: var(--teal)}
+.tt-field {display: block; margin-block: 1rem .42rem; font-size: .96rem; font-weight: 600}
+.tt-body select {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  border-radius: .65rem;
+  border: 1px solid var(--sub);
+  padding: .55rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+.tt-body select:disabled {border-color: var(--line)}
+.tt-bindings {margin: .9rem 0 1rem}
+.tt-bindings div {display: flex; flex-wrap: wrap; gap: .2rem .7rem; justify-content: space-between; padding-block: .6rem; border-bottom: 1px solid var(--line)}
+.tt-bindings dd {margin: 0; font-weight: 570}
+.tt-pause {margin-top: 1rem; font-weight: 550; line-height: 1.4; background: var(--paper)}
+.tt-restore {display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem}
+.tt-restore button {padding-inline: .85rem; flex: 1 1 auto}
+.tt-restore button:disabled {color: var(--teal); background: var(--tt-good); border-color: var(--teal); opacity: 1}
+#tour-error {
+  margin-top: 1rem;
+  border: 1px solid;
+  border-radius: .8rem;
+  padding: .8rem 1rem;
+  color: #983b06;
+  background: #fff7ea;
+}
+[data-theme=dark] #tour-error {color: #ffcd8b; background: #38281f}
+#tour-status:not(:empty) {margin-top: .9rem; color: var(--teal); font-weight: 550}
+
+.tt-preview {grid-area: preview; border-radius: .95rem; padding: clamp(1rem,2.4vw,1.8rem); background: var(--paper)}
+.tt-preview .textlink {font-size: .91rem; margin-top: .15rem}
+.tt-caption {display: flex; gap: .55rem; align-items: center; margin-bottom: .95rem; color: var(--blue); font-size: .94rem; font-weight: 600}
+.tt-caption .icon {width: 1.35rem; height: 1.35rem}
+.tt-preview h3 + p {margin-top: .48rem; font-size: .95rem}
+.tt-preview ul {list-style: none; margin-block: .8rem 0; padding: 0; background: var(--surface); border-radius: .8rem; border: 1px solid var(--line)}
+.tt-preview li {display: flex; align-items: center; gap: .6rem; padding: .74rem .9rem; font-size: .94rem; font-weight: 530}
+.tt-preview li + li {border-top: 1px solid var(--line)}
+.tt-preview li .icon {color: var(--blue)}
+.tt-preview small {color: var(--sub); margin-left: auto; font-size: .82rem; text-align: end}
+.tt-preview .tt-skipped, .tt-preview .tt-skipped .icon {color: var(--sub)}
+.tt-preview .tt-skipped span {text-decoration: line-through}
+.tt-footnote {font-size: .87rem; margin-top: .9rem}
+.tt-targets {margin-top: 1.25rem}
+.tt-targets small {display: none}
+.tt-targets .tt-complete {color: var(--teal)}
+.tt-targets .tt-complete small {display: inline; color: inherit; font-weight: 650}
+.tt-targets .tt-complete .icon {color: inherit}
+#tour-result {display: flex; align-items: flex-start; gap: 1rem; border-top: 1px solid var(--line); background: var(--tt-good); padding: var(--tt-gutter); border-radius: 0 0 1.3rem 1.3rem}
+#tour-result > .icon {font-size: 1.45rem; color: var(--teal)}
+#tour-result h2 {color: var(--teal)}
+#tour-result p {max-width: 78ch; color: var(--ink)}
+#tour-result p + p, #tour-result .textlink {margin-top: .65rem}
+.tt-more {margin-top: 1.8rem}
+.tt-more > div {display: flex; flex-wrap: wrap; gap: .25rem 1.6rem; margin-top: .4rem}
+.tt-more p {font-size: .93rem}
+#tour-static {padding: var(--tt-gutter); border-radius: 1rem; background: var(--paper)}
+#tour-static ol {padding-left: 1.3rem}
+#tour-static li {margin-top: 1.25rem; padding-left: .5rem}
+#tour-static li::marker {font-weight: 640; color: var(--blue)}
+#tour-static li p {max-width: 85ch; margin-top: .4rem}
+
+@media (max-width: 59rem) {
+  .tt-progress li:not(:last-child)::after {margin-inline: .15rem .6rem}
+  .tt-progress li {gap: .4rem; font-size: .86rem}
+  .tt-progress .textlink {margin: 0}
+  .tt-work {grid-template-columns: minmax(0,1.07fr) minmax(0,1fr)}
+}
+@media (max-width: 49rem) {
+  .tt-work {grid-template-columns: 1fr; grid-template-rows: auto; grid-template-areas: "content" "preview" "actions"}
+  .tt-progress ol {gap: .45rem}
+  .tt-progress li:not(:last-child) {flex: initial}
+  .tt-progress li:not(:last-child)::after {display: none}
+  .tt-progress li:not([aria-current]) b {position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden}
+  .tt-progress li[aria-current] {padding-right: .25rem}
+  .tt-preview li {padding-block: .66rem}
+}
+@media (max-width: 29rem) {
+  .tt-page {--tt-gutter: 1rem}
+  .tt-progress {gap: .4rem; padding-block: .55rem}
+  .tt-progress ol {gap: .3rem}
+  .tt-progress li span {width: 1.72rem; height: 1.72rem}
+  .tt-progress li[aria-current] b {position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden}
+  .tt-choice, .tt-pause {padding: .8rem; gap: .65rem}
+  .tt-choice > span {gap: .6rem}
+  .tt-choice .icon {font-size: 1.08rem}
+  .tt-actions {flex-direction: column}
+  .tt-actions button {width: 100%}
+  .tt-preview li {font-size: .87rem; padding-inline: .65rem; gap: .42rem}
+  .tt-preview small {font-size: .78rem}
+  #tour-result {gap: .6rem}
+  #tour-result > .icon {font-size: 1.1rem}
+}
+@media (forced-colors: active) {
+  .tt-progress li[aria-current] span, .tt-choice:has(:checked) {outline: 2px solid Highlight}
+  .tt-progress li.tt-past span {outline: 1px solid ButtonText}
+}

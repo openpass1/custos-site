@@ -1,0 +1,87 @@
+.downloads { overflow-wrap: anywhere; }
+.dl-actions, .dl-actions a, .dl-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem 1.2rem;
+}
+.dl-actions a {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  min-height: 44px;
+  line-height: 1.35;
+  gap: .5rem;
+  font-weight: 540;
+  font-size: .94rem;
+}
+.dl-channels { margin: 1.35rem 0 2.35rem; gap: .55rem .85rem; }
+.dl-channels a:last-child { padding: .3rem; }
+.dl-support { max-width: 70ch; margin-top: .9rem; }
+.downloads .download-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); }
+.downloads .release {
+  display: inline-flex;
+  gap: .15rem;
+  align-items: center;
+  min-height: 42px;
+  color: var(--blue);
+  font-weight: 550;
+}
+.downloads time, .dl-name {
+  display: block;
+  font-size: .84rem;
+  font-weight: 450;
+  color: var(--sub);
+}
+.downloads .package {
+  min-height: 48px;
+  gap: .8rem;
+  padding: .5rem 0;
+  line-height: 1.4;
+}
+.downloads .package:first-child { padding-top: 0; }
+.downloads .package + .package { border-top: 1px solid var(--line); }
+.dl-name { margin-top: .16rem; }
+.downloads .package-meta { margin-top: 0; gap: .2rem 1.4rem; }
+.downloads .package-meta a, .dl-hashes summary { padding-block: .5rem; }
+.dl-hashes summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 540;
+  font-size: .9rem;
+  color: var(--blue);
+}
+.dl-hashes dl {
+  margin: 0;
+  padding: 1rem;
+  background: var(--paper);
+  border-radius: .65rem;
+  font-size: .9rem;
+}
+.dl-hashes dt { font-weight: 600; }
+.dl-hashes dd { margin: .2rem 0 0; }
+.dl-hashes dd + dt { margin-top: .9rem; }
+.dl-hashes code { user-select: all; }
+#preview {
+  margin-block: 2rem;
+  padding: clamp(1.15rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--paper);
+}
+#preview h2, #verify h2 { font-size: clamp(1.45rem, 3vw, 2rem); }
+.dl-heading span {
+  padding: .35rem .7rem;
+  border-radius: .6rem;
+  font-size: .86rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface);
+}
+#preview p, #verify p { margin-block: .8rem .35rem; max-width: 77ch; }
+#preview .download-row { margin-top: 1rem; }
+#preview .dl-hashes dl { background: var(--surface); }
+@media (max-width: 680px) {
+  .downloads .download-row { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+  .downloads time { display: inline-block; margin-left: .5rem; }
+  .dl-channels a:last-child { padding-inline: 0; }
+}

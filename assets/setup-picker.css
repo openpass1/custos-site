@@ -26,6 +26,13 @@
   min-width: 0;
 }
 .sp-options fieldset + fieldset, .sp-storage { margin-top: 1.5rem; }
+.sp-options { min-width: 0; }
+.sp-choices label { max-width: 100%; }
+.sp-unavailable {
+  border-left: .2rem solid var(--blue);
+  padding: .5rem .85rem;
+  background: var(--surface);
+}
 .sp-storage summary { cursor: pointer; }
 .sp-options legend, .sp-storage summary {
   padding: 0;

@@ -27,10 +27,13 @@
   }
   // Internal links stay relative for subdirectory hosting and portable builds.
   const locale = document.querySelector('header .locale');
-  if (!document.querySelector('#workspace, #setup')) {
+  if (!document.querySelector('#workspace, #sp-options')) {
+    // home.js owns the map query. In file:// builds the selection lives on
+    // the language link because the document URL cannot be rewritten.
+    const map = document.getElementById('backup-map');
     const translate = () => {
       const url = new URL(locale.href);
-      url.search = location.search;
+      if (!map) url.search = location.search;
       url.hash = location.hash;
       locale.href = url.href;
     };
@@ -55,5 +58,6 @@
         message.textContent = ru ? 'Скопируйте выделенную ссылку' : 'Copy the selected link';
       }
     });
+    share.parentNode.hidden = false;
   }
 })();

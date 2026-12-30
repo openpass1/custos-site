@@ -13,7 +13,11 @@ from handbook import load_guides, render_article, render_library
 
 from landing import render_home
 from recipes import RECIPES, recipe_meta, render_recipes
-from setup_picker import EDITION_GUIDES as INSTALL_GUIDES, render_picker
+from downloads import render_downloads
+from refresh_downloads import parse_catalog
+from search_meta import breadcrumb, metadata, navigation, plain, public_base, sitemap
+from template_tour import render_tour, tour_meta
+from version_pages import VERSION_ROUTES, render_version, version_meta
 from check_template_changes import history
 from template_catalog import load_catalog
 from template_pages import render_templates, template_meta
@@ -23,7 +27,7 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "dist"
 REPO = "https://github.com/openpass1/custos"
 LANGS = ("ru", "en")
-DOWNLOADS = json.loads((ROOT / "content/downloads.json").read_text(encoding="utf-8"))
+DOWNLOADS = parse_catalog((ROOT / "content/downloads.json").read_bytes())
 TEMPLATES = load_catalog(ROOT / "content/templates")
 history(ROOT / "content", TEMPLATES)
 GUIDES = load_guides(ROOT / "content" / "manuals", DOWNLOADS)
@@ -31,7 +35,7 @@ GUIDE_BY_SLUG = {guide["slug"]: guide for guide in GUIDES}
 PRODUCTS = ("client", "monitor")
 LAB_ROUTES = (*PRODUCTS, "demo", "try", *LEGACY)
 ROUTES = [
-    "", *LAB_ROUTES, "downloads",
+    "", *LAB_ROUTES, "downloads", *VERSION_ROUTES, "v2/tour",
     "recipes", *("recipes/" + slug for slug in RECIPES),
     "templates", *("templates/" + item["slug"] for item in TEMPLATES),
     "guides", *("guides/" + slug for slug in GUIDE_BY_SLUG),
@@ -91,34 +95,7 @@ class Page:
         </dialog>'''
 
     def downloads(self):
-        t = self.t
-        groups = []
-        for group in DOWNLOADS["groups"]:
-            variants=[]
-            for v in group["variants"]:
-                files=[]
-                for f in v["files"]:
-                    size = f["size"]/1048576
-                    size_text = f'{size:.1f} {t("МБ","MB")}' if size>=1 else f'{round(f["size"]/1024)} {t("КБ","KB")}'
-                    files.append(f'<a class="package" href="{esc(f["url"])}">{self.icon("download")}<span>{esc(f["label"][self.lang])}</span><small>{size_text}</small></a>')
-                # When architectures ship separately, older rows carry their version in the ID.
-                edition = v["id"].removesuffix("-" + v["version"])
-                install_slug, _, anchor = INSTALL_GUIDES[edition].partition("#")
-                install_url = self.link("guides/" + install_slug) + ("#" + anchor if anchor else "")
-                variants.append(f'<article class="download-row" id="{esc(v["id"])}"><div><h3>{esc(v["label"][self.lang])}</h3><a class="release" href="{esc(v["releaseUrl"])}">v{esc(v["version"])}</a></div><div class="package-list">{"".join(files)}<div class="package-meta"><a href="{esc(install_url)}">{t("Установка","Installation")}</a><a href="{esc(v["checksumsUrl"])}">SHA256SUMS</a></div></div></article>')
-            groups.append(f'<section class="group" id="{group["id"]}"><h2>{esc(group["label"][self.lang])}</h2>{"".join(variants)}</section>')
-        jump="".join(f'<a href="#{g["id"]}">{esc(g["label"][self.lang])}</a>' for g in DOWNLOADS["groups"])
-        return f'''<div class="wrap downloads inner">
-        <div class="intro"><h1>{t("Скачать CUSTOS","Download CUSTOS")}</h1>
-          <p>{t("Выберите подходящие компоненты или откройте полный список сборок. Установщики хранятся на GitHub.",
-            "Find the components you need or browse all releases. Installers are hosted on GitHub.")}</p></div>
-        {render_picker(self, DOWNLOADS)}
-        <h2 id="packages">{t("Все сборки", "All downloads")}</h2>
-        <nav class="jump" aria-label="{t("Платформы","Platforms")}">{jump}</nav>{"".join(groups)}
-        <p class="download-note">{t("Перед установкой можно проверить контрольную сумму файла.",
-        "You can verify the file checksum before installing.")}
-        <a href="{REPO}/blob/main/{t('README.ru.md#проверка-скачанного-файла','README.md')}">{t("Как проверить файл", "How to verify a download")}</a>
-        · <a href="{REPO}/blob/main/CODE_SIGNING.md">{t("Подпись кода","Code signing")}</a></p></div>'''
+        return render_downloads(self, DOWNLOADS)
 
     def handbook_page(self):
         if self.route == "guides":
@@ -145,18 +122,22 @@ class Page:
             key = LEGACY[route]
             _, _, title, about = lessons(t)[key]
             return title, about, "schedule" if key == "planner" else key
+        if route == "v2/tour":
+            return (*tour_meta(self), "tour")
+        if route in VERSION_ROUTES:
+            return (*version_meta(self), "panel" if route == "v2/panel" else "v2")
         if route.startswith("guides/"):
             article = GUIDE_BY_SLUG[route.split("/")[1]][self.lang]
             return article["title"], article["intro"], "guides"
         if route.startswith("templates"):
-            return (*template_meta(self, TEMPLATES), "recipes")
+            return (*template_meta(self, TEMPLATES), "templates")
         if route.startswith("recipes"):
             image = "recipes" if route == "recipes" else route.split("/")[1]
             return (*recipe_meta(self), image)
         return {
-            "": (t("Бесплатное резервное копирование для Windows, macOS и Linux", "Free backup software for Windows, macOS and Linux"),
-                 t("Копии файлов и баз данных на дисках, сетевых ресурсах, серверах и в облаке. Попробуйте CUSTOS и панель Monitor на учебных данных.",
-                   "Back up files and databases to local drives, network shares, servers and the cloud. Try CUSTOS and its self-hosted dashboard with sample data."), "home"),
+            "": (t("Резервное копирование файлов и баз для Windows, macOS и Linux", "File and database backups for Windows, macOS and Linux"),
+                 t("Бесплатные копии по расписанию на диск, сервер и в облако. Посмотрите, как в CUSTOS 2.0 работают шаблоны и проверка восстановления. Версия в разработке.",
+                   "Free scheduled backups to disks, servers and cloud storage. See the template sharing and recovery features in development for CUSTOS 2.0."), "home"),
             "try": (t("Попробовать CUSTOS в браузере", "Try CUSTOS in your browser"),
                     t("Изучите клиент Windows и CUSTOS Monitor. Интерактивное обучение поможет создать задание, восстановить файлы и подключить компьютер к панели.",
                       "Explore the Windows client and CUSTOS Monitor. In-app lessons guide you through backups, restores and connecting a computer."), "try"),
@@ -164,8 +145,8 @@ class Page:
                        t("Как установить CUSTOS, настроить и проверить резервные копии, восстановить файлы и управлять заданиями в Monitor.",
                          "Install CUSTOS, configure and verify backups, recover files and manage tasks in Monitor."), "guides"),
             "downloads": (t("Скачать CUSTOS", "Download CUSTOS"),
-                          t("Подберите программу для своих компьютеров и серверов. Стабильные выпуски, контрольные суммы и шаги установки.",
-                            "Find the right packages for your computers and servers. Stable releases, checksums and installation steps."), "downloads"),
+                          t("Выберите стабильную сборку CUSTOS для своей системы, проверьте наличие Preview, контрольные суммы и инструкции по установке.",
+                            "Find a stable CUSTOS package for your system, check preview availability and review checksums and installation steps."), "downloads"),
             "client": (t("Демо клиента для Windows", "Windows client demo"),
                        t("Создайте задание, запустите копирование и восстановите файлы в демо клиента CUSTOS для Windows.",
                          "Create a task, run a backup and restore files in the CUSTOS Windows client demo."), "client"),
@@ -184,7 +165,7 @@ class Page:
         nav = []
         current = "try" if self.route in LEGACY else self.route.split("/")[0]
         for key, label in [
-            ("", t("Возможности", "Features")),
+            ("v2", t("О версии 2.0", "Version 2.0")),
             ("try", t("Попробовать", "Try CUSTOS")),
             ("recipes", t("Примеры", "Examples")),
             ("templates", t("Шаблоны", "Templates")),
@@ -192,8 +173,8 @@ class Page:
         ]:
             if compact and key != "try":
                 continue
-            active = ' aria-current="page"' if key == current and key else ""
-            link = self.link(key) if key else self.link() + "#features"
+            active = ' aria-current="page"' if not compact and key == current else ""
+            link = self.link(key)
             if compact:
                 label = icon("arrow-left") + t("На главную", "Home")
                 link = self.link()
@@ -219,6 +200,8 @@ class Page:
         t = self.t
         return f'''<footer class="site-footer"><div class="wrap foot">{self.brand()}
             <div class="site-links">
+              <a href="{self.link()}#features">{t("Возможности","Features")}</a>
+              <a href="{self.link('v2')}">CUSTOS 2.0</a>
               <a href="{self.link('templates')}">{t("Шаблоны","Templates")}</a>
               <a href="{self.link('guides')}">{t("Руководства","Guides")}</a>
               <a href="{REPO}/blob/main/PRIVACY.md{t('#по-русски','')}">{t("Конфиденциальность","Privacy")}</a>
@@ -231,18 +214,10 @@ class Page:
     def render(self, site_url):
         t = self.t
         name, summary, image = self.meta()
-        title = esc(name) + " · CUSTOS"
-        desc = esc(summary.replace("**", "").replace("`", ""))
-        canonical = lambda lang: site_url.rstrip("/") + "/" + lang + "/" + (self.route + "/" if self.route else "")
-        meta = '<meta name="robots" content="noindex">'
-        if site_url:
-            cover = esc(f'{site_url.rstrip("/")}/assets/social/{image}-{self.lang}.png')
-            meta = f'''<link rel="canonical" href="{esc(canonical(self.lang))}">
-            <meta property="og:url" content="{esc(canonical(self.lang))}">
-            <meta property="og:image" content="{cover}">
-            <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-            <meta property="og:image:alt" content="{title}"><meta name="twitter:card" content="summary_large_image">'''
-            meta += "".join(f'<link rel="alternate" hreflang="{lang}" href="{esc(canonical(lang))}">' for lang in LANGS)
+        title = esc(plain(name)) + " · CUSTOS"
+        desc = esc(plain(summary))
+        trail = navigation(self, name) if self.route not in LAB_ROUTES else []
+        meta = metadata(self, site_url, name, summary, image, LANGS, REPO, trail)
 
         styles, scripts = ["style"], ["site"]
         if not self.route:
@@ -251,8 +226,17 @@ class Page:
             scripts += ["home", "gallery"]
         elif self.route == "downloads":
             body = self.downloads()
-            styles.append("setup-picker")
+            styles.extend(("setup-picker", "downloads"))
             scripts.append("setup-picker")
+        elif self.route == "v2/tour":
+            body = render_tour(self, TEMPLATES)
+            styles.append("template-tour")
+            scripts.append("template-tour")
+        elif self.route in VERSION_ROUTES:
+            body = render_version(self, TEMPLATES)
+            styles.append("version")
+            if self.route == "v2/panel":
+                scripts.append("gallery")
         elif self.route.startswith("recipes"):
             body = render_recipes(self)
             styles.append("recipes")
@@ -284,8 +268,10 @@ class Page:
             body = self.handbook_page()
             styles.append("handbook")
             scripts += ["handbook", "gallery"]
-        if self.route.startswith(("recipes/", "templates/")) and not self.offline:
-            body += f'''<div class="wrap share-row"><button type="button" class="textlink" data-share>
+        if trail and not self.route.startswith("guides/"):
+            body = breadcrumb(self, trail) + body
+        if self.route.startswith(("recipes/", "templates/", "v2/")) and not self.offline:
+            body += f'''<div class="wrap share-row" hidden><button type="button" class="textlink" data-share>
                 {self.icon("copy")}{t("Скопировать ссылку", "Copy link")}</button>
                 <span role="status"></span><input aria-label="{t("Ссылка", "Link")}" type="text" readonly hidden></div>'''
         def asset(name):
@@ -356,6 +342,7 @@ def write_templates(output):
 
 
 def build(base, output=OUT, offline=False):
+    base = public_base(base)
     output.mkdir(exist_ok=True)
     check_public_files(ROOT / "assets")
     check_public_files(output, output=True)
@@ -380,8 +367,7 @@ def build(base, output=OUT, offline=False):
     entry = "index.html" if offline else ""
     (output/"index.html").write_text(f'<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="refresh" content="0;url=./ru/{entry}"><title>CUSTOS</title></head><body><a href="./ru/{entry}">Русский</a> · <a href="./en/{entry}">English</a></body></html>',encoding="utf-8")
     if base:
-        urls=[base.rstrip("/")+"/"+lang+"/"+(route+"/" if route else "") for lang in LANGS for route in ROUTES]
-        (output/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join("<url><loc>"+esc(u)+"</loc></url>" for u in urls)+"</urlset>")
+        (output / "sitemap.xml").write_bytes(sitemap(base, LANGS, ROUTES))
     elif (output/"sitemap.xml").exists():
         (output/"sitemap.xml").unlink()
     (output/"robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: "+base.rstrip("/")+"/sitemap.xml\n" if base else "User-agent: *\nDisallow: /\n")

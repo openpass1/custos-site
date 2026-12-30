@@ -2,6 +2,7 @@
   {
     "slug": "linux-ssh-source",
     "group": "storage",
+    "manual": "windows-x64",
     "ru": {
       "title": "Скопировать Linux-сервер по SSH",
       "summary": "Копирование файлов и дампов баз с Linux через клиент Windows.",
@@ -14,7 +15,8 @@
             "Создайте отдельное задание. На странице «Источники» выберите «Linux-сервер…». Такой сервер занимает единственное место источника в задании.",
             "Укажите адрес и порт SSH. В поле IP офиса введите внешний адрес, с которого будет подключаться служба. Можно указать несколько адресов или сетей через запятую. При пустом поле ключ принимается с любого адреса.",
             "Выберите «Обычный Linux» или один из двух вариантов ispmanager. Проверьте предлагаемые папки, исключения и серверы баз данных в этом окне."
-          ]
+          ],
+          "note": "В CUSTOS 1.x для этого источника недоступно зеркало. Задайте исключения в окне Linux-сервера. Общие фильтры задания на него не действуют."
         },
         {
           "id": "connection",
@@ -37,7 +39,7 @@
           "note": "При восстановлении конфигурации команды из `README.txt` распаковывают старые настройки в `/root/old-etc`. Оттуда можно сравнить нужные файлы с действующей конфигурацией."
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#linux-серверы-custos-helper-по-ssh"
+      "anchor": "linux-серверы-custos-helper-по-ssh"
     },
     "en": {
       "title": "Back up a Linux server over SSH",
@@ -51,7 +53,8 @@
             "Create a separate task. On the Sources page, choose Linux server. This server is the sole source for the task.",
             "Enter the SSH host and port. In the office IP field, enter the public address the service will connect from. Separate multiple addresses or networks with commas. A blank field allows the key to be used from any address.",
             "Choose Plain Linux or one of the two ispmanager presets. Review the folders, exclusions and database servers in this window."
-          ]
+          ],
+          "note": "In CUSTOS 1.x, mirroring is unavailable for this source. Set exclusions in the Linux server window. The task’s general file filters do not apply here."
         },
         {
           "id": "connection",
@@ -74,7 +77,7 @@
           "note": "When restoring configuration, the commands in `README.txt` extract old settings to `/root/old-etc`. Compare individual files there with the live configuration."
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#linux-servers-custos-helper-over-ssh"
+      "anchor": "linux-servers-custos-helper-over-ssh"
     }
   }
 ]

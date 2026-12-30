@@ -82,7 +82,9 @@ async function check(browser, base, lang, width, local) {
   await page.close();
 }
 
-(async () => {
+module.exports = {serve, executablePath};
+
+if (require.main === module) (async () => {
   const server = http.createServer(serve);
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   let browser;

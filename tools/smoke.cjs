@@ -95,6 +95,23 @@ async function check(browser, lang, width) {
   await el('.cw-list').waitFor();
   assert.deepEqual(await el('.pair-schedule').allTextContents(), ['23:00','23:00']);
 
+  await go('v2/panel/');
+  assert.equal(await el('.v2-panel .screenshot').count(), 3);
+  for (const name of ['overview', 'targets', 'templates']) {
+    const trigger = el('#thumb-panel-2-' + name);
+    const viewer = el('#view-panel-2-' + name);
+    await trigger.click();
+    await viewer.waitFor();
+    await viewer.locator('img').evaluate(image => image.decode());
+    const zoom = viewer.locator('.viewer-zoom');
+    await zoom.click();
+    assert.equal(await zoom.getAttribute('aria-pressed'), 'true');
+    await page.keyboard.press('Escape');
+    await viewer.waitFor({state:'hidden'});
+    await page.waitForFunction(id => document.activeElement?.id === id, await trigger.getAttribute('id'));
+  }
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
   await go('guides/');
   await el('#guide-query').fill(lang === 'ru' ? 'облачный диск' : 'cloud drive');
   await el('[data-guide-link]:visible').first().click();

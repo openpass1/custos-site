@@ -2,6 +2,7 @@
   {
     "slug": "macos-install",
     "group": "platforms",
+    "manual": "macos-universal",
     "ru": {
       "title": "Установить CUSTOS на Mac",
       "summary": "Доступ к папкам, пробная копия и управление службой.",
@@ -14,10 +15,13 @@
             "Для macOS 15 Sequoia и новее используется один пакет для Mac с чипом Apple (M1 и новее) и Mac с процессором Intel. На странице загрузок выберите **macOS**. Имя пакета для этой версии — `{{name:macos-pkg}}`."
           ],
           "steps": [
-            "Откройте скачанный пакет. Если macOS сообщает, что не удалось проверить разработчика, нажмите **Готово**.",
-            "В **Системных настройках → Конфиденциальность и безопасность** прокрутите страницу до раздела **Безопасность**. Нажмите **Всё равно открыть** рядом с именем пакета и подтвердите действие как администратор. Кнопка обычно доступна около часа после первой попытки.",
+            "Скачайте PKG и `SHA256SUMS.txt` из одного официального выпуска клиента CUSTOS на GitHub. Убедитесь, что имя пакета в списке сумм и в папке загрузки точно совпадает с `{{name:macos-pkg}}`.",
+            "До открытия PKG запустите команду ниже в Терминале из папки загрузки. Сравните все 64 знака SHA-256 с записью для этого пакета в `SHA256SUMS.txt`. Если записи нет, имя или сумма не совпадают, не открывайте пакет.",
+            "Если имя и сумма совпали и вы доверяете источнику, откройте пакет. Если macOS сообщает, что не удалось проверить разработчика, нажмите **Готово**. При предупреждении о повреждении или вредоносном ПО остановитесь.",
+            "Только для проверенного пакета с предупреждением о разработчике откройте **Системные настройки → Конфиденциальность и безопасность → Безопасность**. Нажмите **Всё равно открыть** рядом с его именем и подтвердите действие как администратор. Кнопка обычно доступна около часа после первой попытки.",
             "Снова откройте пакет и пройдите установку. В папке **Программы** появится `Custos.app`, в строке меню — значок CUSTOS. Установщик запускает службу и открывает окно."
-          ]
+          ],
+          "code": "shasum -a 256 '{{name:macos-pkg}}'"
         },
         {
           "id": "access",
@@ -49,8 +53,7 @@
             "На самостоятельном Mac канал задаётся в **Все настройки… → Обновления**. Для подключённой машины пакет macOS выбирает администратор Monitor в **Обновлениях**. Установка перезапускает службу и приложение, поэтому сначала сохраните изменения в редакторе."
           ]
         }
-      ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#macos"
+      ]
     },
     "en": {
       "title": "Install CUSTOS on a Mac",
@@ -64,10 +67,13 @@
             "CUSTOS runs on macOS 15 Sequoia or later. One package serves Apple silicon (M1 and later) and Intel Macs. Choose **macOS** on the downloads page. The package for this release is `{{name:macos-pkg}}`."
           ],
           "steps": [
-            "Open the downloaded package. If macOS says it cannot verify the developer, select **Done**.",
-            "In **System Settings → Privacy & Security**, scroll to **Security**. Choose **Open Anyway** beside the package name and approve the action as an administrator. The button usually appears for about an hour after the first attempt.",
+            "Download the PKG and `SHA256SUMS.txt` from the same official CUSTOS client release on GitHub. Check that the package name in both the checksum list and your download folder is exactly `{{name:macos-pkg}}`.",
+            "Before opening the PKG, run the command below in Terminal from the download folder. Compare all 64 characters of the SHA-256 with that package’s entry in `SHA256SUMS.txt`. If the entry is missing or the name or checksum differs, do not open the package.",
+            "If the name and checksum match and you trust the source, open the package. If macOS says it cannot verify the developer, select **Done**. Stop if macOS reports damage or malware.",
+            "Only for the verified package with an unidentified developer warning, go to **System Settings → Privacy & Security → Security**. Choose **Open Anyway** beside its name and approve the action as an administrator. The button usually appears for about an hour after the first attempt.",
             "Open the package again and finish the installer. Look for `Custos.app` in **Applications** and the CUSTOS icon in the menu bar. The installer starts the service and opens the window."
-          ]
+          ],
+          "code": "shasum -a 256 '{{name:macos-pkg}}'"
         },
         {
           "id": "access",
@@ -99,13 +105,13 @@
             "On a standalone Mac, select a release channel under **All settings… → Updates**. On a connected Mac, the Monitor administrator selects the macOS package under **Updates**. Installation restarts the service and app, so save your open edits first."
           ]
         }
-      ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#macos"
+      ]
     }
   },
   {
     "slug": "linux-desktop",
     "group": "platforms",
+    "manual": "linux-desktop",
     "ru": {
       "title": "Установить Linux Desktop",
       "summary": "Выбор DEB или RPM, установка и первая копия через окно клиента.",
@@ -167,7 +173,7 @@
                 "`sudo apt install ./{{name:linux-deb-x64}}`"
               ],
               [
-                "Debian, Ubuntu, Mint",
+                "Debian, Ubuntu",
                 "ARM64",
                 "`sudo apt install ./{{name:linux-deb-arm64}}`"
               ],
@@ -177,7 +183,7 @@
                 "`sudo dnf install ./{{name:linux-rpm-x64}}`"
               ],
               [
-                "Fedora, Rocky",
+                "Fedora",
                 "ARM64",
                 "`sudo dnf install ./{{name:linux-rpm-arm64}}`"
               ]
@@ -205,7 +211,7 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/linux/desktop/README.ru.md"
+      "anchor": "скачивание-и-установка"
     },
     "en": {
       "title": "Install the Linux desktop client",
@@ -268,7 +274,7 @@
                 "`sudo apt install ./{{name:linux-deb-x64}}`"
               ],
               [
-                "Debian, Ubuntu, Mint",
+                "Debian, Ubuntu",
                 "ARM64",
                 "`sudo apt install ./{{name:linux-deb-arm64}}`"
               ],
@@ -278,7 +284,7 @@
                 "`sudo dnf install ./{{name:linux-rpm-x64}}`"
               ],
               [
-                "Fedora, Rocky",
+                "Fedora",
                 "ARM64",
                 "`sudo dnf install ./{{name:linux-rpm-arm64}}`"
               ]
@@ -306,12 +312,13 @@
           ]
         }
       ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/linux/desktop/README.md"
+      "anchor": "download-and-install"
     }
   },
   {
     "slug": "linux-server",
     "group": "platforms",
+    "manual": "linux-headless",
     "ru": {
       "title": "Настроить агент на Linux-сервере",
       "summary": "Служба systemd, подключение к Monitor и проверка снимков.",
@@ -364,8 +371,7 @@
             "Для диагностики используйте `/var/log/custos`. Настройки и база агента находятся в `/var/lib/custos`. Пакет для обновления управляемой машины выбирается в Monitor в разделе **Обновления**."
           ]
         }
-      ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#custos-для-linux"
+      ]
     },
     "en": {
       "title": "Set up the agent on a headless Linux server",
@@ -419,13 +425,13 @@
             "Use `/var/log/custos` for diagnostics. Settings and the agent database are in `/var/lib/custos`. For a managed machine, choose an update package under **Updates** in Monitor."
           ]
         }
-      ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#custos-for-linux"
+      ]
     }
   },
   {
     "slug": "linux-restore",
     "group": "platforms",
+    "manual": "linux-headless",
     "ru": {
       "title": "Восстановление файлов на Linux через Monitor",
       "summary": "Восстановление из браузера и выбор своей папки в терминале.",
@@ -466,8 +472,7 @@
             "По умолчанию агент пропускает существующие файлы. Команда показывает ход восстановления до завершения. В другом терминале можно проверить состояние через `sudo custos restore status`."
           ]
         }
-      ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.ru.md#custos-для-linux"
+      ]
     },
     "en": {
       "title": "Restore files to Linux from Monitor",
@@ -509,8 +514,7 @@
             "The agent skips existing files by default. The command displays progress until the restore finishes. You can check the current status in a second terminal with `sudo custos restore status`."
           ]
         }
-      ],
-      "source": "https://github.com/openpass1/custos/blob/client-v1.7.3/client/README.md#custos-for-linux"
+      ]
     }
   }
 ]

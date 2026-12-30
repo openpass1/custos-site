@@ -115,8 +115,8 @@ def _index(page, items):
         </div>
         <aside class="tp-support">
           <h2>{page.icon("monitor")}{t("Совместимость", "Compatibility")}</h2>
-          <p>{t("Мастер шаблонов разрабатывается для стандартного клиента под Windows x64 и Linux Desktop. Нужна сборка с этим мастером, версия от 2.0.0.",
-                "The template wizard is in development for the standard Windows x64 and Linux desktop clients. You’ll need a build that includes the wizard, version 2.0.0 or later.")}</p>
+          <p>{t("Мастер шаблонов разрабатывается для Windows x64 и Linux Desktop. Минимальная версия клиента и службы по формату — 2.0.0. Проверьте наличие мастера в сборке. В предварительном выпуске от 21 декабря 2026 года его ещё нет.",
+                "The template wizard is in development for Windows x64 and Linux Desktop. The format requires client and service version 2.0.0 or later. Check that the build includes the wizard. The 21 December 2026 preview does not have it.")}</p>
         </aside>
       </div>
       {_browser(page, items)}

@@ -4,6 +4,14 @@
 
 Сайт собирается в статические HTML-страницы. Все примеры работают в браузере с вымышленными компьютерами и файлами. Стенд не подключается к агентам и хранилищам. Файл `Notes.txt`, который можно скачать после восстановления, создаётся из выбранной версии учебных заметок о парке.
 
+## Версия 2.0 в разработке / CUSTOS 2.0 in development
+
+Маршруты `/ru/v2/` и `/en/v2/` ведут к сравнению платформ и сценариям для дома, бизнеса, администратора и автора шаблонов. Страница `v2/migration/` описывает переход с 1.x. На `v2/tour/` можно выбрать учебные документы или заказ с вложением, подставить вымышленную папку, проверить условия возврата и сравнить результат с двух носителей. При отключённом JavaScript остаётся пошаговое описание. Выбор в этом упражнении хранится до обновления страницы.
+
+Доступность функций определяется составом конкретной сборки. В Preview от 21 декабря 2026 года ещё нет мастеров шаблонов и квитанций. Страница `v2/panel/` показывает, как отличить новую локальную запись от более ранней проверенной копии в сетевой папке. Здесь же разобрана проверка рассылки внутреннего шаблона на четыре машины. Три пары снимков `assets/panel-2-*.webp` сняты на вымышленных данных в тестовой Панели 2.0.2. [Сводка и назначения](https://github.com/openpass1/custos/tree/7a62d0963172d619a9720335c618da7a94a701cc/server) и [проверка рассылки](https://github.com/openpass1/custos/tree/50f02e1d80115230d00bec2857ecd1ae32e10368/server) соответствуют разным этапам разработки. Стенд Monitor и его исходные снимки относятся к 1.x. Перед стабильным выпуском 2.0 проверьте тексты, таблицу платформ и снимки по итоговой сборке клиента и Панели.
+
+Both languages include a platform comparison, home and business examples, administrator and template author guides, migration steps and a fictional restore exercise. The 21 December 2026 preview predates the template and receipt wizards. The new `v2/panel/` page uses fictional data from the 2.0.2 development build to explain why the date of the last verified network copy can differ from the most recent local write. The page also shows how to review a template before sending it to the selected machines. The original interactive lab and Monitor screenshots cover 1.x. Recheck all release claims and screenshots against the finished client and Control Panel before launch.
+
 ## Как устроен стенд
 
 У каждого маршрута есть русская и английская версии с префиксом `/ru/` или `/en/`.
@@ -92,7 +100,7 @@ key. Create your own template with a new ID and a private key of your own to ada
 Для сборки нужны Python 3.10 или новее и команда `openssl` версии 3 для проверки подписей. Сторонние модули Python не нужны. Для тестов модели нужен Node.js 20 или новее. Запускайте команды из корня проекта.
 
 ```sh
-python3 -m unittest discover -p 'test_template*.py'
+python3 -m unittest discover -p 'test_*.py'
 python3 build.py
 python3 check_site.py
 node --test test_lab_store.cjs
@@ -110,6 +118,14 @@ python3 build.py --offline-output portable
 python3 check_site.py --directory portable
 ```
 
+Для проверки новых страниц запустите `node tools/test-version.cjs` после сборки. Нужны Playwright и Chromium. Проверяются клавиатура, две темы, оба языка, узкие экраны, статические инструкции, отказ при неверной квитанции и непустой папке, подбор ARM64 и перенос выбора языка. Тест использует локальный HTTP-сервер с префиксом проекта и блокирует внешние запросы.
+
+## Поиск и ответы по источникам / SEO and GEO
+
+Публичная сборка формирует взаимные языковые ссылки и карту сайта с адресами RU, EN и `x-default`. Данные Schema.org в JSON-LD повторяют название, описание, адрес и навигацию видимой страницы. На главной к ним добавлены условия получения бесплатного приложения. Таблица совместимости, прямые ответы, дата проверки и ссылки на конкретную редакцию документации помогают проверить сведения независимо от поисковой системы. Разметка не гарантирует показ в выдаче или цитирование системами ИИ. Сборка без публичного адреса исключается из индексации.
+
+The public build emits canonical URLs, language pairs, a multilingual sitemap, social cards and JSON-LD based on visible content. The guides cite their sources, date the compatibility details and distinguish released features from work in progress. Run `python3 check_site.py` after the build to verify the generated pages. Offline output has no public canonical URLs.
+
 ## Публичный сайт
 
 Адрес сайта на GitHub Pages — https://custos.frdm.uk/. Соберите сайт с этим адресом, чтобы канонические ссылки, `robots.txt` и `sitemap.xml` совпадали с опубликованными страницами.
@@ -125,9 +141,15 @@ python3 check_site.py
 
 Workflow получает адрес у GitHub Pages для `sitemap.xml`, `robots.txt` и языковых ссылок. Для размещения на другом сервере передайте публичный URL через `python3 build.py --site-url https://example.org` и разместите содержимое `dist`. Публикация сохраняет файлы подтверждения Google и Яндекса. После развёртывания workflow проверяет их контрольные суммы, обе главные страницы, карту сайта и опубликованную ревизию.
 
+Стабильные пакеты поступают из `groups` в публичном `docs/download-catalog.json` продукта. Необязательное поле `preview` описывает отдельный предварительный выпуск клиента. Генератор продукта должен опубликовать его с контрольными суммами. Если поля нет, на сайте остаётся ссылка на выпуски. Каталог для автономной сборки обновляется вручную из проверенного снимка командой `python3 refresh_downloads.py --source-file /path/to/download-catalog.json`.
+
+The stable picker uses only published stable groups. The optional preview group comes from one published client prerelease and does not replace stable downloads. A PR checks the stored snapshot and generates both public and offline output without deploying.
+
 ## Содержимое
 
 - `build.py` — шаблоны, маршруты и двуязычное описание продукта.
+- `version_pages.py`, `template_tour.py` и `assets/template-tour.js` — обзор 2.0, примеры и упражнение по восстановлению.
+- `search_meta.py` — языковые пары, навигация, карта сайта, социальные карточки и структурированные данные.
 - `content/manuals/` — главы пользовательского руководства на русском и английском.
 - `handbook.py` — каталог, статьи и оглавления. Поиск по разделам в `assets/handbook.js` работает локально, в том числе в офлайн-сборке.
 - `refresh_downloads.py` — загрузка каталога выпусков, проверка версии формата, ссылок, размеров и формата SHA-256 перед заменой локальной копии.

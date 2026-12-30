@@ -5,6 +5,8 @@ import re
 from html import escape
 from urllib.parse import urlsplit
 
+from refresh_downloads import EDITIONS
+
 
 GROUPS = {
     "client": ("Клиент Windows", "Windows client", "laptop"),
@@ -55,33 +57,98 @@ INSTALLERS = {
     ("monitor-windows", "installer"): ("monitor-windows", "Скачать Monitor для Windows", "Download Monitor for Windows"),
     ("monitor-linux", "platform"): ("monitor-linux", "Скачать Monitor для Linux", "Download Monitor for Linux"),
 }
+V2_LINKS = {
+    ("windows-install", "edition"): ("v2", "Сравнить возможности 2.0 по платформам", "Compare 2.0 features by platform"),
+    ("windows-smb-nas", "recover"): ("v2/home", "Как проверить обе домашние копии", "How to check both home backups"),
+    ("move-tasks", "check"): ("v2/migration", "Как подготовить переход с 1.x", "How to prepare a move from 1.x"),
+    ("restore-files", "check-files"): ("v2/tour", "Попробовать восстановление по квитанции на вымышленных данных",
+                                       "Try restoring with a receipt using fictional data"),
+    ("database-backups", "restore"): ("v2/business", "Как вернуть базу вместе с файлами приложения",
+                                      "How to recover a database and its application files"),
+    ("linux-ssh-source", "source"): ("v2/admin", "Для каких копий доступна проверка по квитанции",
+                                    "Which backups can be checked with a receipt"),
+    ("monitor-operations", "templates"): ("v2/author", "Как поделиться правилами без адресов и паролей",
+                                         "How to share rules without addresses or passwords"),
+}
+UNAVAILABLE = {
+    "ru": "Для этой сборки нет проверенного пакета. Сверьте версию и архитектуру в разделе загрузок.",
+    "en": "No verified package is available for this build. Check the version and architecture on the downloads page.",
+}
+
+
+def _manual_link(variant, lang, anchor):
+    """Keep the original document, language and tag of this particular installer."""
+    guide = urlsplit(variant["guides"][lang])
+    prefix = f'/openpass1/custos/blob/{variant["tag"]}/'
+    if (guide.scheme != "https" or guide.netloc != "github.com" or not guide.path.startswith(prefix)
+            or ".." in guide.path.split("/") or guide.query):
+        raise ValueError(f'Unexpected guide for {variant["id"]}')
+    return guide._replace(fragment=anchor or guide.fragment).geturl()
 
 
 def load_guides(directory, downloads):
-    """Resolve {{name:file-id}} and {{version:file-id}} against the file's own release."""
+    """Use only the stable snapshot. A preview or another architecture cannot supply a missing package."""
+    editions = {key: edition for edition, (_, _, files) in EDITIONS.items() for key in files}
+    variants = {}
     references = {}
     for group in downloads["groups"]:
         for variant in group["variants"]:
             for asset in variant["files"]:
-                references["name:" + asset["id"]] = asset["name"]
-                references["version:" + asset["id"]] = variant["version"]
+                key = asset["id"]
+                if key not in editions or not variant["version"].startswith("1."):
+                    continue
+                _, family, _ = EDITIONS[editions[key]]
+                if (key in variants or variant["tag"] != f'{family}-v{variant["version"]}'
+                        or variant["id"].removesuffix("-" + variant["version"]) != editions[key]):
+                    raise ValueError(f"Unexpected manual release for {key}")
+                variants[key] = variant
+                references["name:" + key] = asset["name"]
+                references["version:" + key] = variant["version"]
 
-    def resolve(value):
+    def available(text):
+        tags = set()
+        for ref in RELEASE_REFERENCE.findall(text):
+            field, _, key = ref.partition(":")
+            if field not in ("name", "version") or key not in editions:
+                raise ValueError(f"Unknown download reference {ref}")
+            if key not in variants:
+                return False
+            tags.add(variants[key]["tag"])
+        # Never combine an installer script with an offline ZIP from a different release.
+        return len(tags) <= 1
+
+    def resolve(value, lang):
         if isinstance(value, str):
+            if not available(value):
+                return UNAVAILABLE[lang]
             return RELEASE_REFERENCE.sub(lambda match: references[match[1]], value)
         if isinstance(value, list):
-            return [resolve(item) for item in value]
+            return [resolve(item, lang) for item in value]
         if isinstance(value, dict):
-            return {key: resolve(item) for key, item in value.items()}
+            if "code" in value and not available(value["code"]):
+                return {"id": value["id"], "title": value["title"], "note": UNAVAILABLE[lang]}
+            return {key: resolve(item, lang) for key, item in value.items()}
         return value
+
+    # A split architecture release can give one edition several rows. In that case link to
+    # the complete static list so that the reader can choose the right package.
+    anchors = {}
+    for edition, (_, _, files) in EDITIONS.items():
+        rows = {variants[key]["id"] if key in variants else None for key in files}
+        anchors[edition] = rows.pop() if len(rows) == 1 else None
 
     guides = []
     for book in ("desktop", "platforms", "monitor", "operations", "remote"):
         path = directory / f"{book}.json"
-        try:
-            guides.extend(resolve(json.loads(path.read_text(encoding="utf-8"))))
-        except KeyError as error:
-            raise ValueError(f"{path}: unknown download reference {error}") from error
+        for guide in json.loads(path.read_text(encoding="utf-8")):
+            edition = guide["manual"]
+            variant = variants[next(iter(EDITIONS[edition][2]))] if anchors[edition] else None
+            guide["installers"] = anchors
+            for lang in ("ru", "en"):
+                chapter = guide[lang] = resolve(guide[lang], lang)
+                chapter["source"] = _manual_link(variant, lang, chapter.get("anchor")) if variant else None
+                chapter["version"] = variant["version"] if variant else None
+            guides.append(guide)
     return guides
 
 
@@ -143,8 +210,8 @@ def render_library(page, guides):
     return f'''<div class="hb hb-library">
         <div class="hb-band"><div class="wrap hb-library-head">
             <div><h1>{t("Руководства","Guides")}</h1>
-            <p>{t("От первой копии на внешний диск до восстановления файлов и настройки CUSTOS Monitor.",
-            "Make your first backup to an external drive, restore files and set up CUSTOS Monitor.")}</p></div>
+            <p>{t("Инструкции для CUSTOS 1.x помогут сделать первую копию, вернуть файлы и настроить Monitor.",
+            "Use these CUSTOS 1.x guides to make your first backup, restore files and set up Monitor.")}</p></div>
             <form class="hb-search" role="search" data-guide-search hidden>
                 <label for="guide-query">{query_label}</label>
                 <div class="hb-search-field"><span class="hb-glass" aria-hidden="true"></span>
@@ -162,6 +229,8 @@ def render_library(page, guides):
                     <a href="{page.link('downloads')}#setup">{page.icon("download")}{t("Подобрать установщик","Choose an installer")}</a>
                     <a href="{page.link('recipes')}">{page.icon("book-open")}{t("Примеры настройки","Setup examples")}</a>
                     <a href="{page.link('try')}">{page.icon("circle-play")}{t("Попробовать в браузере","Try in your browser")}</a>
+                    <a href="{page.link('v2')}">{page.icon("book-open")}{t("Что меняется в 2.0 · В разработке","What’s changing in 2.0 · In development")}</a>
+                    <a href="{page.link('v2/tour')}">{page.icon("circle-play")}{t("Шаблон 2.0 на вымышленных данных","Try a 2.0 template with fictional data")}</a>
                 </nav>
             </aside>
             <div class="hb-catalog">{"".join(collections)}</div>
@@ -219,7 +288,10 @@ def render_article(page, guide, guides):
         installer = ""
         if package := INSTALLERS.get(key):
             variant, ru, en = package
-            url = escape(page.link("downloads")) + "#" + variant
+            row = guide["installers"][variant]
+            url = escape(page.link("downloads")) + "#" + (row or "packages")
+            if not row:
+                ru, en = "Проверить наличие пакетов", "Check package availability"
             installer = f'<p><a class="hb-package" href="{url}">{page.icon("download")}{t(ru, en)}</a></p>'
         practice = ""
         if lesson := LESSON_LINKS.get(key):
@@ -234,6 +306,13 @@ def render_article(page, guide, guides):
             slug, ru, en = reference
             url = escape(page.link("guides/" + slug))
             related = f'<p><a class="hb-package" href="{url}">{page.icon("book-open")}{t(ru, en)}</a></p>'
+        if future := V2_LINKS.get(key):
+            route, ru, en = future
+            related += (
+                f'<div class="hb-exercise"><a href="{escape(page.link(route))}">{page.icon("book-open")}'
+                f'<span><small>{t("CUSTOS 2.0 · В разработке", "CUSTOS 2.0 · In development")}</small>'
+                f'<strong>{t(ru, en)}</strong></span>{page.icon("chevron-right")}</a></div>'
+            )
         toc.append(f'<li><a href="#{anchor}">{title}</a></li>')
         sections.append(
             f'<section class="hb-section" data-handbook-section="{anchor}" aria-labelledby="{anchor}">'
@@ -259,14 +338,17 @@ def render_article(page, guide, guides):
                 f'<strong>{inline(neighbor[page.lang]["title"])}</strong></a>'
             )
 
-    source = content["source"]
-    parsed = urlsplit(source)
-    if parsed.scheme != "https" or parsed.netloc != "github.com":
-        raise ValueError(f'Unsupported source URL for {guide["slug"]}')
-    source_label = t("Исходное руководство на GitHub", "Source manual on GitHub")
+    if source := content["source"]:
+        version = content["version"]
+        source_label = t(f"Руководство для версии {version} на GitHub", f"Version {version} manual on GitHub")
+        source_icon = "github"
+    else:
+        source = page.link("downloads") + "#packages"
+        source_label = t("Сверить версию и архитектуру в загрузках", "Check versions and architectures in downloads")
+        source_icon = "download"
     return f'''<div class="hb hb-reader" data-tone="{group}"><div class="wrap">
         <nav class="hb-crumb" aria-label="{t("Навигация по руководству","Breadcrumb")}">
-            <a href="{index_url}">{t("Руководства","Guides")}</a>{page.icon("chevron-right")}
+            <a href="{index_url}">{t("Руководства","Guides")} 1.x</a>{page.icon("chevron-right")}
             <a href="{index_url}#group-{group}">{name}</a>
         </nav>
         <div class="hb-read-layout">
@@ -276,7 +358,7 @@ def render_article(page, guide, guides):
             <aside class="hb-outline">{chapter_nav}</aside>
             <article class="hb-content" aria-label="{escape(content["title"])}">
                 {"".join(sections)}
-                <div class="hb-source"><a href="{escape(source)}">{page.icon("github")}{source_label}</a></div>
+                <div class="hb-source"><a href="{escape(source)}">{page.icon(source_icon)}{escape(source_label)}</a></div>
                 <nav class="hb-related" aria-label="{t("Соседние главы","Adjacent chapters")}">{"".join(neighbors)}</nav>
             </article>
         </div></div></div>'''

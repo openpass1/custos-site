@@ -259,3 +259,13 @@ html.gallery-open { overflow: hidden }
   .image-viewer[open] { animation: reveal-shot 150ms ease-out }
   @keyframes reveal-shot { from { opacity: 0; transform: translateY(3px) } to { opacity: 1; transform: none } }
 }
+
+/* The same navigation path appears in BreadcrumbList on public builds. */
+.site-trail {padding-top:1.35rem}
+.site-trail ol {list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.45rem;align-items:baseline;color:var(--sub);font-size:.875rem;line-height:1.5}
+.site-trail li {overflow-wrap:anywhere}
+.site-trail li+li::before {content:"/";margin-right:.45rem;color:var(--sub)}
+.site-trail a {color:var(--blue);text-decoration:none;padding-block:.5rem}
+.site-trail a:hover {text-decoration:underline}
+.site-trail + .tp-page {padding-top:1.8rem}
+.site-trail + .tp-detail .tp-back {display:none}
