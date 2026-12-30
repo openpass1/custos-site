@@ -29,6 +29,7 @@ class PanelTourTests(unittest.TestCase):
                 self.assertIn(page.t("В разработке", "In development"), html)
                 self.assertIn(f'href="{page.link("downloads")}#monitor"', html)
                 self.assertNotIn("/releases/tag/server-v2.0.2", html)
+                self.assertIn(f'href="{page.link("v2/author")}"', html)
                 self.assertIn(f'rel="canonical" href="{self.base}/{lang}/{self.route}/"', html)
                 for other in ("ru", "en"):
                     self.assertIn(f'hreflang="{other}" href="{self.base}/{other}/{self.route}/"', html)
@@ -46,7 +47,7 @@ class PanelTourTests(unittest.TestCase):
             self.assertIn('<meta name="robots" content="noindex">', html)
             self.assertIn(f'href="{page.link("downloads")}#monitor"', html)
             self.assertIn(f'src="{page.assets}gallery.js"', html)
-            for view in ("overview", "targets"):
+            for view in ("overview", "targets", "templates"):
                 with self.subTest(lang=lang, view=view):
                     slug = f"panel-2-{view}"
                     filename = f"{slug}-{lang}.webp"

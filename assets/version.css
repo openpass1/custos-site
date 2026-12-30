@@ -109,7 +109,8 @@
 .v2-panel .screenshot {box-shadow:0 .7rem 2rem rgba(19,44,74,.1)}
 .v2-panel .screenshot img {display:block;aspect-ratio:3/2}
 .v2-panel-example {grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr)}
-.v2-panel-example p {margin-top:1rem}
+.v2-panel-example p,.v2-distribution p {margin-top:1rem}
+.v2-distribution .textlink {margin-top:1.2rem}
 .v2-paths .v2-actions {column-gap:1.75rem}
 @media(min-width:901px) {
   .v2-panel-example figure {grid-column:1;grid-row:1}

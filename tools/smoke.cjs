@@ -96,8 +96,8 @@ async function check(browser, lang, width) {
   assert.deepEqual(await el('.pair-schedule').allTextContents(), ['23:00','23:00']);
 
   await go('v2/panel/');
-  assert.equal(await el('.v2-panel .screenshot').count(), 2);
-  for (const name of ['overview', 'targets']) {
+  assert.equal(await el('.v2-panel .screenshot').count(), 3);
+  for (const name of ['overview', 'targets', 'templates']) {
     const trigger = el('#thumb-panel-2-' + name);
     const viewer = el('#view-panel-2-' + name);
     await trigger.click();

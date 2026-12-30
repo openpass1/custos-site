@@ -128,8 +128,8 @@ def _sources(page):
         "v2/migration": ("client", "support", "templates"),
     }
     links = []
-    # The Panel screenshots and its install and recovery notes come from the same development build.
-    source = ("https://github.com/openpass1/custos/blob/7a62d0963172d619a9720335c618da7a94a701cc/"
+    # Pin the walkthrough to the revision that includes distribution review and the updated guides.
+    source = ("https://github.com/openpass1/custos/blob/50f02e1d80115230d00bec2857ecd1ae32e10368/"
               if page.route == "v2/panel" else SOURCE)
     for key in by_route[page.route]:
         path, label = docs[key]
@@ -390,6 +390,21 @@ def _panel(page, _samples):
             ("v2/admin", t("Проверка по квитанции", "Check a recovery receipt"), "shield-check"),
             ("v2/business", t("База и вложения", "Database and attachments"), "database"),
         ])
+    review = page.shot("panel-2-templates", t(
+        "Проверка рассылки шаблона. Видны новое расписание и причина отказа на одной из машин.",
+        "Template review showing the new schedule and why one machine will be skipped."))
+    distribution = f'''<section id="distribution" class="v2-panel v2-distribution">
+      <div>
+        <h2>{t("Кто получит задание из шаблона?", "Which machines will receive the task?")}</h2>
+        <p>{t("Администратор выбрал четыре компьютера. На трёх можно создать задание на 20:30 по местному времени. На машине «Дизайн» запрещено удалённое изменение заданий. Она пропустит рассылку.",
+              "The administrator selected four computers. Three can receive the new task scheduled for 20:30 local time. The Design computer blocks remote edits, so the Panel will skip it.")}</p>
+        <p>{t("Перед подтверждением сверьте расписание, действия и подключения. Если состав группы поменялся, Панель попросит проверить список ещё раз. Введённый пароль получат все подходящие машины с этой учётной записью.",
+              "Check schedules, actions and connections before confirming. If group membership changes, the Panel asks you to review the list again. A new password goes to every eligible machine using that account.")}</p>
+        {_link(page, "v2/author", t("Как передать шаблон другому пользователю", "Share a template with another user"), "file-stack")}
+      </div>
+      <figure>{review}<figcaption>{t("При просмотре команды ещё не отправлены. Решение о доступе остаётся за владельцем машины.",
+                                     "Reviewing the list queues no commands. The machine’s owner controls remote access.")}</figcaption></figure>
+    </section>'''
     questions = _answers(page, [
         (t("Нужна ли Панель для обмена шаблонами?", "Do I need the Panel to share a template?"),
          t("Нет. Для подписанного файла .custos-template нужен клиент Windows x64 или Linux Desktop с мастером шаблонов. В Preview 2.0.0 от 21 декабря 2026 г. мастера ещё нет. Получатель отдельно сверяет отпечаток ключа и выбирает свои папки и подключения. В самой Панели администратор может разослать внутренний шаблон своим машинам.",
@@ -401,7 +416,7 @@ def _panel(page, _samples):
          t("Сохраните согласованные копии базы, конфигурации и серверных ключей в защищённом месте. Отдельно нужны резервные копии ваших файлов и доступ к хранилищам. Для проверки разверните Панель в изолированной сети и сверьте отпечаток ключа.",
            "Keep a consistent copy of the database, configuration and server keys in protected storage. Keep your file backups and storage credentials separately. Test the Panel in an isolated network and verify its key fingerprint.")),
     ])
-    return hero + example + checks + questions
+    return hero + example + checks + distribution + questions
 
 
 def _admin(page, samples):
