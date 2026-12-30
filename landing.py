@@ -218,6 +218,7 @@ def next_version(page):
           <ul>{cards}</ul>
         </nav>
         <div class="next-foot">
+          <a class="textlink" href="{page.link('v2/panel')}">{t("Панель управления 2.0", "Control Panel 2.0")}{icon("chevron-right")}</a>
           <a class="textlink" href="{page.link('v2/migration')}">{t("Как подготовиться к переходу с 1.x", "Prepare to move from 1.x")}{icon("chevron-right")}</a>
           <a class="textlink" href="{page.link('downloads')}#preview">{t("Статус тестовых сборок", "Preview availability")}{icon("chevron-right")}</a>
         </div>

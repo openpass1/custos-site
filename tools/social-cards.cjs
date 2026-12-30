@@ -221,6 +221,14 @@ function cards(t) {
         row('folders', t('Папки и база', 'Files and DB'), tag('SQLite')) +
         row('shield-check', t('Квитанция', 'Receipt'), tag('SHA-256')))
     ],
+    panel: [
+      t('Панель|управления 2.0', 'Control Panel|2.0'),
+      t('Пример из тестовой сборки', 'A development build example'),
+      panel('panels-top-left', t('Последняя запись', 'Last successful write'),
+        row('hard-drive', t('Диск', 'Disk'), tag(t('30 дек.', '30 Dec')), 'ok') +
+        row('server', t('Сеть', 'NAS'), tag(t('28 дек.', '28 Dec')), 'warn') +
+        result(t('Сверить даты', 'Compare dates'), 'clock'))
+    ],
     templates: [
       t('Шаблоны|копирования', 'Backup|templates'),
       t('CUSTOS 2.0 в разработке', 'CUSTOS 2.0 in development'),

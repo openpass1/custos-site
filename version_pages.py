@@ -3,7 +3,7 @@
 from html import escape
 from template_tour import tour_examples
 
-VERSION_ROUTES = ("v2", "v2/home", "v2/business", "v2/admin", "v2/author", "v2/migration")
+VERSION_ROUTES = ("v2", "v2/home", "v2/business", "v2/panel", "v2/admin", "v2/author", "v2/migration")
 
 # Pin the documentation to the same revision as the platform comparison.
 SOURCE = "https://github.com/openpass1/custos/blob/309319797fd8d6b4817ee7462c68b16847a51374/"
@@ -23,6 +23,11 @@ META = {
         ("Резервная копия заказов и вложений", "Back up orders and attachments"),
         ("Как сохранить SQLite вместе с файлами заказов в CUSTOS 2.0, согласовать паузу в работе и проверить восстановленную базу на отдельной машине.",
          "Use CUSTOS 2.0 to back up an SQLite database and its order files. Plan a pause in writes and verify the restored data on a separate machine."),
+    ),
+    "v2/panel": (
+        ("Панель управления CUSTOS 2.0", "CUSTOS 2.0 Control Panel"),
+        ("Как заметить пропущенный запуск, проверить результат записи на каждый диск и разобраться в предупреждениях о неполной копии. Пример из Панели CUSTOS 2.0.2.",
+         "Spot a missed backup, check the last write to each destination and understand incomplete backup warnings. See the CUSTOS 2.0.2 Control Panel in use."),
     ),
     "v2/admin": (
         ("Восстановление по квитанции на новом компьютере", "Restore with a receipt on a new computer"),
@@ -103,6 +108,9 @@ def _sources(page):
     t = page.t
     client = t("client/README.ru.md", "client/README.md")
     docs = {
+        "panel": ("server/CHANGELOG.md", t("Изменения Панели (англ.)", "Panel release notes")),
+        "install": (t("server/INSTALL.md", "server/INSTALL.en.md"), t("Установка Панели", "Panel installation")),
+        "recover_panel": (t("server/RECOVERY.md", "server/RECOVERY.en.md"), t("Восстановление Панели", "Panel recovery")),
         "client": (client, t("Руководство клиента", "Client manual")),
         "templates": ("docs/portable-templates.ru.md", t("Шаблоны и восстановление", "Templates and recovery (Russian)")),
         "support": ("docs/parity.ru.md", t("Сравнение платформ", "Platform comparison (Russian)")),
@@ -114,15 +122,19 @@ def _sources(page):
         "v2": ("client", "support", "templates"),
         "v2/home": ("client", "templates"),
         "v2/business": ("database", "templates"),
+        "v2/panel": ("panel", "install", "recover_panel"),
         "v2/admin": ("templates", "recovery"),
         "v2/author": ("templates", "exchange"),
         "v2/migration": ("client", "support", "templates"),
     }
     links = []
+    # The Panel screenshots and its install and recovery notes come from the same development build.
+    source = ("https://github.com/openpass1/custos/blob/7a62d0963172d619a9720335c618da7a94a701cc/"
+              if page.route == "v2/panel" else SOURCE)
     for key in by_route[page.route]:
         path, label = docs[key]
-        lang = "ru" if path.endswith(".ru.md") else "en"
-        links.append(f'<a href="{SOURCE}{path}" hreflang="{lang}">{escape(label)}{page.icon("arrow-up-right")}</a>')
+        lang = "ru" if path.endswith((".ru.md", "/INSTALL.md", "/RECOVERY.md")) else "en"
+        links.append(f'<a href="{source}{path}" hreflang="{lang}">{escape(label)}{page.icon("arrow-up-right")}</a>')
     if page.route in ("v2", "v2/migration"):
         for tag in ("client-v2.0.0", "server-v2.0.0"):
             links.append(f'<a href="https://github.com/openpass1/custos/releases/tag/{tag}">{tag} Preview{page.icon("arrow-up-right")}</a>')
@@ -219,7 +231,10 @@ def _overview(page, samples):
     start = f'''<section class="v2-paths">
       <h2>{t("Что вы хотите проверить?", "What would you like to test?")}</h2>
       <div>{paths}</div>
-      {_link(page, "v2/migration", t("Подготовить переход с 1.x", "Plan a move from 1.x"), "history")}
+      <nav class="v2-actions">
+        {_link(page, "v2/panel", t("Посмотреть Панель управления 2.0", "Explore the 2.0 Control Panel"), "panels-top-left")}
+        {_link(page, "v2/migration", t("Подготовить переход с 1.x", "Plan a move from 1.x"), "history")}
+      </nav>
     </section>'''
     faqs = _answers(page, [
         (t("Что попадёт в резервную копию?", "What goes into the backup?"),
@@ -317,6 +332,76 @@ def _business(page, samples):
          t("CUSTOS возвращает файлы выгрузок. Для серверных СУБД импортируйте их вручную совместимыми утилитами на отдельном стенде. Сверьте владельцев, права, число строк и последние операции перед запуском приложения.",
            "CUSTOS restores export files. For server databases, import them manually with compatible tools on an isolated test system. Check owners, permissions, row counts and recent transactions before starting the application.")),
     ])
+
+
+def _panel(page, _samples):
+    t = page.t
+    overview = page.shot("panel-2-overview", t(
+        "Сводка Панели управления CUSTOS 2.0.2 на учебных данных",
+        "CUSTOS Control Panel 2.0.2 dashboard with sample data"))
+    targets = page.shot("panel-2-targets", t(
+        "Результаты резервного копирования по назначениям в Панели 2.0.2",
+        "Backup results by destination in Control Panel 2.0.2"))
+    hero = f'''<header class="v2-top v2-panel">
+      <div class="v2-intro">
+        <div class="v2-status">
+          <span class="eyebrow">{t("Панель 2.0.2 · В разработке", "Panel 2.0.2 · In development")}</span>
+          <time datetime="2026-12-30">{t("30 декабря 2026 г.", "30 December 2026")}</time>
+        </div>
+        <h1>{escape(version_meta(page)[0])}</h1>
+        <p>{t("Утром вы открываете сводку. Какие машины пропустили запуск? Где копия записалась только на один диск? Из сводки перейдите к машине и проверьте каждое назначение.",
+              "Which machines missed a backup overnight? Which jobs wrote to only one disk? Start on the dashboard, then open a machine and check each destination.")}</p>
+        <div class="v2-actions">
+          {_link(page, "#destinations", t("Разобрать пример", "See an example"), "hard-drive", "button")}
+          {_link(page, "v2/migration", t("Переход с 1.x", "Moving from 1.x"), "history")}
+        </div>
+        <p class="v2-release">{t("Панель 2.0.2 пока не выпущена. Снимки сделаны в тестовой сборке на вымышленных данных.",
+                                 "Panel 2.0.2 has not been released. These screenshots show a test build with fictional data.")}
+          <a href="{page.link("downloads")}#monitor">{t("Стабильная версия Панели", "Stable Panel downloads")}</a>
+        </p>
+      </div>
+      <figure>{overview}<figcaption>{t("Все шесть машин на связи. Из 11 заданий девять в норме, одно выполняется, одно завершилось с ошибкой.",
+                                      "All six machines are online. Of the 11 tasks, nine are healthy, one is running and one has failed.")}</figcaption></figure>
+    </header>'''
+    example = f'''<section id="destinations" class="v2-panel v2-panel-example">
+      <div>
+        <h2>{t("На диске копия есть. А в сетевой папке?", "The local disk has a copy. What about the network folder?")}</h2>
+        <p>{t("Откройте «Файловый сервер» и найдите «Документы» в разделе «Копии по назначениям». 30 декабря в 01:05 задание записало копию на локальный диск. Запись в сетевую папку сорвалась второй раз подряд.",
+              "Open File server and find Documents under Backups by destination. On 30 December at 01:05 the task wrote a local copy. The write to the network folder failed for the second day in a row.")}</p>
+        <p>{t("Зелёная отметка в строке сетевой папки относится к копии от 28 декабря. Агент проверил её в 01:07 того же дня. Восстановите доступ к папке, повторите задание и сверьте дату последней записи на обоих носителях.",
+              "The green check for the network folder applies to the 28 December copy. The agent verified it at 01:07 that day. After restoring access to the folder, rerun the task and check the last write date for both destinations.")}</p>
+      </div>
+      <figure>{targets}<figcaption>{t("Для сравнения, «Проекты» 30 декабря записались на оба носителя.",
+                                    "The Projects task wrote to both destinations on 30 December.")}</figcaption></figure>
+    </section>'''
+    checks = _walkthrough(page, "checks", t("Как проверить предупреждение", "Investigate a warning"), [
+        (t("Сверьте дату с расписанием", "Check the schedule"),
+         t("Месячное задание может быть в порядке через три недели после запуска. Для него важны дата следующего запуска и допустимая задержка.",
+           "A three-week-old backup can be on time for a monthly task. Check the next scheduled date and the allowed delay.")),
+        (t("Откройте раздел «Запуски»", "Open Runs"),
+         t("Найдите запись за нужный день и причину сбоя. Прерванная попытка не обновляет дату последней успешной копии.",
+           "Find the run for that day and read the reported cause. An interrupted attempt leaves the previous successful copy date in place.")),
+        (t("Верните данные в отдельную папку", "Restore to a separate folder"),
+         t("Сверьте нужные файлы и откройте их. Для приложения проверьте базу вместе с вложениями на тестовой машине.",
+           "Check that the files you need are present and open them. For an application, test the database and attachments together on a spare computer.")),
+    ], t("Что означает «неполная копия»?", "What does an incomplete backup mean?"),
+        t("Например, часть файлов пропущена при чтении. Даже если все записанные байты прошли проверку, недостающие файлы придётся искать в другой копии.",
+          "For example, the backup may have skipped unreadable files. Even if every stored byte verifies, you still need another copy for the missing files."), [
+            ("v2/admin", t("Проверка по квитанции", "Check a recovery receipt"), "shield-check"),
+            ("v2/business", t("База и вложения", "Database and attachments"), "database"),
+        ])
+    questions = _answers(page, [
+        (t("Нужна ли Панель для обмена шаблонами?", "Do I need the Panel to share a template?"),
+         t("Нет. Для подписанного файла .custos-template нужен клиент Windows x64 или Linux Desktop с мастером шаблонов. В Preview 2.0.0 от 21 декабря 2026 г. мастера ещё нет. Получатель отдельно сверяет отпечаток ключа и выбирает свои папки и подключения. В самой Панели администратор может разослать внутренний шаблон своим машинам.",
+           "No. To create a signed .custos-template file, use a Windows x64 or Linux desktop build with the template wizard. The 21 December 2026 Preview 2.0.0 lacks this wizard. The recipient checks the key fingerprint separately and selects local folders and connections. In the Panel, administrators can deploy internal templates to their own machines.")),
+        (t("Как безопасно показать сводку на телевизоре?", "How can I display the dashboard on a shared screen?"),
+         t("В настройках «Zabbix и настенный экран» выберите «В общем помещении · скрывать имена и пути». Дождитесь обновления всех экранов и проверьте, что видно на каждом. Ссылка содержит секрет доступа. При утечке замените его. Все учётные записи Панели имеют права администратора.",
+           "Under Settings → Zabbix and wall screen, select “Shared room · hide names and paths”. Wait for all displays to refresh and review what each one shows. The link contains a secret. Rotate it if the link is exposed. All Panel accounts have administrative access.")),
+        (t("Что сохранить для восстановления самой Панели?", "What do I need to recover the Panel itself?"),
+         t("Сохраните согласованные копии базы, конфигурации и серверных ключей в защищённом месте. Отдельно нужны резервные копии ваших файлов и доступ к хранилищам. Для проверки разверните Панель в изолированной сети и сверьте отпечаток ключа.",
+           "Keep a consistent copy of the database, configuration and server keys in protected storage. Keep your file backups and storage credentials separately. Test the Panel in an isolated network and verify its key fingerprint.")),
+    ])
+    return hero + example + checks + questions
 
 
 def _admin(page, samples):
@@ -469,6 +554,7 @@ def render_version(page, items) -> str:
         "v2": _overview,
         "v2/home": _home,
         "v2/business": _business,
+        "v2/panel": _panel,
         "v2/admin": _admin,
         "v2/author": _author,
         "v2/migration": _migration,

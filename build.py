@@ -125,7 +125,7 @@ class Page:
         if route == "v2/tour":
             return (*tour_meta(self), "tour")
         if route in VERSION_ROUTES:
-            return (*version_meta(self), "v2")
+            return (*version_meta(self), "panel" if route == "v2/panel" else "v2")
         if route.startswith("guides/"):
             article = GUIDE_BY_SLUG[route.split("/")[1]][self.lang]
             return article["title"], article["intro"], "guides"
@@ -235,6 +235,8 @@ class Page:
         elif self.route in VERSION_ROUTES:
             body = render_version(self, TEMPLATES)
             styles.append("version")
+            if self.route == "v2/panel":
+                scripts.append("gallery")
         elif self.route.startswith("recipes"):
             body = render_recipes(self)
             styles.append("recipes")

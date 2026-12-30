@@ -100,7 +100,23 @@
 .v2-sources a {display:inline-flex;align-items:center;gap:.22rem;min-height:2rem}
 .v2-sources .icon {width:1rem;height:1rem}
 
+.v2-panel {
+  display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
+  gap:clamp(1.75rem,4vw,4rem);align-items:center;
+}
+.v2-panel figure {margin:0;min-width:0}
+.v2-panel figcaption {color:var(--sub);font-size:.92rem;line-height:1.55;margin-top:.85rem}
+.v2-panel .screenshot {box-shadow:0 .7rem 2rem rgba(19,44,74,.1)}
+.v2-panel .screenshot img {display:block;aspect-ratio:3/2}
+.v2-panel-example {grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr)}
+.v2-panel-example p {margin-top:1rem}
+.v2-paths .v2-actions {column-gap:1.75rem}
+@media(min-width:901px) {
+  .v2-panel-example figure {grid-column:1;grid-row:1}
+}
 @media(max-width:900px) {
+  .v2-panel {grid-template-columns:minmax(0,1fr)}
+
   .v2-top,.v2-walk,.v2-answers {grid-template-columns:minmax(0,1fr);gap:1.75rem}
   .v2-page h1 {max-width:29ch}
   .v2-intro > p {max-width:72ch}
